@@ -98,9 +98,11 @@ Les jetons sont dans `src/app/globals.css`.
 | Gris clair `#F5F6F8` | Les surfaces secondaires |
 | Blanc `#FFFFFF` | Le fond |
 
-**Le point est le motif de la marque** : il représente une dépense. On le retrouve dans le logo, dans la frise du mois, dans le calendrier (sa surface est proportionnelle au montant) et dans l'avatar de l'assistant.
+**Le point est le motif de la marque** : il représente une dépense. On le retrouve dans la frise du mois, dans le calendrier (sa surface est proportionnelle au montant) et dans l'avatar de l'assistant.
 
 Le blanc sur `#E63946` n'a pas un contraste suffisant pour les petits textes : les petits boutons rouges utilisent `primary-strong`, et les petits textes rouges `brand-text`. Les couleurs des catégories servent uniquement à les reconnaître, toujours avec une icône et un nom. Police : Geist.
+
+**Le logo** associe un bloc massif et un coup de pinceau. Il est enregistré en tracés dans `src/components/brand/logo-paths.json`, partagé par l'application et par `npm run icons`. Les lettres viennent des polices libres Anton (licence OFL 1.1) et Permanent Marker (licence Apache 2.0), qui ne sont pas embarquées. L'icône de l'application en reprend la première et la dernière lettre.
 
 ## Hors connexion et mises à jour
 

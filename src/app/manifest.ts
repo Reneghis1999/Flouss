@@ -14,8 +14,8 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     orientation: "any",
     // Couleurs de l'écran de lancement Android : l'icône se fond dans un aplat rouge.
-    background_color: BRAND.red,
-    theme_color: BRAND.red,
+    background_color: BRAND.charcoal,
+    theme_color: BRAND.charcoal,
     categories: ["finance", "lifestyle", "productivity"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

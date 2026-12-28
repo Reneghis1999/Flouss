@@ -175,8 +175,8 @@ function AppSection() {
     <Section title="Application">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <Logo />
-          <p className="mt-1 text-muted-foreground">{APP_SLOGAN}</p>
+          <Logo className="h-12" />
+          <p className="mt-2 text-muted-foreground">{APP_SLOGAN}</p>
         </div>
         <p className="text-muted-foreground">Version {APP_VERSION}</p>
       </div>
