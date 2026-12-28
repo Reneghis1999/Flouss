@@ -66,13 +66,20 @@ describe("tableau de bord", () => {
     expect(flows("year")).toEqual([35_000, 15_500, 19_500, 7]);
   });
 
-  it("garde les repères de dépenses, sans y compter les revenus", () => {
-    const dashboard = at("month");
-    expect(dashboard.overview.summary).toMatchObject({ total: 7_500, count: 4 });
-    expect(dashboard.lastDays).toHaveLength(7);
-    expect(dashboard.lastDaysTotal).toBe(3_500);
-    expect(dashboard.monthDays).toHaveLength(31);
-    expect(dashboard.monthDays.reduce((sum, day) => sum + day.total, 0)).toBe(7_500);
+  it("repart de zéro au 1er janvier, sans perdre l'année passée", () => {
+    const newYear = "2027-01-01"; // un vendredi
+    const flows = (kind: PeriodKind) => {
+      const { income: received, expense: spent } = buildDashboard({ incomes, expenses: list }, getPeriod(kind, newYear), newYear).flows;
+      return [received, spent];
+    };
+    expect(flows("day")).toEqual([0, 0]);
+    expect(flows("month")).toEqual([0, 0]);
+    expect(flows("year")).toEqual([0, 0]);
+    // La semaine chevauche les deux années : lundi 28 décembre au dimanche 3 janvier.
+    expect(flows("week")).toEqual([0, 500]);
+    // Décembre reste consultable, et sert de comparaison à janvier.
+    expect(buildOverview(list, getPeriod("month", "2026-12-15"), newYear).summary.total).toBe(7_500);
+    expect(buildDashboard({ incomes, expenses: list }, getPeriod("month", newYear), newYear).latest).toHaveLength(5);
   });
 
   it("mêle les deux types dans les dernières transactions", () => {
@@ -80,9 +87,8 @@ describe("tableau de bord", () => {
   });
 
   it("reste à zéro sans aucune transaction", () => {
-    const { flows, overview, latest } = buildDashboard({ incomes: [], expenses: [] }, getPeriod("month", today), today);
+    const { flows, latest } = buildDashboard({ incomes: [], expenses: [] }, getPeriod("month", today), today);
     expect(flows).toMatchObject({ income: 0, expense: 0, balance: 0, count: 0 });
-    expect(overview.variation.ratio).toBeNull();
     expect(latest).toEqual([]);
   });
 });

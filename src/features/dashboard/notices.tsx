@@ -54,6 +54,28 @@ export function Notices() {
   // L'heure d'ouverture suffit : inutile de réévaluer un rappel à chaque affichage.
   const [now] = useState(() => Date.now());
 
+  // Sur iPhone, l'application installée repart de zéro : mieux vaut l'installer avant d'y noter quoi que ce soit.
+  if (settings.installDismissedAt === null && install === "ios") {
+    return (
+      <>
+        <Notice
+          icon={Smartphone}
+          title={transactions.length ? "Installe FLOUSS sur ton écran d'accueil" : "Installe FLOUSS avant de commencer"}
+          dismissKey="installDismissedAt"
+          action={
+            <Button variant="secondary" className="bg-background" onClick={() => setHelpOpen(true)}>
+              Voir comment faire
+            </Button>
+          }
+        >
+          Dans Safari, l&apos;iPhone peut effacer tes données après 7 jours sans visite. L&apos;application installée garde
+          les siennes à part.
+        </Notice>
+        <InstallHelp open={helpOpen} onOpenChange={setHelpOpen} />
+      </>
+    );
+  }
+
   if (settings.welcomedAt === null) {
     return (
       <Notice icon={ShieldCheck} title="Tes données restent sur cet appareil" dismissKey="welcomedAt">
@@ -67,27 +89,20 @@ export function Notices() {
     );
   }
 
-  if (settings.installDismissedAt === null && transactions.length >= 3 && (install === "available" || install === "ios")) {
+  if (settings.installDismissedAt === null && transactions.length >= 3 && install === "available") {
     return (
-      <>
-        <Notice
-          icon={Smartphone}
-          title="Installe FLOUSS sur ton écran d'accueil"
-          dismissKey="installDismissedAt"
-          action={
-            <Button
-              variant="secondary"
-              className="bg-background"
-              onClick={() => (install === "ios" ? setHelpOpen(true) : void promptInstall())}
-            >
-              {install === "ios" ? "Voir comment faire" : "Installer"}
-            </Button>
-          }
-        >
-          Elle s&apos;ouvre d&apos;un geste, en plein écran, même hors connexion.
-        </Notice>
-        <InstallHelp open={helpOpen} onOpenChange={setHelpOpen} />
-      </>
+      <Notice
+        icon={Smartphone}
+        title="Installe FLOUSS sur ton écran d'accueil"
+        dismissKey="installDismissedAt"
+        action={
+          <Button variant="secondary" className="bg-background" onClick={() => void promptInstall()}>
+            Installer
+          </Button>
+        }
+      >
+        Elle s&apos;ouvre d&apos;un geste, en plein écran, même hors connexion.
+      </Notice>
     );
   }
 

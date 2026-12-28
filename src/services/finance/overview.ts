@@ -1,8 +1,7 @@
 import type { Expense, ISODate, Transaction } from "@/types";
-import { addDays } from "@/utils/dates";
 import { buildFlowOverview, type FlowOverview, type Ledger } from "./balance";
 import { sortTransactions } from "./filters";
-import { getComparison, getPeriod, type Comparison, type Period } from "./periods";
+import { getComparison, type Comparison, type Period } from "./periods";
 import {
   buildSeries,
   dailyAverage,
@@ -58,29 +57,18 @@ export function buildOverview(expenses: readonly Expense[], period: Period, toda
   };
 }
 
+/** L'essentiel, pour l'accueil. Le détail d'une période vient de `buildOverview`. */
 export interface Dashboard {
   /** Revenus, dépenses, solde théorique et nombre de transactions de la période choisie. */
   flows: FlowOverview;
-  /** Détail des dépenses de la même période. */
-  overview: PeriodOverview;
-  /** Dépenses de chaque jour du mois en cours. */
-  monthDays: SeriesPoint[];
-  /** Dépenses des sept derniers jours, aujourd'hui compris. */
-  lastDays: SeriesPoint[];
-  lastDaysTotal: number;
   /** Dernières transactions, revenus et dépenses mêlés. */
   latest: Transaction[];
 }
 
 export function buildDashboard(ledger: Ledger, period: Period, today: ISODate): Dashboard {
   const { incomes, expenses } = ledger;
-  const lastSevenDays = { start: addDays(today, -6), end: today };
   return {
     flows: buildFlowOverview(ledger, period, today),
-    overview: buildOverview(expenses, period, today),
-    monthDays: buildSeries(expenses, getPeriod("month", today), "day"),
-    lastDays: buildSeries(expenses, lastSevenDays, "day"),
-    lastDaysTotal: sumAmounts(filterRange(expenses, lastSevenDays)),
     latest: sortTransactions<Transaction>([...incomes, ...expenses]).slice(0, 5),
   };
 }

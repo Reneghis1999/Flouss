@@ -2,15 +2,16 @@
 
 import { motion } from "motion/react";
 import { useMemo } from "react";
-import { Panel, PanelHeader } from "@/components/common/panel";
+import { Panel, PanelHeader, SeeAll } from "@/components/common/panel";
 import { useAppData } from "@/hooks/use-app-data";
-import { buildMonthlyReport, type PeriodOverview } from "@/services/finance";
+import { buildMonthlyReport, buildSeries, type PeriodOverview } from "@/services/finance";
 import { formatDayMonth, formatMonth } from "@/utils/dates";
+import { MonthDots } from "./month-dots";
 import { VariationText } from "./variation-text";
 
 /** Ce que disent les dépenses de la période. Pour un mois, le bilan se lit d'un trait, comme un relevé. */
 export function ExpenseReport({ overview }: { overview: PeriodOverview }) {
-  const { categoryMap, money } = useAppData();
+  const { categoryMap, money, today } = useAppData();
   const { perDay, period, comparison, categories, highestDay } = overview;
   const monthly = period.kind === "month";
   const lines = useMemo(
@@ -33,8 +34,14 @@ export function ExpenseReport({ overview }: { overview: PeriodOverview }) {
     <Panel aria-label={monthly ? "Bilan des dépenses" : "Dépenses de la période"}>
       <PanelHeader
         title={monthly ? `Tes dépenses de ${formatMonth(period.start).toLowerCase()}${comparison.partial ? ", à ce jour" : ""}` : "Tes dépenses"}
+        action={monthly && <SeeAll href="/calendrier">Calendrier</SeeAll>}
       />
       <VariationText overview={overview} className="-mt-2 text-muted-foreground" strongClassName="text-foreground" />
+      {monthly && (
+        <div className="mt-5 mb-6">
+          <MonthDots days={buildSeries(overview.expenses, period, "day")} today={today} />
+        </div>
+      )}
       <dl className="mt-4 divide-y border-y">
         {figures.map(([label, value]) => (
           <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5">

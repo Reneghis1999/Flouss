@@ -25,11 +25,12 @@ FLOUSS est une application web installable (PWA) de suivi des revenus et des dé
 
 | Fonction | Ce qu'elle permet |
 | --- | --- |
+| **Accueil** | L'essentiel sur un écran : le solde, ce qui est entré, ce qui est sorti et les dernières transactions. Une pastille signale les budgets dépassés. |
 | **Dépenses** | Un montant suffit. La catégorie se choisit d'un geste ; date, description et mode de paiement sont facultatifs. |
 | **Revenus** | Un montant et une source : salaire, freelance, client, aide familiale… Une page dédiée montre le total, les sources et l'historique des entrées. |
 | **Solde théorique** | Revenus moins dépenses, pour aujourd'hui, la semaine, le mois ou l'année. |
 | **Historique** | Revenus et dépenses ensemble ou séparés. Recherche par mot, montant ou mode, filtres par période, catégorie et montant. Modification, suppression et annulation. |
-| **Analyses** | Revenus face aux dépenses, évolution du solde, répartitions, moyennes et plus gros montants, du jour à l'année. |
+| **Analyses** | Revenus face aux dépenses, évolution du solde, répartitions, moyennes, plus gros montants et observations, du jour à l'année. |
 | **Budgets** | Une limite par mois et par catégorie : prévu, dépensé, restant et part consommée. |
 | **Calendrier** | Chaque jour porte un point, proportionnel à la somme dépensée ; un anneau vert signale une entrée d'argent. |
 | **Hors connexion** | Ajout, modification, historique et analyses fonctionnent sans réseau. |
@@ -156,6 +157,7 @@ Les données sont liées à **l'adresse exacte** et au navigateur. Si elles semb
 
 - **L'adresse** : `localhost:3000`, `localhost:3001` et chaque nouvelle adresse de préversion ont chacune leurs propres données. Utilise toujours la même.
 - **Le navigateur** : Chrome et Safari ne partagent rien. En navigation privée, tout est effacé à la fermeture.
+- **L'iPhone** : l'application installée et l'onglet Safari gardent des données séparées, et Safari peut effacer celles d'un site après 7 jours sans visite. Installe FLOUSS avant d'y noter tes dépenses ; l'accueil le rappelle.
 
 Dans Paramètres :
 
@@ -220,7 +222,7 @@ Les jetons sont dans `src/app/globals.css`.
 
 L'application s'ouvre sur fond blanc, quel que soit le réglage du téléphone. Le thème sombre et le thème automatique se choisissent dans les Paramètres.
 
-**Le point est le motif de la marque** : il représente une dépense. On le retrouve dans le logo, dans la frise du mois et dans le calendrier, où sa surface est proportionnelle au montant.
+**Le point est le motif de la marque** : il représente une dépense. On le retrouve dans le logo, dans la frise du mois des analyses et dans le calendrier, où sa surface est proportionnelle au montant.
 
 Le blanc sur `#E63946` n'a pas un contraste suffisant pour les petits textes : les petits boutons rouges utilisent `primary-strong`, et les petits textes rouges `brand-text`. Même principe pour le vert, avec `income-strong` et `income-text`. Un montant porte toujours son signe : la couleur n'est jamais seule à dire s'il entre ou s'il sort. Les couleurs des catégories servent uniquement à les reconnaître, toujours avec une icône et un nom. Police : Geist.
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { NavIcon } from "@/components/layout/nav-icon";
 import { ASSISTANT } from "@/components/layout/nav-items";
+import { OverBudgetBadge } from "@/features/budgets/over-budget-badge";
 import { AI_ENABLED } from "@/lib/app";
 
 /** Pictogrammes de FLOUSS : trait charbon, une pièce ou un aplat rouge. */
@@ -64,18 +65,19 @@ const SHORTCUTS = [
 ];
 
 /** Les pages absentes de la barre du bas, à un geste de l'accueil. */
-export function Shortcuts() {
+export function Shortcuts({ className }: { className?: string }) {
   return (
-    <nav aria-label="Raccourcis">
+    <nav aria-label="Raccourcis" className={className}>
       <ul className="grid grid-cols-4 gap-x-1 gap-y-4">
         {SHORTCUTS.map(({ href, label, icon }) => (
           <li key={href}>
             <Link
               href={href}
-              className="focus-ring group flex flex-col items-center gap-1.5 rounded-2xl text-[clamp(0.6875rem,3.4vw,0.8125rem)] font-medium"
+              className="focus-ring group relative flex flex-col items-center gap-1.5 rounded-2xl text-[clamp(0.6875rem,3.4vw,0.8125rem)] font-medium"
             >
               <span className="grid size-14 place-items-center rounded-full bg-tint transition-[scale] group-hover:scale-105 group-active:scale-95">{icon}</span>
               {label}
+              {href === "/budgets" && <OverBudgetBadge className="absolute top-0 left-1/2 ml-3 ring-2 ring-background" />}
             </Link>
           </li>
         ))}

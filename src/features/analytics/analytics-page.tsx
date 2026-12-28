@@ -50,6 +50,7 @@ import { capitalize } from "@/utils/text";
 import { CategoryRanking } from "./category-ranking";
 import { ExpenseReport } from "./expense-report";
 import { FlowSummary } from "./flow-summary";
+import { InsightsPanel } from "./insights-panel";
 import { PREVIOUS } from "./variation-text";
 
 /** « 28/12 » */
@@ -290,6 +291,7 @@ function Analytics() {
           {flows.count === 0 && (
             <p className="rounded-2xl border bg-card p-5 text-muted-foreground">Aucune transaction notée sur cette période.</p>
           )}
+          {isCurrent && <InsightsPanel />}
           <FlowComparison ledger={ledger} period={period} />
           {period.kind !== "day" && <BalanceEvolution ledger={ledger} period={period} today={today} />}
           {period.kind !== "day" && <Evolution overview={overview} expenses={expenses} today={today} />}

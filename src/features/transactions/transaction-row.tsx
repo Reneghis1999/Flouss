@@ -14,11 +14,14 @@ export function TransactionRow({
   transaction,
   showDate = false,
   showType = false,
+  compact = false,
 }: {
   transaction: Transaction;
   showDate?: boolean;
   /** Dans une liste qui mélange revenus et dépenses : le type s'écrit aussi en toutes lettres. */
   showType?: boolean;
+  /** Une seule ligne de détail, la date : l'icône dit la catégorie, le signe et la couleur disent le type. */
+  compact?: boolean;
 }) {
   const { categoryMap, money, today } = useAppData();
   const { openEdit } = useTransactionSheet();
@@ -28,11 +31,10 @@ export function TransactionRow({
   const name = category?.name ?? "Catégorie supprimée";
   const relative = formatRelativeDay(date, today);
   // Rien n'est coupé : sur un petit écran, la date et le mode passent à la ligne.
-  const details = [
-    description && name,
-    showDate && (relative.length <= 11 ? relative : formatDayShort(date)),
-    paymentMethod && PAYMENT_LABELS[paymentMethod],
-  ].filter(Boolean);
+  const day = relative.length <= 11 ? relative : formatDayShort(date);
+  const details = compact
+    ? [day]
+    : [description && name, showDate && day, paymentMethod && PAYMENT_LABELS[paymentMethod]].filter(Boolean);
 
   return (
     <button
@@ -43,6 +45,7 @@ export function TransactionRow({
       <CategoryIcon category={category} />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{description || name}</span>
+        {compact && description && <span className="sr-only">{name}</span>}
         {details.length > 0 && (
           <span className="block text-sm text-muted-foreground">{details.join("\u00a0· ")}</span>
         )}

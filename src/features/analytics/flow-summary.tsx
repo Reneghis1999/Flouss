@@ -8,6 +8,7 @@ import { useAppData } from "@/hooks/use-app-data";
 import { cn } from "@/lib/utils";
 import type { FlowOverview } from "@/services/finance";
 import { formatInteger } from "@/utils/text";
+import { SpentRing } from "./spent-ring";
 import { PREVIOUS } from "./variation-text";
 
 /** Les neuf chiffres d'une période : le solde, puis revenus et dépenses face à face. */
@@ -34,20 +35,25 @@ export function FlowSummary({ flows }: { flows: FlowOverview }) {
 
   return (
     <section aria-labelledby="solde-net" className="rounded-2xl border bg-card p-5 sm:p-7">
-      <div className="flex items-center text-sm text-muted-foreground">
-        <h2 id="solde-net" className="font-medium">
-          Solde net (théorique)
-        </h2>
-        <HideAmountsButton />
+      <div className="@container flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center text-sm text-muted-foreground">
+            <h2 id="solde-net" className="font-medium">
+              Solde net (théorique)
+            </h2>
+            <HideAmountsButton />
+          </div>
+          <AnimatedAmount value={balance} signed fit="2.75rem" className="leading-tight font-bold tracking-tight" />
+          <p className="mt-1 text-sm text-muted-foreground">
+            {incomes.length === 0
+              ? "Sans revenu noté, ce solde ne compte que tes dépenses."
+              : hasPrevious
+                ? `${PREVIOUS[period.kind].name}${partial ? ", au même stade" : ""}\u00a0: ${money.signed(comparison.balance.previous)}`
+                : "Revenus notés moins dépenses notées sur la période."}
+          </p>
+        </div>
+        <SpentRing income={income} expense={expense} />
       </div>
-      <AnimatedAmount value={balance} signed fit="min(2.75rem, 13cqi)" className="leading-tight font-bold tracking-tight" />
-      <p className="mt-1 text-sm text-muted-foreground">
-        {incomes.length === 0
-          ? "Sans revenu noté, ce solde ne compte que tes dépenses."
-          : hasPrevious
-            ? `${PREVIOUS[period.kind].name}${partial ? ", au même stade" : ""} : ${money.signed(comparison.balance.previous)}`
-            : "Revenus notés moins dépenses notées sur la période."}
-      </p>
       {incomes.length === 0 && <AddIncomeButton className="mt-4 w-full sm:w-auto" />}
 
       <dl className="mt-6 grid grid-cols-2 gap-x-4">

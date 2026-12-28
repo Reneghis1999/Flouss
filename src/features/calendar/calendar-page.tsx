@@ -8,7 +8,7 @@ import { PeriodNav } from "@/components/common/period-nav";
 import { Page } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { dotRadius } from "@/features/dashboard/month-dots";
+import { dotRadius } from "@/features/analytics/month-dots";
 import { FlowAmounts } from "@/features/transactions/flow-amounts";
 import { TransactionRow } from "@/features/transactions/transaction-row";
 import { useTransactionSheet } from "@/features/transactions/transaction-sheet";

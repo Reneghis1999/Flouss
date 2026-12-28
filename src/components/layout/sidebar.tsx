@@ -4,17 +4,20 @@ import { Plus, Smartphone, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
+import { OverBudgetBadge } from "@/features/budgets/over-budget-badge";
 import { useTransactionSheet } from "@/features/transactions/transaction-sheet";
+import { useAppDataState } from "@/hooks/use-app-data";
 import { useOnline } from "@/hooks/use-online";
 import { APP_SLOGAN } from "@/lib/app";
 import { cn } from "@/lib/utils";
 import { NavIcon } from "./nav-icon";
-import { SIDEBAR_ITEMS } from "./nav-items";
+import { BUDGETS, SIDEBAR_ITEMS } from "./nav-items";
 
 export function Sidebar() {
   const pathname = usePathname();
   const { openNew } = useTransactionSheet();
   const online = useOnline();
+  const ready = useAppDataState().status === "ready";
 
   return (
     <aside aria-label="FLOUSS" className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r bg-background px-4 py-6 lg:flex">
@@ -58,7 +61,10 @@ export function Sidebar() {
                 >
                   <NavIcon item={item} className="size-5" />
                   {item.label}
-                  {active && <span aria-hidden className="ml-auto size-2 rounded-full bg-primary" />}
+                  <span className="ml-auto flex items-center gap-2">
+                    {item === BUDGETS && ready && <OverBudgetBadge />}
+                    {active && <span aria-hidden className="size-2 rounded-full bg-primary" />}
+                  </span>
                 </Link>
               </li>
             );
