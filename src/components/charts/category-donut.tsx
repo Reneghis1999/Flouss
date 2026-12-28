@@ -51,6 +51,7 @@ export default function CategoryDonut({ categories, total }: { categories: reado
             data={slices}
             dataKey="total"
             nameKey="name"
+            rootTabIndex={-1}
             innerRadius="70%"
             outerRadius="100%"
             startAngle={90}

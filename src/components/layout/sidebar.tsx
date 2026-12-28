@@ -17,7 +17,7 @@ export function Sidebar() {
   const online = useOnline();
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-ink px-4 py-6 text-ink-foreground lg:flex dark:border-r">
+    <aside aria-label="FLOUSS" className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-ink px-4 py-6 text-ink-foreground lg:flex dark:border-r">
       <Link href="/" className="focus-ring rounded-lg px-2">
         <Logo />
         <span className="mt-1 block text-sm text-ink-muted">{APP_SLOGAN}</span>

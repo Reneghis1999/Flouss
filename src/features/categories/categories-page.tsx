@@ -25,7 +25,7 @@ function Categories() {
         <Plus aria-hidden />
         Nouvelle catégorie
       </Button>
-      <ul className="grid gap-x-8 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
         {categories.map((category) => {
           const total = usage.get(category.id);
           return (

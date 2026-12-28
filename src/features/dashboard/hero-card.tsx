@@ -18,7 +18,8 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
       <p className="text-ink-muted">{formatMonth(today)}</p>
       <AnimatedAmount
         value={month.summary.total}
-        className="mt-1 block text-[clamp(2.25rem,11vw,3.5rem)] leading-tight font-bold tracking-tight"
+        fit="min(3.5rem, 14cqi)"
+        className="mt-1 leading-tight font-bold tracking-tight"
       />
       <p className="mt-1 min-h-6 text-ink-muted">
         {ratio !== null && (
@@ -35,16 +36,16 @@ export function HeroCard({ dashboard }: { dashboard: Dashboard }) {
       </Link>
 
       <dl className="mt-4 grid grid-cols-2 border-t border-ink-line pt-5">
-        <div>
+        <div className="min-w-0 pr-3">
           <dt className="text-sm text-ink-muted">Aujourd&apos;hui</dt>
-          <dd className="mt-0.5 text-lg font-semibold sm:text-xl">
-            <AnimatedAmount value={todayTotal} />
+          <dd className="mt-0.5 font-semibold">
+            <AnimatedAmount value={todayTotal} fit="1.25rem" />
           </dd>
         </div>
-        <div className="border-l border-ink-line pl-5">
+        <div className="min-w-0 border-l border-ink-line pl-5">
           <dt className="text-sm text-ink-muted">Cette semaine</dt>
-          <dd className="mt-0.5 text-lg font-semibold sm:text-xl">
-            <AnimatedAmount value={weekTotal} />
+          <dd className="mt-0.5 font-semibold">
+            <AnimatedAmount value={weekTotal} fit="1.25rem" />
           </dd>
         </div>
       </dl>

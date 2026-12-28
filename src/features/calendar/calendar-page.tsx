@@ -93,26 +93,28 @@ function Calendar() {
                 type="button"
                 aria-pressed={isSelected}
                 aria-current={date === today ? "date" : undefined}
-                aria-label={`${WEEKDAYS_LONG[weekdayIndex(date)]} ${formatDayMonth(date)}, ${total ? money.format(total) : "aucune dépense"}`}
                 onClick={() => setSelected(date)}
                 style={i === 0 ? { gridColumnStart: weekdayIndex(date) + 1 } : undefined}
                 className={cn(
-                  "focus-ring flex flex-col items-center rounded-xl pt-1.5 pb-1.5 transition-colors",
+                  "focus-ring relative flex flex-col items-center rounded-xl pt-1.5 pb-1.5 transition-colors",
                   isSelected ? "bg-card" : "hover:bg-card/60",
                   date > today && "text-muted-foreground",
                 )}
               >
-                <span className={cn("text-sm font-medium", date === today && "rounded-full bg-foreground px-2 text-background")}>
+                <span className="sr-only">
+                  {WEEKDAYS_LONG[weekdayIndex(date)]} {formatDayMonth(date)}, {total ? money.format(total) : "aucune dépense"}
+                </span>
+                <span aria-hidden className={cn("text-sm font-medium", date === today && "rounded-full bg-foreground px-2 text-background")}>
                   {Number(date.slice(8))}
                 </span>
-                <svg viewBox={`0 0 ${DOT_BOX} ${DOT_BOX}`} className="my-0.5 w-9 sm:w-11">
+                <svg aria-hidden viewBox={`0 0 ${DOT_BOX} ${DOT_BOX}`} className="my-0.5 w-9 sm:w-11">
                   {radius ? (
                     <circle cx={DOT_BOX / 2} cy={DOT_BOX / 2} r={radius} className="fill-primary" />
                   ) : (
                     <circle cx={DOT_BOX / 2} cy={DOT_BOX / 2} r={1.5} className="fill-input" />
                   )}
                 </svg>
-                <span className="h-4 text-[0.6875rem] leading-4 whitespace-nowrap text-muted-foreground tabular-nums sm:text-xs">
+                <span aria-hidden className="h-4 text-[0.6875rem] leading-4 whitespace-nowrap text-muted-foreground tabular-nums sm:text-xs">
                   {total ? money.compact(total) : ""}
                 </span>
               </button>

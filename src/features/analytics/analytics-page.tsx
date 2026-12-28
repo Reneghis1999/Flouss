@@ -62,7 +62,7 @@ function Headline({ overview }: { overview: PeriodOverview }) {
 
   return (
     <section aria-label="Chiffres clés">
-      <AnimatedAmount value={summary.total} className="block text-[clamp(2.25rem,11vw,3.25rem)] leading-tight font-bold tracking-tight" />
+      <AnimatedAmount value={summary.total} fit="min(3.25rem, 13cqi)" className="leading-tight font-bold tracking-tight" />
       <VariationText overview={overview} className="mt-1 text-muted-foreground" strongClassName="text-foreground" />
       <dl className="mt-6 grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-3">
         {figures.map(([label, value]) => (

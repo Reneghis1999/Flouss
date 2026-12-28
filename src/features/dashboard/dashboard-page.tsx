@@ -7,6 +7,7 @@ import { LogoMark } from "@/components/brand/logo";
 import { CategoryDonut, ExpenseBars } from "@/components/charts";
 import { CategoryIcon } from "@/components/common/category-icon";
 import { DataReady } from "@/components/common/data-ready";
+import { FitAmount } from "@/components/common/fit-amount";
 import { EmptyState } from "@/components/common/empty-state";
 import { attempt } from "@/components/common/notify";
 import { Panel, PanelHeader } from "@/components/common/panel";
@@ -90,19 +91,21 @@ function MonthFigures({ month }: { month: PeriodOverview }) {
         <dt className="text-sm text-muted-foreground">Transactions du mois</dt>
         <dd className="mt-0.5 text-2xl font-semibold tracking-tight">{formatInteger(month.summary.count)}</dd>
       </div>
-      <div className="border-l pl-5 sm:border-l-0 sm:px-8">
+      <div className="min-w-0 border-l pl-5 sm:border-l-0 sm:px-8">
         <dt className="text-sm text-muted-foreground">Dépense moyenne</dt>
-        <dd className="mt-0.5 text-2xl font-semibold tracking-tight">{money.format(month.summary.average)}</dd>
+        <dd className="mt-0.5 font-semibold tracking-tight">
+          <FitAmount text={money.format(month.summary.average)} max="1.5rem" className="sm:min-w-32" />
+        </dd>
       </div>
       {top && (
-        <div className="col-span-2 flex items-center gap-3 border-t pt-4 sm:col-span-1 sm:border-t-0 sm:pt-0 sm:pl-8">
-          <CategoryIcon category={category} />
-          <div className="min-w-0">
-            <dt className="text-sm text-muted-foreground">Catégorie la plus coûteuse</dt>
-            <dd className="truncate font-semibold">
-              {category?.name ?? "Catégorie supprimée"}, {formatShare(top.share)}
-            </dd>
-          </div>
+        <div className="relative col-span-2 min-w-0 border-t pt-4 pl-14 sm:col-span-1 sm:border-t-0 sm:pt-0 sm:pl-22">
+          <dt className="text-sm text-muted-foreground">
+            <CategoryIcon category={category} className="absolute bottom-0 left-0 sm:top-0 sm:bottom-auto sm:left-8" />
+            Catégorie la plus coûteuse
+          </dt>
+          <dd className="truncate font-semibold">
+            {category?.name ?? "Catégorie supprimée"}, {formatShare(top.share)}
+          </dd>
         </div>
       )}
     </dl>

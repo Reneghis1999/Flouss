@@ -3,9 +3,19 @@
 import { animate, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 import { useAppData } from "@/hooks/use-app-data";
+import { FitAmount } from "./fit-amount";
 
 /** Montant qui défile jusqu'à sa nouvelle valeur quand une dépense s'ajoute. */
-export function AnimatedAmount({ value, className }: { value: number; className?: string }) {
+export function AnimatedAmount({
+  value,
+  className,
+  fit,
+}: {
+  value: number;
+  className?: string;
+  /** Taille maximale : le montant occupe alors sa propre ligne et rétrécit s'il est trop long. */
+  fit?: string;
+}) {
   const { money } = useAppData();
   const reduced = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
@@ -35,12 +45,19 @@ export function AnimatedAmount({ value, className }: { value: number; className?
     return () => controls.stop();
   }, [value, format, reduced]);
 
-  return (
-    <span className={className}>
+  const content = (
+    <>
       <span className="sr-only">{format(value)}</span>
       <span ref={ref} aria-hidden suppressHydrationWarning>
         {format(value)}
       </span>
-    </span>
+    </>
+  );
+  return fit ? (
+    <FitAmount text={format(value)} max={fit} className={className}>
+      {content}
+    </FitAmount>
+  ) : (
+    <span className={className}>{content}</span>
   );
 }

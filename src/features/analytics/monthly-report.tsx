@@ -23,19 +23,20 @@ export function MonthlyReport({ overview }: { overview: PeriodOverview }) {
       </h2>
       <AnimatedAmount
         value={summary.total}
-        className="mt-1 block text-[clamp(2.25rem,11vw,3.25rem)] leading-tight font-bold tracking-tight"
+        fit="min(3.25rem, 14cqi)"
+        className="mt-1 leading-tight font-bold tracking-tight"
       />
       <VariationText overview={overview} className="mt-1 text-ink-muted" strongClassName="text-white" />
 
-      <dl className="mt-6 grid grid-cols-3 border-y border-ink-line py-4">
+      <dl className="mt-6 divide-y divide-ink-line border-y border-ink-line">
         {[
           ["Transactions", formatInteger(summary.count)],
-          ["En moyenne", money.format(summary.average)],
-          ["Par jour", money.format(perDay)],
+          ["Moyenne par dépense", money.format(summary.average)],
+          ["Moyenne par jour", money.format(perDay)],
         ].map(([label, value]) => (
-          <div key={label} className="border-l border-ink-line pl-3 first:border-l-0 first:pl-0">
-            <dt className="text-sm text-ink-muted">{label}</dt>
-            <dd className="mt-0.5 font-semibold">{value}</dd>
+          <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5">
+            <dt className="text-ink-muted">{label}</dt>
+            <dd className="font-semibold tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
