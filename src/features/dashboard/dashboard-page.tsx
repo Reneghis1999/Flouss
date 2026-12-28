@@ -24,7 +24,7 @@ import { Notices } from "./notices";
 import { Shortcuts } from "./shortcuts";
 
 /** Sur téléphone, l'accueil tient sur un écran. La barre latérale laisse plus de place à l'ordinateur. */
-const LATEST_ON_MOBILE = 3;
+const LATEST_ON_MOBILE = 4;
 
 /** Grandes courbes claires derrière le solde, fondues dans le blanc. */
 function Backdrop() {

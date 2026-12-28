@@ -25,7 +25,7 @@ FLOUSS est une application web installable (PWA) de suivi des revenus et des dé
 
 | Fonction | Ce qu'elle permet |
 | --- | --- |
-| **Accueil** | L'essentiel sur un écran : le solde, puis l'épargne d'un glissement du doigt, huit raccourcis et les dernières transactions. Une pastille signale les budgets dépassés. |
+| **Accueil** | L'essentiel sur un écran : le solde, puis l'épargne d'un glissement du doigt, quatre raccourcis et les dernières transactions. Une pastille signale les budgets dépassés. |
 | **Dépenses** | Un montant suffit. La catégorie se choisit d'un geste ; date, description et mode de paiement sont facultatifs. |
 | **Revenus** | Un montant et une source : salaire, freelance, client, aide familiale… Une page dédiée montre le total, les sources et l'historique des entrées. |
 | **Solde théorique** | Revenus moins dépenses, pour aujourd'hui, la semaine, le mois ou l'année. |
