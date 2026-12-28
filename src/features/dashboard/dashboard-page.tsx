@@ -3,7 +3,7 @@
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
-import { Logo } from "@/components/brand/logo";
+import { LogoMark } from "@/components/brand/logo";
 import { CategoryDonut, ExpenseBars } from "@/components/charts";
 import { CategoryIcon } from "@/components/common/category-icon";
 import { DataReady } from "@/components/common/data-ready";
@@ -19,6 +19,7 @@ import { ExpenseRow } from "@/features/expenses/expense-row";
 import { useExpenseSheet } from "@/features/expenses/expense-sheet";
 import { useAppData, useSettings } from "@/hooks/use-app-data";
 import { useToday } from "@/hooks/use-today";
+import { APP_NAME } from "@/lib/app";
 import { buildDashboard, type PeriodOverview } from "@/services/finance";
 import { saveSettings } from "@/services/settings";
 import { WEEKDAYS_SHORT, formatWeekday, weekdayIndex } from "@/utils/dates";
@@ -33,14 +34,15 @@ function Header() {
   const { hideAmounts } = useSettings();
   return (
     <header className="mb-4 flex min-h-11 items-center justify-between gap-3 lg:mb-7">
-      <div className="min-w-0">
-        <h1 className="text-xl font-bold tracking-tight lg:text-3xl">
-          <Logo className="lg:hidden" />
-          <span className="hidden lg:inline">Accueil</span>
-        </h1>
-        <p className="mt-0.5 min-h-5 text-sm whitespace-nowrap text-muted-foreground lg:mt-0 lg:min-h-6 lg:text-base">
-          {today && formatWeekday(today)}
-        </p>
+      <div className="flex items-center gap-3">
+        <LogoMark className="lg:hidden" />
+        <div>
+          <h1 className="text-xl font-bold tracking-tight lg:text-3xl">
+            <span className="lg:hidden">{APP_NAME}</span>
+            <span className="hidden lg:inline">Accueil</span>
+          </h1>
+          <p className="min-h-5 text-sm text-muted-foreground lg:min-h-6 lg:text-base">{today && formatWeekday(today)}</p>
+        </div>
       </div>
       <div className="flex items-center gap-1">
         <button
