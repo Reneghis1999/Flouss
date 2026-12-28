@@ -93,7 +93,7 @@ export function rangeLabel({ start, end }: DateRange): string {
 }
 
 const title = (range: DateRange, category: Category | null) =>
-  category ? `${category.name} · ${rangeLabel(range)}` : rangeLabel(range);
+  category ? `${category.name}\u00a0· ${rangeLabel(range)}` : rangeLabel(range);
 
 const cardCategories = (ctx: ToolContext, expenses: Expense[]): CardCategory[] =>
   totalsByCategory(expenses).map(({ categoryId, total, share }) => ({
@@ -243,7 +243,7 @@ export const TOOLS: Record<string, ToolDefinition> = {
         card: items.length
           ? {
               type: "expenses",
-              title: `Plus grosses dépenses · ${title(range, category)}`,
+              title: `Plus grosses dépenses\u00a0· ${title(range, category)}`,
               items: items.map(({ id, amount, date, description, categoryId }) => ({
                 id,
                 amount,
@@ -283,7 +283,7 @@ export const TOOLS: Record<string, ToolDefinition> = {
           ...coverage(ctx, range),
         },
         card: points.some((p) => p.total > 0)
-          ? { type: "series", title: `Évolution · ${title(range, category)}`, granularity, points }
+          ? { type: "series", title: `Évolution\u00a0· ${title(range, category)}`, granularity, points }
           : undefined,
       };
     },
@@ -322,7 +322,7 @@ export const TOOLS: Record<string, ToolDefinition> = {
         card: expenses.length
           ? {
               type: "weekdays",
-              title: `Moyenne par jour de la semaine · ${rangeLabel(range)}`,
+              title: `Moyenne par jour de la semaine\u00a0· ${rangeLabel(range)}`,
               days: days.map(({ weekday, averagePerDay }) => ({ weekday, averagePerDay })),
             }
           : undefined,
@@ -352,7 +352,7 @@ export const TOOLS: Record<string, ToolDefinition> = {
           ...coverage(ctx, range),
         },
         card: count
-          ? { type: "summary", title: `« ${input.texte} » · ${rangeLabel(range)}`, total, count, average, categories: [] }
+          ? { type: "summary", title: `« ${input.texte} »\u00a0· ${rangeLabel(range)}`, total, count, average, categories: [] }
           : undefined,
       };
     },
