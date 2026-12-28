@@ -12,6 +12,8 @@ const buttonVariants = cva(
         default: "bg-primary-strong text-primary-foreground hover:bg-primary-strong/90",
         // Action principale d'un écran, toujours avec `size="xl"`.
         brand: "bg-primary text-primary-foreground hover:bg-primary-strong",
+        // Même rôle, pour l'argent reçu.
+        income: "bg-income-strong text-white hover:bg-income-strong/90",
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
         outline:

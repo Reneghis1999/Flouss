@@ -1,7 +1,8 @@
-import Dexie, { type EntityTable, type Transaction } from "dexie";
+import Dexie, { type EntityTable, type Transaction as DexieTransaction } from "dexie";
 import type { StoredMessage } from "@/ai/types";
-import type { Category, Conversation, Expense, Settings } from "@/types";
+import type { Budget, Category, Conversation, Settings, Transaction } from "@/types";
 import { createDefaultCategories } from "./default-categories";
+import { migrateToTransactions } from "./legacy-expenses";
 
 export interface SettingRow {
   key: keyof Settings;
@@ -16,10 +17,11 @@ export interface SettingRow {
  *   2. augmenter SCHEMA_VERSION ;
  *   3. ajouter la migration correspondante dans `services/backup.ts` pour les anciens fichiers.
  */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export class FloussDatabase extends Dexie {
-  expenses!: EntityTable<Expense, "id">;
+  transactions!: EntityTable<Transaction, "id">;
+  budgets!: EntityTable<Budget, "categoryId">;
   categories!: EntityTable<Category, "id">;
   settings!: EntityTable<SettingRow, "key">;
   conversations!: EntityTable<Conversation, "id">;
@@ -36,8 +38,14 @@ export class FloussDatabase extends Dexie {
       messages: "id, conversationId",
     });
 
+    // Les revenus arrivent : les dépenses rejoignent une table commune. L'ancienne table
+    // `expenses` reste en place comme copie de secours (voir `legacy-expenses.ts`).
+    this.version(2)
+      .stores({ transactions: "id, date, categoryId, type", budgets: "categoryId" })
+      .upgrade(migrateToTransactions);
+
     // Exécuté une seule fois, à la création de la base.
-    this.on("populate", (tx: Transaction) => {
+    this.on("populate", (tx: DexieTransaction) => {
       tx.table("categories").bulkAdd(createDefaultCategories());
     });
 

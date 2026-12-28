@@ -22,7 +22,7 @@ export interface DateRange {
   end: ISODate;
 }
 
-export const PERIOD_KINDS = ["day", "week", "month", "quarter"] as const;
+export const PERIOD_KINDS = ["day", "week", "month", "quarter", "year"] as const;
 export type PeriodKind = (typeof PERIOD_KINDS)[number];
 
 export interface Period extends DateRange {
@@ -34,6 +34,7 @@ export const PERIOD_LABELS: Record<PeriodKind, string> = {
   week: "Semaine",
   month: "Mois",
   quarter: "Trimestre",
+  year: "Année",
 };
 
 /** Période calendaire contenant `anchor`. La semaine commence le lundi. */
@@ -47,6 +48,8 @@ export function getPeriod(kind: PeriodKind, anchor: ISODate): Period {
       return { kind, start: startOfMonth(anchor), end: endOfMonth(anchor) };
     case "quarter":
       return { kind, start: startOfQuarter(anchor), end: endOfQuarter(anchor) };
+    case "year":
+      return { kind, start: startOfYear(anchor), end: endOfYear(anchor) };
   }
 }
 
@@ -60,6 +63,8 @@ export function shiftPeriod(period: Period, step: number): Period {
       return getPeriod("month", addMonths(period.start, step));
     case "quarter":
       return getPeriod("quarter", addMonths(period.start, step * 3));
+    case "year":
+      return getPeriod("year", addMonths(period.start, step * 12));
   }
 }
 
@@ -99,6 +104,8 @@ export function formatPeriod(period: Period): string {
       const quarter = Math.floor((Number(period.start.slice(5, 7)) - 1) / 3) + 1;
       return `${quarter === 1 ? "1er" : `${quarter}e`} trimestre ${period.start.slice(0, 4)}`;
     }
+    case "year":
+      return `Année ${period.start.slice(0, 4)}`;
   }
 }
 
@@ -124,7 +131,7 @@ export const DATE_PRESET_LABELS: Record<DatePreset, string> = {
   month: "Ce mois-ci",
   quarter: "3 derniers mois",
   year: "Cette année",
-  custom: "Période",
+  custom: "Période personnalisée",
 };
 
 export function presetRange(preset: Exclude<DatePreset, "all" | "custom">, today: ISODate): DateRange {

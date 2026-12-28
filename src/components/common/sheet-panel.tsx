@@ -10,6 +10,8 @@ interface SheetPanelProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
+  /** Affiché à la place du titre, qui reste annoncé par les lecteurs d'écran. */
+  heading?: ReactNode;
   description?: string;
   /** Zone toujours visible en bas, au-dessus du clavier. */
   footer?: ReactNode;
@@ -23,6 +25,7 @@ export function SheetPanel({
   open,
   onOpenChange,
   title,
+  heading,
   description,
   footer,
   children,
@@ -70,8 +73,9 @@ export function SheetPanel({
           <div className="touch-none select-none sm:touch-auto" {...drag}>
             <div aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-input sm:hidden" />
             <header className="flex items-center justify-between gap-4 px-5 pt-3 pb-3 sm:px-6 sm:pt-5">
-              <div>
-                <Dialog.Title className="text-lg font-semibold tracking-tight">{title}</Dialog.Title>
+              <div className={cn(heading && "min-w-0 flex-1")}>
+                <Dialog.Title className={heading ? "sr-only" : "text-lg font-semibold tracking-tight"}>{title}</Dialog.Title>
+                {heading}
                 {description && (
                   <Dialog.Description className="mt-0.5 text-sm text-muted-foreground">{description}</Dialog.Description>
                 )}

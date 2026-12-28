@@ -48,7 +48,7 @@ function Notice({
 
 /** Un seul message à la fois, le plus utile d'abord. */
 export function Notices() {
-  const { settings, expenses } = useAppData();
+  const { settings, transactions } = useAppData();
   const install = useInstallState();
   const [helpOpen, setHelpOpen] = useState(false);
   // L'heure d'ouverture suffit : inutile de réévaluer un rappel à chaque affichage.
@@ -67,7 +67,7 @@ export function Notices() {
     );
   }
 
-  if (settings.installDismissedAt === null && expenses.length >= 3 && (install === "available" || install === "ios")) {
+  if (settings.installDismissedAt === null && transactions.length >= 3 && (install === "available" || install === "ios")) {
     return (
       <>
         <Notice
@@ -92,7 +92,7 @@ export function Notices() {
   }
 
   const lastBackup = Math.max(settings.lastBackupAt ?? 0, settings.backupReminderDismissedAt ?? 0);
-  if (expenses.length >= 20 && now - lastBackup > 30 * DAY) {
+  if (transactions.length >= 20 && now - lastBackup > 30 * DAY) {
     return (
       <Notice
         icon={Download}

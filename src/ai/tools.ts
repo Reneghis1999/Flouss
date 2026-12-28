@@ -8,7 +8,7 @@ import {
   highestDay,
   matchesQuery,
   smallExpenses,
-  sortExpenses,
+  sortTransactions,
   summarize,
   topExpenses,
   totalsByCategory,
@@ -340,7 +340,7 @@ export const TOOLS: Record<string, ToolDefinition> = {
         matchesQuery(e, ctx.categories.get(e.categoryId), input.texte),
       );
       const { total, count, average } = summarize(found);
-      const latest = sortExpenses(found).slice(0, MAX_LISTED);
+      const latest = sortTransactions(found).slice(0, MAX_LISTED);
       return {
         data: {
           recherche: input.texte,

@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { SCHEMA_VERSION, db } from "@/database/db";
-import { createDefaultCategories } from "@/database/default-categories";
+import { createDefaultCategories, createIncomeCategories } from "@/database/default-categories";
 import { UserError } from "@/database/errors";
 import { APP_VERSION } from "@/lib/app";
 import { PAYMENT_LABELS } from "@/lib/payment-methods";
-import { CURRENCIES, PAYMENT_METHODS, type Category, type Expense, type Settings } from "@/types";
+import { TYPE_LABELS } from "@/lib/transaction-types";
+import { CURRENCIES, PAYMENT_METHODS, TRANSACTION_TYPES, type Category, type Settings, type Transaction } from "@/types";
 import { isISODate } from "@/utils/dates";
 import { MAX_AMOUNT } from "@/utils/money";
 import { saveSettings } from "./settings";
@@ -16,6 +17,7 @@ const timestamp = z.number().int().nonnegative();
 
 const categorySchema = z.object({
   id: z.string().min(1).max(100),
+  type: z.enum(TRANSACTION_TYPES),
   name: z.string().trim().min(1).max(100),
   icon: z.string().min(1).max(50),
   color: z.string().regex(/^#[0-9a-f]{6}$/i),
@@ -23,13 +25,21 @@ const categorySchema = z.object({
   updatedAt: timestamp,
 });
 
-const expenseSchema = z.object({
+const transactionSchema = z.object({
   id: z.string().min(1).max(100),
+  type: z.enum(TRANSACTION_TYPES),
   amount: z.number().int().positive().max(MAX_AMOUNT),
   categoryId: z.string().min(1).max(100),
   description: z.string().max(500),
   date: z.string().refine(isISODate),
   paymentMethod: z.enum(PAYMENT_METHODS).nullable(),
+  createdAt: timestamp,
+  updatedAt: timestamp,
+});
+
+const budgetSchema = z.object({
+  categoryId: z.string().min(1).max(100),
+  amount: z.number().int().positive().max(MAX_AMOUNT),
   createdAt: timestamp,
   updatedAt: timestamp,
 });
@@ -48,7 +58,8 @@ const backupSchema = z.object({
   exportedAt: z.string(),
   data: z.object({
     categories: z.array(categorySchema).min(1),
-    expenses: z.array(expenseSchema),
+    transactions: z.array(transactionSchema),
+    budgets: z.array(budgetSchema),
     preferences: preferencesSchema.partial().optional(),
   }),
 });
@@ -57,15 +68,34 @@ export type Backup = z.infer<typeof backupSchema>;
 
 /**
  * Migrations des anciens fichiers : `BACKUP_MIGRATIONS[n]` transforme un fichier de version n
- * en version n + 1. Vide tant que le schéma est en version 1.
+ * en version n + 1. Le contenu n'est pas encore vérifié : ce qui est mal formé passe tel quel et
+ * sera refusé, avec une explication, par la validation qui suit.
  */
-const BACKUP_MIGRATIONS: Record<number, (backup: Record<string, unknown>) => Record<string, unknown>> = {};
+const BACKUP_MIGRATIONS: Record<number, (backup: Record<string, unknown>) => Record<string, unknown>> = {
+  // Version 1 : uniquement des dépenses, et des catégories de dépenses.
+  1: (backup) => {
+    if (typeof backup.data !== "object" || backup.data === null) return backup;
+    const { expenses, categories, ...data } = backup.data as Record<string, unknown>;
+    const asExpense = (item: unknown) => (typeof item === "object" && item !== null ? { ...item, type: "expense" } : item);
+    return {
+      ...backup,
+      data: {
+        ...data,
+        transactions: Array.isArray(expenses) ? expenses.map(asExpense) : expenses,
+        // Sans ces sources, « Remplacer mes données » laisserait FLOUSS sans aucune source de revenus.
+        // Datées de l'origine : elles n'écrasent jamais une source que l'utilisateur a personnalisée.
+        categories: Array.isArray(categories) ? [...categories.map(asExpense), ...createIncomeCategories(0)] : categories,
+        budgets: [],
+      },
+    };
+  },
+};
 
 // ─── Export ──────────────────────────────────────────────────────────────────
 
 export async function createBackup(settings: Settings): Promise<Backup> {
-  const [categories, expenses] = await db.transaction("r", db.categories, db.expenses, () =>
-    Promise.all([db.categories.toArray(), db.expenses.toArray()]),
+  const [categories, transactions, budgets] = await db.transaction("r", db.categories, db.transactions, db.budgets, () =>
+    Promise.all([db.categories.toArray(), db.transactions.toArray(), db.budgets.toArray()]),
   );
   return {
     app: BACKUP_APP_ID,
@@ -74,7 +104,8 @@ export async function createBackup(settings: Settings): Promise<Backup> {
     exportedAt: new Date().toISOString(),
     data: {
       categories,
-      expenses,
+      transactions,
+      budgets,
       preferences: {
         currency: settings.currency,
         currencyNotation: settings.currencyNotation,
@@ -93,20 +124,21 @@ function csvCell(value: string | number): string {
 
 /** CSV pour Excel en français : séparateur « ; », encodage UTF-8 avec BOM. */
 export function toCSV(
-  expenses: readonly Expense[],
+  transactions: readonly Transaction[],
   categories: ReadonlyMap<string, Category>,
   currency: string,
 ): string {
-  const header = ["Date", "Montant", "Devise", "Catégorie", "Description", "Mode de paiement"];
-  const rows = [...expenses]
+  const header = ["Date", "Type", "Montant", "Devise", "Catégorie", "Description", "Mode de paiement ou de réception"];
+  const rows = [...transactions]
     .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
-    .map((e) => [
-      e.date,
-      e.amount,
+    .map((t) => [
+      t.date,
+      TYPE_LABELS[t.type],
+      t.amount,
       currency,
-      categories.get(e.categoryId)?.name ?? "",
-      e.description,
-      e.paymentMethod ? PAYMENT_LABELS[e.paymentMethod] : "",
+      categories.get(t.categoryId)?.name ?? "",
+      t.description,
+      t.paymentMethod ? PAYMENT_LABELS[t.paymentMethod] : "",
     ]);
   return `\uFEFF${[header, ...rows].map((row) => row.map(csvCell).join(";")).join("\r\n")}\r\n`;
 }
@@ -114,6 +146,7 @@ export function toCSV(
 // ─── Import ──────────────────────────────────────────────────────────────────
 
 const FIELD_LABELS: Record<string, string> = {
+  type: "type",
   amount: "montant",
   date: "date",
   categoryId: "catégorie",
@@ -124,12 +157,18 @@ const FIELD_LABELS: Record<string, string> = {
   icon: "icône",
 };
 
+const ITEM_LABELS: Record<string, string> = {
+  transactions: "La transaction",
+  categories: "La catégorie",
+  budgets: "Le budget",
+};
+
 function describeIssue(issue: z.core.$ZodIssue): string {
   const [, list, index, field] = issue.path;
-  if ((list === "expenses" || list === "categories") && typeof index === "number") {
-    const item = list === "expenses" ? "La dépense" : "La catégorie";
+  const item = typeof list === "string" && typeof index === "number" ? ITEM_LABELS[list] : undefined;
+  if (item) {
     const label = typeof field === "string" ? (FIELD_LABELS[field] ?? field) : "contenu";
-    return `${item} n° ${index + 1} du fichier est invalide (${label}).`;
+    return `${item} n° ${Number(index) + 1} du fichier est invalide (${label}).`;
   }
   return "Le contenu du fichier est incomplet ou endommagé.";
 }
@@ -163,13 +202,14 @@ export function parseBackup(text: string): Backup {
   const result = backupSchema.safeParse(candidate);
   if (!result.success) throw new UserError(`${describeIssue(result.error.issues[0])} Rien n'a été modifié.`);
 
-  const { categories, expenses } = result.data.data;
+  const { categories, transactions, budgets } = result.data.data;
   const categoryIds = new Set(categories.map((c) => c.id));
-  if (categoryIds.size !== categories.length || new Set(expenses.map((e) => e.id)).size !== expenses.length) {
+  const repeated = (ids: string[]) => new Set(ids).size !== ids.length;
+  if (repeated(categories.map((c) => c.id)) || repeated(transactions.map((t) => t.id)) || repeated(budgets.map((b) => b.categoryId))) {
     throw new UserError("Ce fichier contient des éléments en double. Rien n'a été modifié.");
   }
-  if (expenses.some((e) => !categoryIds.has(e.categoryId))) {
-    throw new UserError("Une dépense du fichier utilise une catégorie absente. Rien n'a été modifié.");
+  if ([...transactions, ...budgets].some((item) => !categoryIds.has(item.categoryId))) {
+    throw new UserError("Un élément du fichier utilise une catégorie absente. Rien n'a été modifié.");
   }
   return result.data;
 }
@@ -182,11 +222,11 @@ export interface ImportResult {
   unchanged: number;
 }
 
-function planMerge<T extends { id: string; updatedAt: number }>(incoming: T[], existing: T[]) {
-  const current = new Map(existing.map((item) => [item.id, item]));
+function planMerge<T extends { updatedAt: number }>(incoming: T[], existing: T[], keyOf: (item: T) => string) {
+  const current = new Map(existing.map((item) => [keyOf(item), item]));
   const result = { write: [] as T[], added: 0, updated: 0, unchanged: 0 };
   for (const item of incoming) {
-    const known = current.get(item.id);
+    const known = current.get(keyOf(item));
     if (!known) result.added += 1;
     else if (item.updatedAt > known.updatedAt) result.updated += 1;
     else {
@@ -204,24 +244,25 @@ function planMerge<T extends { id: string; updatedAt: number }>(incoming: T[], e
  * Tout se passe dans une seule transaction : en cas d'échec, les données d'origine sont intactes.
  */
 export async function importBackup(backup: Backup, mode: ImportMode): Promise<ImportResult> {
-  const { categories, expenses, preferences } = backup.data;
-  return db.transaction("rw", db.categories, db.expenses, db.settings, async () => {
+  const { categories, transactions, budgets, preferences } = backup.data;
+  return db.transaction("rw", db.categories, db.transactions, db.budgets, db.settings, async () => {
     if (mode === "replace") {
-      await db.expenses.clear();
-      await db.categories.clear();
+      await Promise.all([db.transactions.clear(), db.budgets.clear(), db.categories.clear()]);
       await db.categories.bulkAdd(categories);
-      await db.expenses.bulkAdd(expenses);
+      await db.transactions.bulkAdd(transactions);
+      await db.budgets.bulkAdd(budgets);
       if (preferences) await saveSettings(preferences);
-      return { added: expenses.length, updated: 0, unchanged: 0 };
+      return { added: transactions.length, updated: 0, unchanged: 0 };
     }
-    await db.categories.bulkPut(planMerge(categories, await db.categories.toArray()).write);
-    const { write, ...counts } = planMerge(expenses, await db.expenses.toArray());
-    await db.expenses.bulkPut(write);
+    await db.categories.bulkPut(planMerge(categories, await db.categories.toArray(), (c) => c.id).write);
+    await db.budgets.bulkPut(planMerge(budgets, await db.budgets.toArray(), (b) => b.categoryId).write);
+    const { write, ...counts } = planMerge(transactions, await db.transactions.toArray(), (t) => t.id);
+    await db.transactions.bulkPut(write);
     return counts;
   });
 }
 
-/** Efface tout : dépenses, catégories personnalisées, conversations et réglages. */
+/** Efface tout : transactions, budgets, catégories personnalisées, conversations, réglages et copie de secours. */
 export async function resetAllData(): Promise<void> {
   await db.transaction("rw", db.tables, async () => {
     await Promise.all(db.tables.map((table) => table.clear()));

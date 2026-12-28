@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_HISTORY_FILTERS, resolveFilters } from "@/features/history/history-filters";
-import { buildDashboard, buildMonthlyReport, buildOverview, buildTrend, foldCategories, getPeriod } from "@/services/finance";
+import { buildDashboard, buildMonthlyReport, buildOverview, buildTrend, foldCategories, getPeriod, type PeriodKind } from "@/services/finance";
 import { sortCategoriesByUsage } from "@/services/usage";
 import { formatChange, formatMoney } from "@/utils/money";
-import { categories, expense } from "./fixtures";
+import { categories, expense, income } from "./fixtures";
 
 const today = "2026-12-28"; // un lundi
 const plain = (s: string) => s.replace(/\u00a0/g, " ");
@@ -45,29 +45,45 @@ describe("vue d'ensemble d'une période", () => {
 });
 
 describe("tableau de bord", () => {
-  it("dérive tout des transactions", () => {
-    const list = [
-      expense(today, 500),
-      expense("2026-12-27", 1_000), // dimanche : semaine précédente
-      expense("2026-12-22", 2_000),
-      expense("2026-12-21", 4_000), // hors des sept derniers jours
-      expense("2026-11-05", 8_000),
-    ];
-    const dashboard = buildDashboard(list, today);
-    expect(dashboard.todayTotal).toBe(500);
-    expect(dashboard.weekTotal).toBe(500);
-    expect(dashboard.month.summary).toMatchObject({ total: 7_500, count: 4 });
+  const list = [
+    expense(today, 500),
+    expense("2026-12-27", 1_000), // dimanche : semaine précédente
+    expense("2026-12-22", 2_000),
+    expense("2026-12-21", 4_000), // hors des sept derniers jours
+    expense("2026-11-05", 8_000),
+  ];
+  const incomes = [income("2026-12-26", 30_000), income("2026-02-01", 5_000)];
+  const at = (kind: PeriodKind) => buildDashboard({ incomes, expenses: list }, getPeriod(kind, today), today);
+
+  it("suit la période choisie", () => {
+    const flows = (kind: PeriodKind) => {
+      const { income: received, expense: spent, balance, count } = at(kind).flows;
+      return [received, spent, balance, count];
+    };
+    expect(flows("day")).toEqual([0, 500, -500, 1]);
+    expect(flows("week")).toEqual([0, 500, -500, 1]);
+    expect(flows("month")).toEqual([30_000, 7_500, 22_500, 5]);
+    expect(flows("year")).toEqual([35_000, 15_500, 19_500, 7]);
+  });
+
+  it("garde les repères de dépenses, sans y compter les revenus", () => {
+    const dashboard = at("month");
+    expect(dashboard.overview.summary).toMatchObject({ total: 7_500, count: 4 });
     expect(dashboard.lastDays).toHaveLength(7);
     expect(dashboard.lastDaysTotal).toBe(3_500);
     expect(dashboard.monthDays).toHaveLength(31);
-    expect(dashboard.latest[0]?.amount).toBe(500);
+    expect(dashboard.monthDays.reduce((sum, day) => sum + day.total, 0)).toBe(7_500);
   });
 
-  it("reste à zéro sans aucune dépense", () => {
-    const dashboard = buildDashboard([], today);
-    expect(dashboard.month.summary.total).toBe(0);
-    expect(dashboard.month.variation.ratio).toBeNull();
-    expect(dashboard.latest).toEqual([]);
+  it("mêle les deux types dans les dernières transactions", () => {
+    expect(at("day").latest.map((t) => t.amount)).toEqual([500, 1_000, 30_000, 2_000, 4_000]);
+  });
+
+  it("reste à zéro sans aucune transaction", () => {
+    const { flows, overview, latest } = buildDashboard({ incomes: [], expenses: [] }, getPeriod("month", today), today);
+    expect(flows).toMatchObject({ income: 0, expense: 0, balance: 0, count: 0 });
+    expect(overview.variation.ratio).toBeNull();
+    expect(latest).toEqual([]);
   });
 });
 

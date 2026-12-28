@@ -3,7 +3,7 @@
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
-import { ExpenseSheetProvider } from "@/features/expenses/expense-sheet";
+import { TransactionSheetProvider } from "@/features/transactions/transaction-sheet";
 import { AppDataProvider } from "@/hooks/use-app-data";
 import { ServiceWorkerManager } from "@/pwa/service-worker-manager";
 import { BottomNav } from "./bottom-nav";
@@ -14,7 +14,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <AppDataProvider>
-        <ExpenseSheetProvider>
+        <TransactionSheetProvider>
           <a
             href="#contenu"
             className="sr-only z-50 rounded-lg bg-ink px-4 py-3 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <BottomNav />
           <Toaster />
-        </ExpenseSheetProvider>
+        </TransactionSheetProvider>
       </AppDataProvider>
       <ServiceWorkerManager />
     </MotionConfig>

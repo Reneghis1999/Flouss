@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Shapes } from "lucide-react";
+import { ChevronRight, Gauge, Shapes, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { toast } from "sonner";
@@ -18,7 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useAppData } from "@/hooks/use-app-data";
 import { useThemePreference } from "@/hooks/use-theme";
-import { APP_SLOGAN, APP_VERSION } from "@/lib/app";
+import { AI_ENABLED, APP_SLOGAN, APP_VERSION } from "@/lib/app";
 import { PAYMENT_LABELS } from "@/lib/payment-methods";
 import { setThemePreference } from "@/lib/theme";
 import { promptInstall, useInstallState } from "@/pwa/install";
@@ -94,12 +94,23 @@ function DisplaySection() {
   );
 }
 
-function ExpensesSection() {
-  const { settings, categories } = useAppData();
+function SectionLink({ href, icon: Icon, label, count }: { href: string; icon: LucideIcon; label: string; count: number }) {
+  return (
+    <Link href={href} className="focus-ring -mx-2 flex min-h-14 items-center gap-3 rounded-xl border-t px-2 hover:bg-accent">
+      <Icon className="size-5 text-muted-foreground" aria-hidden />
+      <span className="flex-1 font-medium">{label}</span>
+      <span className="text-muted-foreground">{count}</span>
+      <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+    </Link>
+  );
+}
+
+function MoneySection() {
+  const { settings, categoryMap, budgets } = useAppData();
   const id = useId();
   return (
-    <Section title="Dépenses">
-      <Row label="Mode de paiement par défaut" htmlFor={id} stacked>
+    <Section title="Revenus et dépenses">
+      <Row label="Mode de paiement par défaut" hint="Pour les nouvelles dépenses." htmlFor={id} stacked>
         <NativeSelect
           id={id}
           value={settings.defaultPaymentMethod ?? ""}
@@ -113,30 +124,21 @@ function ExpensesSection() {
           ))}
         </NativeSelect>
       </Row>
-      <Link href="/categories" className="focus-ring -mx-2 mt-1 flex min-h-14 items-center gap-3 rounded-xl border-t px-2 hover:bg-accent">
-        <Shapes className="size-5 text-muted-foreground" aria-hidden />
-        <span className="flex-1 font-medium">Gérer les catégories</span>
-        <span className="text-muted-foreground">{categories.length}</span>
-        <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
-      </Link>
+      <div className="mt-1">
+        <SectionLink href="/categories" icon={Shapes} label="Gérer les catégories" count={categoryMap.size} />
+        <SectionLink href="/budgets" icon={Gauge} label="Gérer les budgets" count={budgets.length} />
+      </div>
     </Section>
   );
 }
 
-function PrivacySection() {
+/** Réglages de FLOUSS AI, affichés seulement quand il est ouvert. */
+function AISettings() {
   const { settings } = useAppData();
   const [confirming, setConfirming] = useState(false);
   const id = useId();
   return (
-    <Section title="Confidentialité">
-      <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground marker:text-primary">
-        <li>Tes dépenses, catégories et conversations sont stockées dans ce navigateur, nulle part ailleurs.</li>
-        <li>Pas de compte, pas de publicité, pas de mesure d&apos;audience.</li>
-        <li>
-          Seul FLOUSS AI utilise Internet : ta question, les derniers messages et les chiffres nécessaires pour répondre partent
-          chez un fournisseur d&apos;IA. L&apos;historique complet n&apos;est jamais envoyé.
-        </li>
-      </ul>
+    <>
       <div className="mt-4 border-t pt-3">
         <Row label="Autoriser FLOUSS AI" hint="Sans cet accord, aucune donnée ne quitte l'appareil." htmlFor={id}>
           <Switch
@@ -164,6 +166,25 @@ function PrivacySection() {
           })
         }
       />
+    </>
+  );
+}
+
+function PrivacySection() {
+  return (
+    <Section title="Confidentialité">
+      <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground marker:text-primary">
+        <li>Tes revenus, dépenses, budgets et catégories sont stockés dans ce navigateur, nulle part ailleurs.</li>
+        <li>Pas de compte, pas de publicité, pas de mesure d&apos;audience.</li>
+        <li>FLOUSS n&apos;est relié à aucune banque : le solde affiché ne vient que de ce que tu notes.</li>
+        {AI_ENABLED && (
+          <li>
+            Seul FLOUSS AI utilise Internet : ta question, les derniers messages et les chiffres nécessaires pour répondre
+            partent chez un fournisseur d&apos;IA. L&apos;historique complet n&apos;est jamais envoyé.
+          </li>
+        )}
+      </ul>
+      {AI_ENABLED && <AISettings />}
     </Section>
   );
 }
@@ -206,12 +227,12 @@ function AppSection() {
 const RESET_WORD = "EFFACER";
 
 function ResetSection() {
-  const { expenses } = useAppData();
+  const { transactions } = useAppData();
   const [open, setOpen] = useState(false);
   const [word, setWord] = useState("");
   const id = useId();
   return (
-    <Section title="Repartir de zéro" description="Efface définitivement les dépenses, les catégories ajoutées, les conversations et les réglages de cet appareil.">
+    <Section title="Repartir de zéro" description="Efface définitivement tout ce que FLOUSS a enregistré sur cet appareil : revenus, dépenses, budgets, catégories ajoutées et réglages.">
       <Button
         variant="outline"
         size="lg" className="text-brand-text"
@@ -226,7 +247,7 @@ function ResetSection() {
         open={open}
         onOpenChange={setOpen}
         title="Effacer toutes tes données ?"
-        description={`${plural(expenses.length, "dépense")} ${expenses.length < 2 ? "disparaîtra" : "disparaîtront"} de cet appareil. Seule une sauvegarde exportée permettra de revenir en arrière.`}
+        description={`${plural(transactions.length, "transaction")} ${transactions.length < 2 ? "disparaîtra" : "disparaîtront"} de cet appareil. Seule une sauvegarde exportée permettra de revenir en arrière.`}
         confirmLabel="Tout effacer"
         confirmDisabled={word.trim().toUpperCase() !== RESET_WORD}
         onConfirm={() =>
@@ -259,7 +280,7 @@ export function SettingsPage() {
       >
         <div className="space-y-5">
           <DisplaySection />
-          <ExpensesSection />
+          <MoneySection />
           <BackupSection />
           <PrivacySection />
           <AppSection />

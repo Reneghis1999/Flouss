@@ -12,6 +12,7 @@ import { readStorageStatus, type StorageStatus } from "@/pwa/storage";
 import { createBackup, importBackup, parseBackup, toCSV, type Backup, type ImportMode } from "@/services/backup";
 import { backupFileName, deliverFile } from "@/services/files";
 import { saveSettings } from "@/services/settings";
+import { countLabel } from "@/lib/transaction-types";
 import { formatTimestamp } from "@/utils/dates";
 import { plural } from "@/utils/text";
 import { Section } from "./section";
@@ -19,10 +20,10 @@ import { Section } from "./section";
 const action = "w-full justify-start gap-3 bg-muted";
 
 function importSummary({ added, updated, unchanged }: { added: number; updated: number; unchanged: number }, mode: ImportMode) {
-  if (mode === "replace") return `Sauvegarde restaurée : ${plural(added, "dépense")}.`;
+  if (mode === "replace") return `Sauvegarde restaurée : ${plural(added, "transaction")}.`;
   if (!added && !updated) return "Tout était déjà là, rien n'a changé.";
   return [
-    `${plural(added, "dépense ajoutée", "dépenses ajoutées")}`,
+    `${plural(added, "transaction ajoutée", "transactions ajoutées")}`,
     updated && `${plural(updated, "mise à jour", "mises à jour")}`,
     unchanged && `${plural(unchanged, "déjà présente", "déjà présentes")}`,
   ]
@@ -32,10 +33,11 @@ function importSummary({ added, updated, unchanged }: { added: number; updated: 
 }
 
 function ImportSheet({ backup, open, onClose }: { backup: Backup; open: boolean; onClose: () => void }) {
-  const { expenses } = useAppData();
+  const { transactions } = useAppData();
   const [confirming, setConfirming] = useState(false);
   const { data, exportedAt } = backup;
   const exported = Date.parse(exportedAt);
+  const incomes = data.transactions.filter((t) => t.type === "income").length;
 
   async function run(mode: ImportMode) {
     const done = await attempt(async () => {
@@ -52,9 +54,11 @@ function ImportSheet({ backup, open, onClose }: { backup: Backup; open: boolean;
       onOpenAutoFocus={(event) => event.preventDefault()}
     >
       <p className="rounded-xl bg-card p-4">
-        <span className="font-semibold">{plural(data.expenses.length, "dépense")}</span> et{" "}
+        <span className="font-semibold">{plural(data.transactions.length, "transaction")}</span> (
+        {countLabel(incomes, "income")}, {countLabel(data.transactions.length - incomes, "expense")}),{" "}
         {plural(data.categories.length, "catégorie")}
-        {!Number.isNaN(exported) && `, exportées le ${formatTimestamp(exported)}`}. Le fichier est complet et lisible.
+        {data.budgets.length > 0 && ` et ${plural(data.budgets.length, "budget")}`}
+        {!Number.isNaN(exported) && `. Exportées le ${formatTimestamp(exported)}`}. Le fichier est complet et lisible.
       </p>
       <div className="mt-5 space-y-5">
         <div>
@@ -62,21 +66,21 @@ function ImportSheet({ backup, open, onClose }: { backup: Backup; open: boolean;
             Ajouter à mes données
           </Button>
           <p className="mt-1.5 text-sm text-muted-foreground">
-            Garde ce que tu as déjà et ajoute ce qui manque. Si une dépense existe des deux côtés, la plus récente gagne.
+            Garde ce que tu as déjà et ajoute ce qui manque. Si une transaction existe des deux côtés, la version la plus récente gagne.
           </p>
         </div>
         <div>
           <Button variant="secondary" size="lg" className="w-full" onClick={() => setConfirming(true)}>
             Remplacer mes données
           </Button>
-          <p className="mt-1.5 text-sm text-muted-foreground">Efface les dépenses et catégories actuelles, puis repart du fichier.</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">Efface les revenus, dépenses, budgets et catégories actuels, puis repart du fichier.</p>
         </div>
       </div>
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
         title="Remplacer toutes tes données ?"
-        description={`${plural(expenses.length, "dépense actuelle", "dépenses actuelles")} ${expenses.length < 2 ? "sera effacée" : "seront effacées"} et ${expenses.length < 2 ? "remplacée" : "remplacées"} par le contenu du fichier. Exporte d'abord une sauvegarde si tu veux pouvoir revenir en arrière.`}
+        description={`${plural(transactions.length, "transaction actuelle", "transactions actuelles")} ${transactions.length < 2 ? "sera effacée et remplacée" : "seront effacées et remplacées"} par le contenu du fichier, comme tes budgets et tes catégories. Exporte d'abord une sauvegarde si tu veux pouvoir revenir en arrière.`}
         confirmLabel="Remplacer"
         onConfirm={() => void run("replace")}
       />
@@ -85,7 +89,7 @@ function ImportSheet({ backup, open, onClose }: { backup: Backup; open: boolean;
 }
 
 export function BackupSection() {
-  const { expenses, categoryMap, settings } = useAppData();
+  const { transactions, categoryMap, settings } = useAppData();
   const input = useRef<HTMLInputElement>(null);
   const [pendingImport, setPendingImport] = useState<{ key: number; backup: Backup; open: boolean } | null>(null);
   const [storage, setStorage] = useState<StorageStatus | null>(null);
@@ -104,15 +108,15 @@ export function BackupSection() {
       const delivered = await deliverFile(backupFileName("json"), JSON.stringify(backup, null, 2), "application/json");
       if (!delivered) return;
       await saveSettings({ lastBackupAt: Date.now() });
-      toast.success(`Sauvegarde créée : ${plural(backup.data.expenses.length, "dépense")}.`);
+      toast.success(`Sauvegarde créée : ${plural(backup.data.transactions.length, "transaction")}.`);
     });
   }
 
   async function exportCSV() {
     await attempt(async () => {
-      const csv = toCSV(expenses, categoryMap, settings.currency);
+      const csv = toCSV(transactions, categoryMap, settings.currency);
       if (await deliverFile(backupFileName("csv"), csv, "text/csv;charset=utf-8")) {
-        toast.success(`${plural(expenses.length, "dépense exportée", "dépenses exportées")} pour tableur.`);
+        toast.success(`${plural(transactions.length, "transaction exportée", "transactions exportées")} pour tableur.`);
       }
     });
   }
@@ -143,7 +147,7 @@ export function BackupSection() {
           <FileUp aria-hidden />
           Importer une sauvegarde
         </Button>
-        <Button variant="secondary" size="lg" className={action} disabled={!expenses.length} onClick={() => void exportCSV()}>
+        <Button variant="secondary" size="lg" className={action} disabled={!transactions.length} onClick={() => void exportCSV()}>
           <FileSpreadsheet aria-hidden />
           Exporter pour tableur (CSV)
         </Button>

@@ -8,6 +8,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const RED = "#E63946";
 const WHITE = "#FFFFFF";
 const CHARCOAL = "#20242C";
+const GREEN = "#0B8A5A";
 
 // Le « F » de FLOUSS. Sa barre centrale est une pièce : chaque franc compte.
 // Même tracé que `components/brand/logo.tsx`, dans un repère de 64 × 64.
@@ -24,9 +25,9 @@ function icon(size, { background = RED, radius = 0, scale = 1, letter = WHITE, c
   </svg>`);
 }
 
-function shortcut(glyph) {
+function shortcut(glyph, background = RED) {
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24">
-    <circle cx="12" cy="12" r="12" fill="${RED}"/>
+    <circle cx="12" cy="12" r="12" fill="${background}"/>
     <g transform="translate(6 6) scale(.5)" fill="none" stroke="${WHITE}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${glyph}</g>
   </svg>`);
 }
@@ -45,6 +46,7 @@ await Promise.all([
   png(icon(180, { scale: 0.9 }), "public/icons/apple-touch-icon.png"),
   png(icon(48, { radius: 14 }), "public/icons/favicon-48.png"),
   png(shortcut('<path d="M12 5v14M5 12h14"/>'), "public/icons/shortcut-add.png"),
+  png(shortcut('<path d="M12 5v14M5 12h14"/>', GREEN), "public/icons/shortcut-income.png"),
   png(shortcut('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'), "public/icons/shortcut-history.png"),
   writeFile(path.join(root, "public/favicon.svg"), icon(64, { radius: 14 }).toString().replace(/\n\s*/g, "")),
 ]);

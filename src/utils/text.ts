@@ -20,5 +20,6 @@ const integerFormat = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 
 
 export function formatInteger(value: number): string {
   // Espace insécable classique : l'espace fine (U+202F) manque dans certaines polices Android.
-  return integerFormat.format(value).replace(/\u202f/g, "\u00a0");
+  // Vrai signe moins : il a la largeur d'un chiffre et ne se coupe pas en fin de ligne.
+  return integerFormat.format(value).replace(/\u202f/g, "\u00a0").replace("-", "−");
 }

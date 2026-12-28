@@ -4,25 +4,46 @@ export type ISODate = string;
 export const PAYMENT_METHODS = ["cash", "tmoney", "flooz", "card", "transfer", "other"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
-export interface Expense {
+export const TRANSACTION_TYPES = ["income", "expense"] as const;
+export type TransactionType = (typeof TRANSACTION_TYPES)[number];
+
+interface TransactionFields {
   id: string;
   /** Montant entier, dans l'unité de la devise (le franc CFA n'a pas de centimes). */
   amount: number;
+  /** Catégorie de dépense, ou source pour un revenu. */
   categoryId: string;
   description: string;
+  /** Jour réel de l'opération. Tous les calculs s'appuient sur elle, jamais sur `createdAt`. */
   date: ISODate;
+  /** Mode de paiement, ou de réception pour un revenu. */
   paymentMethod: PaymentMethod | null;
   createdAt: number;
   updatedAt: number;
 }
 
-export type ExpenseInput = Pick<
-  Expense,
+/** Argent sorti. */
+export interface Expense extends TransactionFields {
+  type: "expense";
+}
+
+/** Argent reçu. */
+export interface Income extends TransactionFields {
+  type: "income";
+}
+
+/** Le montant est toujours positif : c'est `type` qui donne le sens de l'opération. */
+export type Transaction = Expense | Income;
+
+export type TransactionInput = Pick<
+  TransactionFields,
   "amount" | "categoryId" | "description" | "date" | "paymentMethod"
 >;
 
 export interface Category {
   id: string;
+  /** Une catégorie sert aux dépenses ou aux revenus, jamais aux deux. */
+  type: TransactionType;
   name: string;
   /** Clé dans le registre d'icônes (`lib/category-icons`). */
   icon: string;
@@ -33,6 +54,14 @@ export interface Category {
 }
 
 export type CategoryInput = Pick<Category, "name" | "icon" | "color">;
+
+/** Limite de dépenses que l'utilisateur se fixe par mois, pour une catégorie. Sans lien avec les revenus. */
+export interface Budget {
+  categoryId: string;
+  amount: number;
+  createdAt: number;
+  updatedAt: number;
+}
 
 /** Devises sans sous-unité en usage : les montants entiers restent exacts. */
 export const CURRENCIES = ["XOF", "XAF", "GNF"] as const;

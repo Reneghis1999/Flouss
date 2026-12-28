@@ -3,10 +3,10 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useExpenseSheet } from "@/features/expenses/expense-sheet";
+import { useTransactionSheet } from "@/features/transactions/transaction-sheet";
 import { cn } from "@/lib/utils";
 import { NavIcon } from "./nav-icon";
-import { ANALYTICS, ASSISTANT, HISTORY, HOME, type NavItem } from "./nav-items";
+import { ANALYTICS, HISTORY, HOME, INCOME, type NavItem } from "./nav-items";
 
 function Tab({ item }: { item: NavItem }) {
   const active = usePathname() === item.href;
@@ -20,7 +20,7 @@ function Tab({ item }: { item: NavItem }) {
       )}
     >
       <NavIcon item={item} className="size-[1.4rem]" />
-      {item === ASSISTANT ? "Assistant" : item.label}
+      {item.label}
       <span
         aria-hidden
         className={cn("absolute top-1.5 size-1.5 rounded-full bg-primary transition-transform", active ? "scale-100" : "scale-0")}
@@ -30,9 +30,9 @@ function Tab({ item }: { item: NavItem }) {
 }
 
 export function BottomNav() {
-  const { openNew } = useExpenseSheet();
+  const { openNew } = useTransactionSheet();
   // Sur la page « Ajouter », le bouton rouge est celui du formulaire : un seul appel à l'action par écran.
-  const adding = usePathname() === "/ajouter";
+  const adding = usePathname().startsWith("/ajouter");
   return (
     <nav
       aria-label="Navigation principale"
@@ -45,7 +45,7 @@ export function BottomNav() {
           <button
             type="button"
             onClick={() => openNew()}
-            aria-label="Ajouter une dépense"
+            aria-label="Ajouter une dépense ou un revenu"
             className={cn(
               "focus-ring grid place-items-center rounded-full transition-transform active:scale-90",
               adding
@@ -56,8 +56,8 @@ export function BottomNav() {
             <Plus className="size-7" strokeWidth={2.6} aria-hidden />
           </button>
         </li>
+        <li><Tab item={INCOME} /></li>
         <li><Tab item={ANALYTICS} /></li>
-        <li><Tab item={ASSISTANT} /></li>
       </ul>
     </nav>
   );

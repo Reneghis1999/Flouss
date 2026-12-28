@@ -128,7 +128,7 @@ export function buildInsights({ expenses, categories, today, money }: InsightCon
     insights.push({
       id: "count",
       kind: "count",
-      text: `Tu as effectué ${plural(monthExpenses.length, "transaction")} ce mois-ci.`,
+      text: `Tu as noté ${plural(monthExpenses.length, "dépense")} ce mois-ci.`,
     });
   }
 

@@ -1,6 +1,7 @@
-import type { Expense, ISODate } from "@/types";
+import type { Expense, ISODate, Transaction } from "@/types";
 import { addDays } from "@/utils/dates";
-import { sortExpenses } from "./filters";
+import { buildFlowOverview, type FlowOverview, type Ledger } from "./balance";
+import { sortTransactions } from "./filters";
 import { getComparison, getPeriod, type Comparison, type Period } from "./periods";
 import {
   buildSeries,
@@ -58,28 +59,29 @@ export function buildOverview(expenses: readonly Expense[], period: Period, toda
 }
 
 export interface Dashboard {
-  month: PeriodOverview;
-  todayTotal: number;
-  weekTotal: number;
-  /** Un point par jour du mois en cours. */
+  /** Revenus, dépenses, solde théorique et nombre de transactions de la période choisie. */
+  flows: FlowOverview;
+  /** Détail des dépenses de la même période. */
+  overview: PeriodOverview;
+  /** Dépenses de chaque jour du mois en cours. */
   monthDays: SeriesPoint[];
-  /** Les sept derniers jours, aujourd'hui compris. */
+  /** Dépenses des sept derniers jours, aujourd'hui compris. */
   lastDays: SeriesPoint[];
   lastDaysTotal: number;
-  latest: Expense[];
+  /** Dernières transactions, revenus et dépenses mêlés. */
+  latest: Transaction[];
 }
 
-export function buildDashboard(expenses: readonly Expense[], today: ISODate): Dashboard {
-  const month = getPeriod("month", today);
+export function buildDashboard(ledger: Ledger, period: Period, today: ISODate): Dashboard {
+  const { incomes, expenses } = ledger;
   const lastSevenDays = { start: addDays(today, -6), end: today };
   return {
-    month: buildOverview(expenses, month, today),
-    todayTotal: sumAmounts(filterRange(expenses, getPeriod("day", today))),
-    weekTotal: sumAmounts(filterRange(expenses, getPeriod("week", today))),
-    monthDays: buildSeries(expenses, month, "day"),
+    flows: buildFlowOverview(ledger, period, today),
+    overview: buildOverview(expenses, period, today),
+    monthDays: buildSeries(expenses, getPeriod("month", today), "day"),
     lastDays: buildSeries(expenses, lastSevenDays, "day"),
     lastDaysTotal: sumAmounts(filterRange(expenses, lastSevenDays)),
-    latest: sortExpenses(expenses).slice(0, 5),
+    latest: sortTransactions<Transaction>([...incomes, ...expenses]).slice(0, 5),
   };
 }
 

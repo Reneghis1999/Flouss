@@ -4,7 +4,7 @@ import { Plus, Smartphone, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
-import { useExpenseSheet } from "@/features/expenses/expense-sheet";
+import { useTransactionSheet } from "@/features/transactions/transaction-sheet";
 import { useOnline } from "@/hooks/use-online";
 import { APP_SLOGAN } from "@/lib/app";
 import { cn } from "@/lib/utils";
@@ -13,7 +13,7 @@ import { SIDEBAR_ITEMS } from "./nav-items";
 
 export function Sidebar() {
   const pathname = usePathname();
-  const { openNew } = useExpenseSheet();
+  const { openNew } = useTransactionSheet();
   const online = useOnline();
 
   return (
@@ -29,8 +29,17 @@ export function Sidebar() {
         className="focus-ring mt-7 flex h-13 items-center gap-2.5 rounded-xl bg-primary px-4 text-[1.1875rem] font-bold text-white transition-colors hover:bg-primary-strong active:scale-[0.98]"
       >
         <Plus className="size-5" aria-hidden strokeWidth={2.6} />
-        Ajouter
+        Dépense
         <kbd className="ml-auto rounded-md bg-black/20 px-1.5 py-0.5 font-sans text-xs font-medium">N</kbd>
+      </button>
+      <button
+        type="button"
+        onClick={() => openNew({ type: "income" })}
+        className="focus-ring mt-2 flex h-11 items-center gap-2.5 rounded-xl bg-white/10 px-4 font-semibold text-white transition-colors hover:bg-white/15 active:scale-[0.98]"
+      >
+        <Plus className="size-5 text-ink-income" aria-hidden strokeWidth={2.6} />
+        Revenu
+        <kbd className="ml-auto rounded-md bg-black/25 px-1.5 py-0.5 font-sans text-xs font-medium">R</kbd>
       </button>
 
       <nav aria-label="Navigation principale" className="mt-6">
@@ -65,7 +74,7 @@ export function Sidebar() {
         )}
         {online
           ? "Tes données restent sur cet appareil. Pas de synchronisation."
-          : "Hors connexion. Tu peux continuer à noter tes dépenses."}
+          : "Hors connexion. Tu peux continuer à noter tes revenus et tes dépenses."}
       </p>
     </aside>
   );

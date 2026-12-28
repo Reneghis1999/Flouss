@@ -26,9 +26,15 @@ export default function manifest(): MetadataRoute.Manifest {
     shortcuts: [
       {
         name: "Ajouter une dépense",
-        short_name: "Ajouter",
+        short_name: "Dépense",
         url: "/ajouter",
         icons: [{ src: "/icons/shortcut-add.png", sizes: "96x96", type: "image/png" }],
+      },
+      {
+        name: "Ajouter un revenu",
+        short_name: "Revenu",
+        url: "/ajouter/revenu",
+        icons: [{ src: "/icons/shortcut-income.png", sizes: "96x96", type: "image/png" }],
       },
       {
         name: "Historique",

@@ -2,6 +2,7 @@ import { getAIStatus, readAIConfig } from "@/ai/server/config";
 import { PROVIDERS, ProviderError } from "@/ai/server/provider";
 import { createRateLimiter } from "@/ai/server/rate-limit";
 import { chatRequestSchema, type ChatErrorCode, type ChatEvent } from "@/ai/types";
+import { AI_ENABLED } from "@/lib/app";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
@@ -14,11 +15,11 @@ const fail = (code: ChatErrorCode, status: number) => Response.json({ type: "err
 
 /** L'assistant est-il configuré, et chez quel fournisseur ? Aucune valeur secrète n'est renvoyée. */
 export function GET() {
-  return Response.json(getAIStatus(), { headers: { "Cache-Control": "no-store" } });
+  return Response.json(getAIStatus(AI_ENABLED ? readAIConfig() : null), { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
-  const config = readAIConfig();
+  const config = AI_ENABLED ? readAIConfig() : null;
   if (!config) return fail("not_configured", 503);
 
   // La route dépense de l'argent : seules les pages de l'application peuvent l'appeler depuis un navigateur.

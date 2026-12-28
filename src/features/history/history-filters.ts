@@ -1,16 +1,17 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { NO_FILTERS, presetRange, type DatePreset, type DateRange, type ExpenseFilters } from "@/services/finance";
+import { NO_FILTERS, presetRange, type DatePreset, type DateRange, type TransactionFilters } from "@/services/finance";
 import type { ISODate } from "@/types";
 
-export interface HistoryFilters extends Omit<ExpenseFilters, "range"> {
+export interface HistoryFilters extends Omit<TransactionFilters, "range"> {
   preset: DatePreset;
   /** Utilisée quand `preset` vaut « custom ». */
   custom: DateRange | null;
 }
 
 export const DEFAULT_HISTORY_FILTERS: HistoryFilters = {
+  type: NO_FILTERS.type,
   query: NO_FILTERS.query,
   categoryIds: NO_FILTERS.categoryIds,
   minAmount: NO_FILTERS.minAmount,
@@ -44,7 +45,7 @@ function subscribe(listener: () => void) {
 export const useHistoryFilters = () =>
   useSyncExternalStore(subscribe, () => current, () => DEFAULT_HISTORY_FILTERS);
 
-export function resolveFilters(filters: HistoryFilters, today: ISODate): ExpenseFilters {
+export function resolveFilters(filters: HistoryFilters, today: ISODate): TransactionFilters {
   const { preset, custom, ...rest } = filters;
   const range = preset === "all" ? null : preset === "custom" ? custom : presetRange(preset, today);
   return { ...rest, range };

@@ -9,12 +9,12 @@ import { Input } from "@/components/ui/input";
 import { useAppData } from "@/hooks/use-app-data";
 import { PAYMENT_LABELS } from "@/lib/payment-methods";
 import { cn } from "@/lib/utils";
-import { MAX_DESCRIPTION_LENGTH } from "@/services/expenses";
-import { PAYMENT_METHODS } from "@/types";
+import { MAX_DESCRIPTION_LENGTH } from "@/services/transactions";
+import { PAYMENT_METHODS, type TransactionType } from "@/types";
 import { addDays, formatDayShort } from "@/utils/dates";
 import { QUICK_AMOUNTS, currencyLabel } from "@/utils/money";
 import { formatInteger } from "@/utils/text";
-import type { ExpenseFormState } from "./use-expense-form";
+import type { TransactionFormState } from "./use-transaction-form";
 
 function FieldError({ id, children }: { id: string; children?: string }) {
   if (!children) return null;
@@ -25,14 +25,33 @@ function FieldError({ id, children }: { id: string; children?: string }) {
   );
 }
 
+const LABELS: Record<TransactionType, { amount: string; category: string; date: string; method: string; example: string }> = {
+  expense: {
+    amount: "Montant dépensé",
+    category: "Catégorie",
+    date: "Date",
+    method: "Mode de paiement",
+    example: "Ex. taxi, déjeuner, recharge",
+  },
+  income: {
+    amount: "Montant reçu",
+    category: "Source du revenu",
+    date: "Date de réception",
+    method: "Mode de réception",
+    example: "Ex. salaire de décembre, client",
+  },
+};
+
 const legend = "mb-2.5 text-sm font-medium text-muted-foreground";
 
-export function ExpenseFields({ form }: { form: ExpenseFormState }) {
+export function TransactionFields({ form }: { form: TransactionFormState }) {
   const { settings, today } = useAppData();
+  const income = form.type === "income";
+  const labels = LABELS[form.type];
   const id = useId();
   const yesterday = addDays(today, -1);
   const otherDate = form.date !== today && form.date !== yesterday;
-  // Montant et catégorie suffisent ; le reste ne s'ouvre qu'à la demande, ou pour corriger une dépense.
+  // Montant et catégorie suffisent ; le reste ne s'ouvre qu'à la demande, ou pour corriger.
   const [detailsOpen, setShowDetails] = useState(form.isEditing);
   const showDetails = detailsOpen || Boolean(form.errors.date);
   const summary = [
@@ -47,9 +66,14 @@ export function ExpenseFields({ form }: { form: ExpenseFormState }) {
     <div className="space-y-6">
       <div>
         <label htmlFor={form.amountId} className="sr-only">
-          Montant dépensé
+          {labels.amount}
         </label>
-        <div className="flex items-baseline gap-2 border-b-2 border-input pb-1 transition-colors focus-within:border-primary">
+        <div
+          className={cn(
+            "flex items-baseline gap-2 border-b-2 border-input pb-1 transition-colors",
+            income ? "focus-within:border-income" : "focus-within:border-primary",
+          )}
+        >
           <AmountInput
             id={form.amountId}
             value={form.amount}
@@ -71,7 +95,7 @@ export function ExpenseFields({ form }: { form: ExpenseFormState }) {
         </div>
         <FieldError id={`${id}-amount-error`}>{form.errors.amount}</FieldError>
         <div role="group" aria-label="Montants rapides" className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
-          {QUICK_AMOUNTS.map((amount) => (
+          {QUICK_AMOUNTS[form.type].map((amount) => (
             <Chip
               key={amount}
               selected={form.amount === amount}
@@ -87,9 +111,9 @@ export function ExpenseFields({ form }: { form: ExpenseFormState }) {
         </div>
       </div>
 
-      <div id={form.categoriesId} role="group" aria-label="Catégorie" aria-describedby={form.errors.category ? `${id}-category-error` : undefined}>
+      <div id={form.categoriesId} role="group" aria-label={labels.category} aria-describedby={form.errors.category ? `${id}-category-error` : undefined}>
         <p className={legend}>
-          Catégorie{" "}
+          {labels.category}{" "}
           {!form.categoryId && form.fallbackCategory && (
             <span className="font-normal">(sans choix : {form.fallbackCategory.name})</span>
           )}
@@ -131,8 +155,8 @@ export function ExpenseFields({ form }: { form: ExpenseFormState }) {
           <ChevronDown aria-hidden className={cn("size-4 shrink-0 text-muted-foreground transition-transform", showDetails && "rotate-180")} />
         </button>
         <div id={`${id}-details`} hidden={!showDetails} className="mt-5 space-y-6">
-          <div role="group" aria-label="Date">
-            <p className={legend}>Date</p>
+          <div role="group" aria-label={labels.date}>
+            <p className={legend}>{labels.date}</p>
             <div className="flex gap-2">
               <Chip selected={form.date === today} onClick={() => form.setDate(today)}>
                 Aujourd&apos;hui
@@ -178,16 +202,15 @@ export function ExpenseFields({ form }: { form: ExpenseFormState }) {
               value={form.description}
               onChange={(event) => form.setDescription(event.target.value)}
               maxLength={MAX_DESCRIPTION_LENGTH}
-              placeholder="Ex. taxi, déjeuner, recharge"
+              placeholder={labels.example}
               enterKeyHint="done"
               autoComplete="off"
-
             />
           </div>
 
-          <div role="group" aria-label="Mode de paiement">
+          <div role="group" aria-label={labels.method}>
             <p className={legend}>
-              Mode de paiement <span className="font-normal">(facultatif)</span>
+              {labels.method} <span className="font-normal">(facultatif)</span>
             </p>
             <div className="flex flex-wrap gap-2">
               {PAYMENT_METHODS.map((method) => {

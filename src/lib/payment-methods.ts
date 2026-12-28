@@ -5,6 +5,6 @@ export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   tmoney: "TMoney",
   flooz: "Flooz",
   card: "Carte bancaire",
-  transfer: "Virement",
+  transfer: "Virement bancaire",
   other: "Autre",
 };

@@ -5,22 +5,25 @@ import { useEffect, useRef } from "react";
 import { useAppData } from "@/hooks/use-app-data";
 import { FitAmount } from "./fit-amount";
 
-/** Montant qui défile jusqu'à sa nouvelle valeur quand une dépense s'ajoute. */
+/** Montant qui défile jusqu'à sa nouvelle valeur quand une transaction s'ajoute. */
 export function AnimatedAmount({
   value,
   className,
   fit,
+  signed = false,
 }: {
   value: number;
   className?: string;
   /** Taille maximale : le montant occupe alors sa propre ligne et rétrécit s'il est trop long. */
   fit?: string;
+  /** Affiche le signe : pour un solde, qui peut être négatif. */
+  signed?: boolean;
 }) {
   const { money } = useAppData();
   const reduced = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
   const shown = useRef(value);
-  const { format } = money;
+  const format = signed ? money.signed : money.format;
 
   useEffect(() => {
     const element = ref.current;

@@ -10,6 +10,14 @@ export function TooltipBox({ title, children }: { title: string; children: React
   );
 }
 
+/** Entrée de légende d'un graphique en barres. */
+export const LegendSwatch = ({ color, children }: { color: string; children: string }) => (
+  <span className="inline-flex items-center gap-2">
+    <span aria-hidden className="size-2.5 rounded-[3px]" style={{ backgroundColor: color }} />
+    {children}
+  </span>
+);
+
 /** Les mêmes données sous forme de tableau, pour les lecteurs d'écran. */
 export function ChartTable({ caption, columns, rows }: { caption: string; columns: string[]; rows: (string | number)[][] }) {
   return (

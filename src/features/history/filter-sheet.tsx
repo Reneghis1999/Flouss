@@ -3,37 +3,34 @@
 import { useId, useState } from "react";
 import { AmountInput } from "@/components/common/amount-input";
 import { Chip } from "@/components/common/chip";
+import { DateRangeFields } from "@/components/common/date-range-fields";
 import { SheetPanel } from "@/components/common/sheet-panel";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAppData } from "@/hooks/use-app-data";
-import { filterExpenses } from "@/services/finance";
-import { plural } from "@/utils/text";
+import { countLabel } from "@/lib/transaction-types";
+import { filterTransactions } from "@/services/finance";
 import { DEFAULT_HISTORY_FILTERS, resolveFilters, setHistoryFilters, useHistoryFilters, type HistoryFilters } from "./history-filters";
 
 const legend = "mb-2.5 text-sm font-medium text-muted-foreground";
 
 function FilterForm({ onClose }: { onClose: () => void }) {
-  const { categories, categoryMap, expenses, today } = useAppData();
+  const { expenseCategories, incomeCategories, categoryMap, transactions, today } = useAppData();
   const applied = useHistoryFilters();
   const [draft, setDraft] = useState<HistoryFilters>(applied);
   const id = useId();
   const patch = (values: Partial<HistoryFilters>) => setDraft((d) => ({ ...d, ...values }));
 
-  const { custom } = draft;
-  const setCustom = (key: "start" | "end", value: string) => {
-    if (!value) return;
-    const next = { start: custom?.start ?? value, end: custom?.end ?? today, [key]: value };
-    // Une période saisie à l'envers est remise dans l'ordre plutôt que refusée.
-    patch({ preset: "custom", custom: next.start <= next.end ? next : { start: next.end, end: next.start } });
-  };
   const { minAmount, maxAmount } = draft;
   const ordered =
     minAmount !== null && maxAmount !== null && minAmount > maxAmount
       ? { ...draft, minAmount: maxAmount, maxAmount: minAmount }
       : draft;
-  const count = filterExpenses(expenses, categoryMap, resolveFilters(ordered, today)).length;
+  const count = filterTransactions(transactions, categoryMap, resolveFilters(ordered, today)).length;
+  const groups = [
+    { type: "expense", title: "Catégories de dépenses", choices: expenseCategories },
+    { type: "income", title: "Sources de revenus", choices: incomeCategories },
+  ].filter((group) => !draft.type || group.type === draft.type);
 
   return (
     <form
@@ -46,19 +43,10 @@ function FilterForm({ onClose }: { onClose: () => void }) {
     >
       <fieldset>
         <legend className={legend}>Période personnalisée</legend>
-        <div className="grid grid-cols-2 gap-3">
-          {(["start", "end"] as const).map((key) => (
-            <div key={key} className="space-y-1.5">
-              <Label htmlFor={`${id}-${key}`}>{key === "start" ? "Du" : "Au"}</Label>
-              <Input
-                id={`${id}-${key}`}
-                type="date"
-                value={draft.preset === "custom" ? (custom?.[key] ?? "") : ""}
-                onChange={(event) => setCustom(key, event.target.value)}
-              />
-            </div>
-          ))}
-        </div>
+        <DateRangeFields
+          value={draft.preset === "custom" ? draft.custom : null}
+          onChange={(custom) => patch({ preset: "custom", custom })}
+        />
       </fieldset>
 
       <fieldset>
@@ -86,10 +74,11 @@ function FilterForm({ onClose }: { onClose: () => void }) {
         </div>
       </fieldset>
 
-      <fieldset>
-        <legend className={legend}>Catégories</legend>
+      {groups.map(({ type, title, choices }) => (
+      <fieldset key={type}>
+        <legend className={legend}>{title}</legend>
         <div className="flex flex-wrap gap-2">
-          {categories.map(({ id: categoryId, name }) => {
+          {choices.map(({ id: categoryId, name }) => {
             const selected = draft.categoryIds.includes(categoryId);
             return (
               <Chip
@@ -109,6 +98,7 @@ function FilterForm({ onClose }: { onClose: () => void }) {
           })}
         </div>
       </fieldset>
+      ))}
 
       <fieldset>
         <legend className={legend}>Ordre</legend>
@@ -127,12 +117,12 @@ function FilterForm({ onClose }: { onClose: () => void }) {
           type="button"
           variant="secondary"
           size="lg"
-          onClick={() => setDraft({ ...DEFAULT_HISTORY_FILTERS, query: draft.query })}
+          onClick={() => setDraft({ ...DEFAULT_HISTORY_FILTERS, type: draft.type, query: draft.query })}
         >
           Effacer
         </Button>
         <Button type="submit" size="lg" className="flex-1">
-          {count ? `Voir ${plural(count, "dépense")}` : "Aucune dépense"}
+          {count ? `Voir ${countLabel(count, draft.type)}` : "Aucun résultat"}
         </Button>
       </div>
     </form>

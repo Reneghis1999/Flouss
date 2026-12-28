@@ -1,32 +1,35 @@
 "use client";
 
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Plus } from "lucide-react";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { LogoMark } from "@/components/brand/logo";
 import { CategoryDonut, ExpenseBars } from "@/components/charts";
-import { CategoryIcon } from "@/components/common/category-icon";
 import { DataReady } from "@/components/common/data-ready";
-import { FitAmount } from "@/components/common/fit-amount";
 import { EmptyState } from "@/components/common/empty-state";
 import { attempt } from "@/components/common/notify";
 import { Panel, PanelHeader } from "@/components/common/panel";
+import { Segmented } from "@/components/common/segmented";
 import { CalendarLink, SettingsLink, headerButton } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CategoryRanking } from "@/features/analytics/category-ranking";
-import { ExpenseRow } from "@/features/expenses/expense-row";
-import { useExpenseSheet } from "@/features/expenses/expense-sheet";
+import { VariationText } from "@/features/analytics/variation-text";
+import { BudgetSummary } from "@/features/budgets/budget-summary";
+import { AddIncomeButton } from "@/features/transactions/add-income-button";
+import { TransactionRow } from "@/features/transactions/transaction-row";
+import { useTransactionSheet } from "@/features/transactions/transaction-sheet";
 import { useAppData, useSettings } from "@/hooks/use-app-data";
 import { useToday } from "@/hooks/use-today";
 import { APP_NAME } from "@/lib/app";
-import { buildDashboard, type PeriodOverview } from "@/services/finance";
+import { buildDashboard, getPeriod, type DatePreset, type PeriodOverview, type SeriesPoint } from "@/services/finance";
 import { saveSettings } from "@/services/settings";
 import { WEEKDAYS_SHORT, formatWeekday, weekdayIndex } from "@/utils/dates";
 import { QUICK_AMOUNTS, formatShare } from "@/utils/money";
 import { capitalize, formatInteger } from "@/utils/text";
-import { HeroCard } from "./hero-card";
+import { BalanceCard } from "./balance-card";
 import { InsightsPanel } from "./insights-panel";
+import { MonthDots } from "./month-dots";
 import { Notices } from "./notices";
 
 function Header() {
@@ -62,10 +65,12 @@ function Header() {
 }
 
 function QuickAdd() {
-  const { openNew } = useExpenseSheet();
+  const { incomes } = useAppData();
+  const { openNew } = useTransactionSheet();
   return (
-    <section aria-label="Ajout rapide" className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
-      {QUICK_AMOUNTS.map((amount) => (
+    <section aria-label="Ajout rapide" className="space-y-3">
+      <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
+      {QUICK_AMOUNTS.expense.map((amount) => (
         <button
           key={amount}
           type="button"
@@ -73,62 +78,96 @@ function QuickAdd() {
           aria-label={`Ajouter une dépense de ${formatInteger(amount)} francs`}
           className="focus-ring h-12 shrink-0 rounded-full bg-card px-4 font-semibold whitespace-nowrap tabular-nums transition-[background-color,scale] hover:bg-accent active:scale-95 lg:flex-1 lg:px-2"
         >
-          <span aria-hidden className="mr-0.5 text-brand-text">+</span> {formatInteger(amount)}
+          <span aria-hidden className="mr-0.5 text-brand-text">−</span> {formatInteger(amount)}
         </button>
       ))}
+      </div>
+      {/* Sans aucun revenu, la carte du solde porte déjà ce bouton. */}
+      {incomes.length > 0 && <AddIncomeButton className="w-full" />}
     </section>
-  );
-}
-
-/** Trois repères du mois, séparés par des filets plutôt que par des cartes. */
-function MonthFigures({ month }: { month: PeriodOverview }) {
-  const { money, categoryMap } = useAppData();
-  const top = month.categories[0];
-  const category = top && categoryMap.get(top.categoryId);
-  return (
-    <dl className="grid grid-cols-2 gap-y-5 sm:grid-cols-[auto_auto_1fr] sm:divide-x">
-      <div className="sm:pr-8">
-        <dt className="text-sm text-muted-foreground">Transactions du mois</dt>
-        <dd className="mt-0.5 text-2xl font-semibold tracking-tight">{formatInteger(month.summary.count)}</dd>
-      </div>
-      <div className="min-w-0 border-l pl-5 sm:border-l-0 sm:px-8">
-        <dt className="text-sm text-muted-foreground">Dépense moyenne</dt>
-        <dd className="mt-0.5 font-semibold tracking-tight">
-          <FitAmount text={money.format(month.summary.average)} max="1.5rem" className="sm:min-w-32" />
-        </dd>
-      </div>
-      {top && (
-        <div className="relative col-span-2 min-w-0 border-t pt-4 pl-14 sm:col-span-1 sm:border-t-0 sm:pt-0 sm:pl-22">
-          <dt className="text-sm text-muted-foreground">
-            <CategoryIcon category={category} className="absolute bottom-0 left-0 sm:top-0 sm:bottom-auto sm:left-8" />
-            Catégorie la plus coûteuse
-          </dt>
-          <dd className="truncate font-semibold">
-            {category?.name ?? "Catégorie supprimée"}, {formatShare(top.share)}
-          </dd>
-        </div>
-      )}
-    </dl>
   );
 }
 
 const seeAll = "focus-ring -my-1 inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-1 text-sm font-medium text-muted-foreground hover:text-foreground";
 
-function Dashboard() {
-  const { expenses, today, money } = useAppData();
-  const { openNew } = useExpenseSheet();
-  const dashboard = useMemo(() => buildDashboard(expenses, today), [expenses, today]);
-  const { month, lastDays, lastDaysTotal, latest } = dashboard;
+/** L'essentiel des dépenses de la période, et leur rythme jour par jour pour le mois en cours. */
+function ExpenseFigures({ overview, monthDays }: { overview: PeriodOverview; monthDays: SeriesPoint[] }) {
+  const { money, categoryMap, today } = useAppData();
+  const top = overview.categories[0];
+  const category = top && categoryMap.get(top.categoryId);
+  return (
+    <Panel>
+      <PanelHeader
+        title="Tes dépenses en bref"
+        action={
+          <Link href="/calendrier" className={seeAll}>
+            Calendrier <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        }
+      />
+      <VariationText overview={overview} className="-mt-2 text-muted-foreground" strongClassName="text-foreground" />
+      {overview.period.kind === "month" && (
+        <div className="mt-5 mb-6">
+          <MonthDots days={monthDays} today={today} />
+        </div>
+      )}
+      <dl className="mt-4 divide-y border-t">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 py-3">
+          <dt className="text-muted-foreground">Dépense moyenne</dt>
+          <dd className="font-semibold tabular-nums">{money.format(overview.summary.average)}</dd>
+        </div>
+        {top && (
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 pt-3">
+            <dt className="text-muted-foreground">Catégorie la plus coûteuse</dt>
+            <dd className="font-semibold">
+              {category?.name ?? "Catégorie supprimée"}, {formatShare(top.share)}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </Panel>
+  );
+}
 
-  if (!expenses.length) {
+const PERIODS = [
+  { value: "day", label: "Aujourd'hui" },
+  { value: "week", label: "Semaine" },
+  { value: "month", label: "Mois" },
+  { value: "year", label: "Année" },
+] as const;
+type HomePeriod = (typeof PERIODS)[number]["value"];
+
+const HISTORY_PRESETS: Record<HomePeriod, DatePreset> = { day: "today", week: "week", month: "month", year: "year" };
+const DISTRIBUTION_TITLES: Record<HomePeriod, string> = {
+  day: "Dépenses d'aujourd'hui",
+  week: "Dépenses de la semaine",
+  month: "Dépenses du mois",
+  year: "Dépenses de l'année",
+};
+
+function Dashboard() {
+  const { transactions, incomes, expenses, today, money } = useAppData();
+  const { openNew } = useTransactionSheet();
+  const [kind, setKind] = useState<HomePeriod>("month");
+  const dashboard = useMemo(
+    () => buildDashboard({ incomes, expenses }, getPeriod(kind, today), today),
+    [incomes, expenses, kind, today],
+  );
+  const { overview, lastDays, lastDaysTotal, latest } = dashboard;
+
+  if (!transactions.length) {
     return (
       <div className="space-y-6">
         <EmptyState
           title="Note ta première dépense"
           action={
-            <Button variant="brand" size="xl" onClick={() => openNew()}>
-              Ajouter une dépense
-            </Button>
+            <div className="flex flex-col gap-2.5">
+              <Button variant="brand" size="xl" onClick={() => openNew()}>
+                <Plus aria-hidden strokeWidth={2.6} />
+                Ajouter une dépense
+              </Button>
+              <AddIncomeButton className="h-14" />
+            </div>
           }
         >
           Un café, un zem, une recharge : même 100 francs comptent. Il suffit d&apos;un montant.
@@ -141,56 +180,62 @@ function Dashboard() {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-x-10">
       <div className="space-y-6">
-        <HeroCard dashboard={dashboard} />
+        <div className="space-y-3">
+          <Segmented label="Période affichée" value={kind} options={PERIODS} onChange={setKind} />
+          <BalanceCard flows={dashboard.flows} />
+        </div>
         <QuickAdd />
         <section aria-labelledby="dernieres">
           <header className="mb-1 flex items-center justify-between">
             <h2 id="dernieres" className="text-[1.0625rem] font-semibold tracking-tight">
-              Dernières dépenses
+              Dernières transactions
             </h2>
             <Link href="/historique" className={seeAll}>
               Tout voir <ArrowRight className="size-4" aria-hidden />
             </Link>
           </header>
           <ul className="-mx-2">
-            {latest.map((expense) => (
-              <li key={expense.id}>
-                <ExpenseRow expense={expense} showDate />
+            {latest.map((transaction) => (
+              <li key={transaction.id}>
+                <TransactionRow transaction={transaction} showDate showType />
               </li>
             ))}
           </ul>
         </section>
         <Notices />
-        {month.summary.count > 0 && <MonthFigures month={month} />}
-        <Panel>
-          <PanelHeader title="7 derniers jours" hint={`${money.format(lastDaysTotal)} au total`} />
-          <ExpenseBars
-            caption="Dépenses des sept derniers jours"
-            data={lastDays.map((day) => ({
-              key: day.start,
-              label: capitalize(WEEKDAYS_SHORT[weekdayIndex(day.start)]),
-              fullLabel: formatWeekday(day.start),
-              total: day.total,
-              emphasis: day.start === today,
-            }))}
-          />
-        </Panel>
+        <BudgetSummary />
+        {overview.summary.count > 0 && <ExpenseFigures overview={overview} monthDays={dashboard.monthDays} />}
       </div>
       <div className="space-y-6">
         <InsightsPanel />
-        {month.categories.length > 0 && (
+        {expenses.length > 0 && (
+          <Panel>
+            <PanelHeader title="Dépenses des 7 derniers jours" hint={`${money.format(lastDaysTotal)} au total`} />
+            <ExpenseBars
+              caption="Dépenses des sept derniers jours"
+              data={lastDays.map((day) => ({
+                key: day.start,
+                label: capitalize(WEEKDAYS_SHORT[weekdayIndex(day.start)]),
+                fullLabel: formatWeekday(day.start),
+                total: day.total,
+                emphasis: day.start === today,
+              }))}
+            />
+          </Panel>
+        )}
+        {overview.categories.length > 0 && (
           <Panel>
             <PanelHeader
-              title="Répartition du mois"
+              title={DISTRIBUTION_TITLES[kind]}
               action={
                 <Link href="/analyses" className={seeAll}>
                   Analyses <ArrowRight className="size-4" aria-hidden />
                 </Link>
               }
             />
-            <CategoryDonut categories={month.categories} total={month.summary.total} />
+            <CategoryDonut categories={overview.categories} total={overview.summary.total} />
             <div className="mt-4">
-              <CategoryRanking categories={month.categories} filters={{ preset: "month" }} limit={5} />
+              <CategoryRanking categories={overview.categories} filters={{ type: "expense", preset: HISTORY_PRESETS[kind] }} limit={5} />
             </div>
           </Panel>
         )}
@@ -206,8 +251,8 @@ export function DashboardPage() {
       <DataReady
         fallback={
           <div className="space-y-6">
-            <div className="h-80 rounded-[1.75rem] bg-ink" />
             <Skeleton className="h-12 rounded-full" />
+            <div className="h-96 rounded-[1.75rem] bg-ink" />
             <Skeleton className="h-56" />
           </div>
         }

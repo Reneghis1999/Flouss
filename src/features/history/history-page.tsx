@@ -1,25 +1,33 @@
 "use client";
 
-import { Search, SlidersHorizontal, X } from "lucide-react";
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { Chip } from "@/components/common/chip";
+import { SlidersHorizontal, X } from "lucide-react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { DataReady } from "@/components/common/data-ready";
+import { DatePresets } from "@/components/common/date-presets";
 import { EmptyState } from "@/components/common/empty-state";
+import { SearchField } from "@/components/common/search-field";
+import { Segmented } from "@/components/common/segmented";
 import { CalendarLink, Page, SettingsLink } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ExpenseRow } from "@/features/expenses/expense-row";
-import { useExpenseSheet } from "@/features/expenses/expense-sheet";
+import { FlowAmounts } from "@/features/transactions/flow-amounts";
+import { TransactionRow } from "@/features/transactions/transaction-row";
+import { useTransactionSheet } from "@/features/transactions/transaction-sheet";
 import { useAppData } from "@/hooks/use-app-data";
-import { DATE_PRESETS, DATE_PRESET_LABELS, filterExpenses, groupByDay, sumAmounts } from "@/services/finance";
-import { formatRange, formatRelativeDay } from "@/utils/dates";
-import { plural } from "@/utils/text";
+import { useGrowingList } from "@/hooks/use-growing-list";
+import { countLabel } from "@/lib/transaction-types";
+import { filterTransactions, groupByDay, splitTransactions, sumAmounts, theoreticalBalance } from "@/services/finance";
+import { formatRelativeDay } from "@/utils/dates";
 import { FilterSheet } from "./filter-sheet";
 import { DEFAULT_HISTORY_FILTERS, resolveFilters, setHistoryFilters, useHistoryFilters } from "./history-filters";
 
-const PAGE_SIZE = 60;
+const TYPES = [
+  { value: "all", label: "Toutes" },
+  { value: "income", label: "Revenus", dot: "bg-income" },
+  { value: "expense", label: "Dépenses", dot: "bg-primary" },
+] as const;
 
-/** Filtres actifs hors dates, chacun retirable d'un geste. */
+/** Filtres actifs hors type et dates, chacun retirable d'un geste. */
 function ActiveFilters() {
   const { categoryMap, money } = useAppData();
   const { categoryIds, minAmount, maxAmount, order } = useHistoryFilters();
@@ -67,39 +75,38 @@ function ActiveFilters() {
 }
 
 function History() {
-  const { expenses, categoryMap, today, money } = useAppData();
-  const { openNew } = useExpenseSheet();
+  const { transactions, categoryMap, today, money } = useAppData();
+  const { openNew } = useTransactionSheet();
   const filters = useHistoryFilters();
   const [sheetOpen, setSheetOpen] = useState(false);
   const deferred = useDeferredValue(filters);
 
   const results = useMemo(
-    () => filterExpenses(expenses, categoryMap, resolveFilters(deferred, today)),
-    [expenses, categoryMap, deferred, today],
+    () => filterTransactions(transactions, categoryMap, resolveFilters(deferred, today)),
+    [transactions, categoryMap, deferred, today],
   );
+  const totals = useMemo(() => {
+    const { incomes, expenses } = splitTransactions(results);
+    return { income: sumAmounts(incomes), expense: sumAmounts(expenses) };
+  }, [results]);
 
-  // La liste s'allonge en défilant : des années de dépenses restent fluides sur un petit téléphone.
-  const [page, setPage] = useState({ filters: deferred, limit: PAGE_SIZE });
-  const limit = page.filters === deferred ? page.limit : PAGE_SIZE;
+  const { limit, sentinel } = useGrowingList(results, deferred);
   const groups = useMemo(() => groupByDay(results.slice(0, limit)), [results, limit]);
-  const dayTotals = useMemo(() => new Map(groupByDay(results).map((g) => [g.date, g.total])), [results]);
-  const sentinel = useRef<HTMLDivElement>(null);
-  const hasMore = results.length > limit;
-  useEffect(() => {
-    const element = sentinel.current;
-    if (!element || !hasMore) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => entry.isIntersecting && setPage({ filters: deferred, limit: limit + PAGE_SIZE }),
-      { rootMargin: "600px" },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [hasMore, limit, deferred]);
+  // Les totaux d'une journée portent sur toute la journée, même si la liste s'arrête au milieu.
+  const days = useMemo(() => new Map(groupByDay(results).map((group) => [group.date, group])), [results]);
 
-  if (!expenses.length) {
+  if (!transactions.length) {
     return (
-      <EmptyState title="Ton historique commence ici" action={<Button size="lg" onClick={() => openNew()}>Ajouter une dépense</Button>}>
-        Chaque dépense que tu notes apparaîtra dans cette liste, même la plus petite.
+      <EmptyState
+        title="Ton historique commence ici"
+        action={
+          <div className="flex flex-wrap justify-center gap-2.5">
+            <Button size="lg" onClick={() => openNew()}>Ajouter une dépense</Button>
+            <Button size="lg" variant="income" onClick={() => openNew({ type: "income" })}>Ajouter un revenu</Button>
+          </div>
+        }
+      >
+        Chaque revenu et chaque dépense que tu notes apparaîtront dans cette liste, même les plus petits.
       </EmptyState>
     );
   }
@@ -110,20 +117,25 @@ function History() {
 
   return (
     <>
+      <Segmented
+        label="Type de transactions"
+        value={filters.type ?? "all"}
+        options={TYPES}
+        onChange={(value) => {
+          const type = value === "all" ? null : value;
+          // Une catégorie de l'autre type ne donnerait plus aucun résultat.
+          const categoryIds = type ? filters.categoryIds.filter((id) => categoryMap.get(id)?.type === type) : filters.categoryIds;
+          setHistoryFilters({ type, categoryIds });
+        }}
+        className="mb-3"
+      />
       <div className="flex gap-2">
-        <label className="relative min-w-0 flex-1">
-          <span className="sr-only">Rechercher une dépense</span>
-          <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <input
-            type="search"
-            value={filters.query}
-            onChange={(event) => setHistoryFilters({ query: event.target.value })}
-            placeholder="Taxi, 2 000, TMoney…"
-            enterKeyHint="search"
-            autoComplete="off"
-            className="focus-ring h-12 w-full rounded-full bg-card pr-4 pl-12 placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none"
-          />
-        </label>
+        <SearchField
+          label="Rechercher une transaction"
+          value={filters.query}
+          onChange={(query) => setHistoryFilters({ query })}
+          placeholder="Taxi, salaire, 2 000…"
+        />
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
@@ -135,29 +147,33 @@ function History() {
         </button>
       </div>
 
-      <div className="scrollbar-none -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="Période">
-        {DATE_PRESETS.map((preset) => (
-          <Chip
-            key={preset}
-            selected={filters.preset === preset}
-            onClick={() => (preset === "custom" ? setSheetOpen(true) : setHistoryFilters({ preset, custom: null }))}
-          >
-            {preset === "custom" && filters.preset === "custom" && filters.custom
-              ? formatRange(filters.custom.start, filters.custom.end)
-              : DATE_PRESET_LABELS[preset]}
-          </Chip>
-        ))}
+      <div className="mt-3">
+        <DatePresets
+          value={filters.preset}
+          custom={filters.custom}
+          onSelect={(preset) => (preset === "custom" ? setSheetOpen(true) : setHistoryFilters({ preset, custom: null }))}
+        />
       </div>
       <ActiveFilters />
 
-      <p className="mt-5 mb-1 flex items-baseline justify-between gap-3 text-muted-foreground" aria-live="polite">
-        <span>{plural(results.length, "dépense")}</span>
-        <span className="text-lg font-semibold text-foreground tabular-nums">{money.format(sumAmounts(results))}</span>
-      </p>
+      <div className="mt-5 mb-1 flex flex-wrap items-start justify-between gap-x-3" aria-live="polite">
+        <p className="shrink-0 text-muted-foreground">{countLabel(results.length, deferred.type)}</p>
+        <div className="ml-auto text-right">
+          <FlowAmounts {...totals} className="text-lg font-semibold" />
+          {totals.income > 0 && totals.expense > 0 && (
+            <p className="text-sm text-muted-foreground">
+              Solde théorique :{" "}
+              <span className="font-semibold text-foreground tabular-nums">
+                {money.signed(theoreticalBalance(totals.income, totals.expense))}
+              </span>
+            </p>
+          )}
+        </div>
+      </div>
 
       {results.length === 0 ? (
         <EmptyState
-          title="Aucune dépense ne correspond"
+          title="Aucune transaction ne correspond"
           action={
             filtered && (
               <Button variant="secondary" onClick={() => setHistoryFilters(DEFAULT_HISTORY_FILTERS)}>
@@ -170,25 +186,26 @@ function History() {
         </EmptyState>
       ) : (
         <div>
-          {groups.map((group) => (
-            <section key={group.date} aria-labelledby={`jour-${group.date}`} className="pt-4">
-              <header className="flex items-baseline justify-between gap-3 border-b px-2 pb-2">
-                <h2 id={`jour-${group.date}`} className="font-semibold">
-                  {formatRelativeDay(group.date, today)}
-                </h2>
-                <span className="text-sm text-muted-foreground tabular-nums">
-                  {money.format(dayTotals.get(group.date) ?? group.total)}
-                </span>
-              </header>
-              <ul className="pt-1">
-                {group.expenses.map((expense) => (
-                  <li key={expense.id}>
-                    <ExpenseRow expense={expense} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          {groups.map((group) => {
+            const { income, expense } = days.get(group.date) ?? group;
+            return (
+              <section key={group.date} aria-labelledby={`jour-${group.date}`} className="pt-4">
+                <header className="flex flex-wrap items-baseline justify-between gap-x-3 border-b px-2 pb-2">
+                  <h2 id={`jour-${group.date}`} className="shrink-0 font-semibold">
+                    {formatRelativeDay(group.date, today)}
+                  </h2>
+                  <FlowAmounts income={income} expense={expense} className="ml-auto text-sm" />
+                </header>
+                <ul className="pt-1">
+                  {group.items.map((transaction) => (
+                    <li key={transaction.id}>
+                      <TransactionRow transaction={transaction} showType />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
           <div ref={sentinel} className="h-px" />
         </div>
       )}
@@ -199,15 +216,20 @@ function History() {
 
 export function HistoryPage() {
   return (
-    <Page title="Historique" actions={
+    <Page
+      title="Historique"
+      actions={
         <>
           <CalendarLink />
           <SettingsLink />
         </>
-      } className="max-w-3xl">
+      }
+      className="max-w-3xl"
+    >
       <DataReady
         fallback={
           <div className="space-y-3">
+            <Skeleton className="h-12 rounded-full" />
             <Skeleton className="h-12 rounded-full" />
             <Skeleton className="h-11 w-3/4 rounded-full" />
             {Array.from({ length: 6 }, (_, i) => (

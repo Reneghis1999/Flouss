@@ -10,6 +10,7 @@ export const PREVIOUS: Record<PeriodKind, { name: string; to: string; with: stri
   week: { name: "Semaine précédente", to: "à la semaine précédente", with: "la semaine précédente" },
   month: { name: "Mois précédent", to: "au mois précédent", with: "le mois précédent" },
   quarter: { name: "Trimestre précédent", to: "au trimestre précédent", with: "le trimestre précédent" },
+  year: { name: "Année précédente", to: "à l'année précédente", with: "l'année précédente" },
 };
 
 /** « +27 % par rapport au mois précédent, à la même date (124 800 FCFA) » */

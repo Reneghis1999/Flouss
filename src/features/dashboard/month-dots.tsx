@@ -22,9 +22,9 @@ export function MonthDots({ days, today }: { days: SeriesPoint[]; today: ISODate
             {radius ? (
               <circle cx={x} cy={6} r={radius} className="fill-primary" />
             ) : (
-              <circle cx={x} cy={6} r={1} className={day.start <= today ? "fill-white/55" : "fill-white/20"} />
+              <circle cx={x} cy={6} r={1} className={day.start <= today ? "fill-foreground/55" : "fill-foreground/20"} />
             )}
-            {day.start === today && <rect x={x - 2.5} y={13} width={5} height={1.4} rx={0.7} className="fill-white" />}
+            {day.start === today && <rect x={x - 2.5} y={13} width={5} height={1.4} rx={0.7} className="fill-foreground" />}
           </g>
         );
       })}

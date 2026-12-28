@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CategoryDonut, ExpenseBars, TrendChart } from "@/components/charts";
-import { AnimatedAmount } from "@/components/common/animated-amount";
+import { BalanceChart, CategoryDonut, ExpenseBars, FlowBars, TrendChart } from "@/components/charts";
 import { DataReady } from "@/components/common/data-ready";
 import { EmptyState } from "@/components/common/empty-state";
 import { Panel, PanelHeader } from "@/components/common/panel";
@@ -11,99 +10,150 @@ import { Segmented } from "@/components/common/segmented";
 import { Page, SettingsLink } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ExpenseRow } from "@/features/expenses/expense-row";
-import { useExpenseSheet } from "@/features/expenses/expense-sheet";
+import { AddIncomeButton } from "@/features/transactions/add-income-button";
+import { TransactionRow } from "@/features/transactions/transaction-row";
+import { useTransactionSheet } from "@/features/transactions/transaction-sheet";
 import { useAppData } from "@/hooks/use-app-data";
 import {
   PERIOD_KINDS,
   PERIOD_LABELS,
+  buildBalanceSeries,
+  buildFlowOverview,
+  buildFlowSeries,
   buildOverview,
   buildSeries,
   buildTrend,
+  filterRange,
   formatPeriod,
   getPeriod,
   lastMonths,
   shiftPeriod,
+  sortTransactions,
+  totalsByCategory,
+  type Granularity,
+  type Ledger,
+  type Period,
   type PeriodKind,
   type PeriodOverview,
 } from "@/services/finance";
-import type { Expense, ISODate } from "@/types";
+import type { Expense, ISODate, Transaction } from "@/types";
 import {
   WEEKDAYS_SHORT,
   addDays,
-  formatDayMonth,
   formatMonth,
   formatMonthShort,
   formatRange,
   formatWeekday,
   weekdayIndex,
 } from "@/utils/dates";
-import { capitalize, formatInteger } from "@/utils/text";
+import { capitalize } from "@/utils/text";
 import { CategoryRanking } from "./category-ranking";
-import { MonthlyReport } from "./monthly-report";
-import { PREVIOUS, VariationText } from "./variation-text";
+import { ExpenseReport } from "./expense-report";
+import { FlowSummary } from "./flow-summary";
+import { PREVIOUS } from "./variation-text";
 
-function Headline({ overview }: { overview: PeriodOverview }) {
-  const { money, categoryMap } = useAppData();
-  const { summary, perDay, highestDay, categories, period } = overview;
-  const top = categories[0];
-  const figures = [
-    ["Transactions", formatInteger(summary.count)],
-    ["Dépense moyenne", money.format(summary.average)],
-    ["Dépense la plus élevée", summary.largest ? money.format(summary.largest.amount) : "Aucune"],
-    ["Catégorie dominante", top ? (categoryMap.get(top.categoryId)?.name ?? "Catégorie supprimée") : "Aucune"],
-    ...(period.kind === "day"
-      ? []
-      : [
-          ["Moyenne par jour", money.format(perDay)],
-          ["Journée la plus chère", highestDay ? `${formatDayMonth(highestDay.date)}, ${money.format(highestDay.total)}` : "Aucune"],
-        ]),
-  ];
+/** « 28/12 » */
+const shortDate = (date: ISODate) => `${Number(date.slice(8))}/${date.slice(5, 7)}`;
+
+/** Libellés d'un pas de graphique, court sous l'axe et complet dans l'info-bulle. */
+function pointLabels({ start, end }: { start: ISODate; end: ISODate }, step: Granularity, weekdays: boolean) {
+  if (step === "month") return { label: capitalize(formatMonthShort(start)), fullLabel: formatMonth(start) };
+  if (step === "week") return { label: shortDate(start), fullLabel: formatRange(start, end) };
+  return {
+    label: weekdays ? capitalize(WEEKDAYS_SHORT[weekdayIndex(start)]) : String(Number(start.slice(8))),
+    fullLabel: formatWeekday(start),
+  };
+}
+
+const STEP_LABELS: Record<Granularity, string> = { day: "Par jour", week: "Par semaine", month: "Par mois" };
+
+/** Pas proposés pour chaque durée : assez fins pour comparer, jamais au point d'être illisibles. */
+const STEPS: Record<PeriodKind, readonly Granularity[]> = {
+  day: ["day"],
+  week: ["day"],
+  month: ["week", "day"],
+  quarter: ["month", "week"],
+  year: ["month"],
+};
+
+/** Revenus face aux dépenses, par jour, semaine ou mois. */
+function FlowComparison({ ledger, period }: { ledger: Ledger; period: Period }) {
+  const steps = STEPS[period.kind];
+  const [chosen, setChosen] = useState<Granularity | null>(null);
+  const step = chosen && steps.includes(chosen) ? chosen : steps[0];
+  const single = period.kind === "day";
+  const data = useMemo(() => {
+    // Une journée seule ne se compare à rien : on montre la semaine qui y mène.
+    const range = single ? { start: addDays(period.start, -6), end: period.end } : period;
+    return buildFlowSeries(ledger, range, step).map((point) => ({
+      key: point.start,
+      ...pointLabels(point, step, single || period.kind === "week"),
+      income: point.income,
+      expense: point.expense,
+      balance: point.balance,
+    }));
+  }, [ledger, period, single, step]);
 
   return (
-    <section aria-label="Chiffres clés">
-      <AnimatedAmount value={summary.total} fit="min(3.25rem, 13cqi)" className="leading-tight font-bold tracking-tight" />
-      <VariationText overview={overview} className="mt-1 text-muted-foreground" strongClassName="text-foreground" />
-      <dl className="mt-6 grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-3">
-        {figures.map(([label, value]) => (
-          <div key={label} className="border-t pt-3">
-            <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="mt-0.5 font-semibold [overflow-wrap:anywhere]">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+    <Panel>
+      <PanelHeader title="Revenus et dépenses" hint={single ? "Les 7 jours qui y mènent" : STEP_LABELS[step]} />
+      {steps.length > 1 && (
+        <Segmented
+          on="card"
+          label="Regroupement"
+          value={step}
+          onChange={setChosen}
+          options={steps.map((value) => ({ value, label: STEP_LABELS[value] }))}
+          className="mb-4"
+        />
+      )}
+      <FlowBars data={data} caption={`Revenus et dépenses, ${formatPeriod(period)}`} />
+    </Panel>
+  );
+}
+
+function BalanceEvolution({ ledger, period, today }: { ledger: Ledger; period: Period; today: ISODate }) {
+  const data = useMemo(() => buildBalanceSeries(ledger, period, today), [ledger, period, today]);
+  return (
+    <Panel>
+      <PanelHeader title="Évolution du solde théorique" hint="Il part de zéro au début de la période." />
+      <BalanceChart
+        data={data}
+        caption={`Solde théorique, ${formatPeriod(period)}`}
+        tickLabel={({ date }) =>
+          period.kind === "week"
+            ? capitalize(WEEKDAYS_SHORT[weekdayIndex(date)])
+            : period.kind === "month"
+              ? String(Number(date.slice(8)))
+              : shortDate(date)
+        }
+      />
+    </Panel>
   );
 }
 
 type TrendMode = "total" | "rhythm";
 
-/** Évolution dans la période : cumul face à la précédente, ou rythme jour par jour. */
+/** Évolution des dépenses dans la période : cumul face à la précédente, ou rythme jour par jour. */
 function Evolution({ overview, expenses, today }: { overview: PeriodOverview; expenses: readonly Expense[]; today: ISODate }) {
   const [mode, setMode] = useState<TrendMode>("total");
   const { period } = overview;
-  const weekly = period.kind === "quarter";
+  const step: Granularity = period.kind === "year" ? "month" : period.kind === "quarter" ? "week" : "day";
   const trend = useMemo(() => buildTrend(expenses, period, shiftPeriod(period, -1), today), [expenses, period, today]);
   const bars = useMemo(
     () =>
-      buildSeries(expenses, period, weekly ? "week" : "day").map((point) => ({
+      buildSeries(expenses, period, step).map((point) => ({
         key: point.start,
-        label:
-          period.kind === "week"
-            ? capitalize(WEEKDAYS_SHORT[weekdayIndex(point.start)])
-            : weekly
-              ? `${Number(point.start.slice(8))}/${point.start.slice(5, 7)}`
-              : String(Number(point.start.slice(8))),
-        fullLabel: weekly ? formatRange(point.start, point.end) : formatWeekday(point.start),
+        ...pointLabels(point, step, period.kind === "week"),
         total: point.total,
         emphasis: point.start <= today && today <= point.end,
       })),
-    [expenses, period, weekly, today],
+    [expenses, period, step, today],
   );
 
   return (
     <Panel>
-      <PanelHeader title="Évolution" hint={mode === "total" ? "Dépenses cumulées au fil de la période" : weekly ? "Dépenses par semaine" : "Dépenses par jour"} />
+      <PanelHeader title="Évolution des dépenses" hint={mode === "total" ? "Cumul au fil de la période" : STEP_LABELS[step]} />
       <Segmented
         on="card"
         label="Type de courbe"
@@ -111,7 +161,7 @@ function Evolution({ overview, expenses, today }: { overview: PeriodOverview; ex
         onChange={setMode}
         options={[
           { value: "total", label: "Cumul" },
-          { value: "rhythm", label: weekly ? "Par semaine" : "Par jour" },
+          { value: "rhythm", label: STEP_LABELS[step] },
         ]}
         className="mb-4"
       />
@@ -126,7 +176,7 @@ function Evolution({ overview, expenses, today }: { overview: PeriodOverview; ex
                 ? capitalize(WEEKDAYS_SHORT[weekdayIndex(point.current.start)])
                 : period.kind === "month"
                   ? String(Number(point.current.start.slice(8)))
-                  : `${Number(point.current.start.slice(8))}/${point.current.start.slice(5, 7)}`
+                  : shortDate(point.current.start)
               : ""
           }
           caption={`Dépenses cumulées, ${formatPeriod(period)}`}
@@ -150,7 +200,7 @@ function DayContext({ overview, expenses, onSelect }: { overview: PeriodOverview
   }));
   return (
     <Panel>
-      <PanelHeader title="Les 7 jours qui y mènent" />
+      <PanelHeader title="Dépenses des 7 derniers jours" hint="Touche une barre pour ouvrir cette journée." />
       <ExpenseBars caption="Dépenses des sept jours précédents" data={data} onSelect={(datum) => onSelect(datum.key)} />
     </Panel>
   );
@@ -163,9 +213,9 @@ function MonthlyComparison({ expenses, anchor, onSelect }: { expenses: readonly 
   const average = active.length > 1 ? Math.round(active.reduce((s, m) => s + m.total, 0) / active.length) : undefined;
   return (
     <Panel>
-      <PanelHeader title="Mois par mois" hint={average ? `Moyenne des mois avec dépenses : ${money.format(average)}` : undefined} />
+      <PanelHeader title="Dépenses mois par mois" hint={average ? `Moyenne des mois avec dépenses : ${money.format(average)}` : undefined} />
       <ExpenseBars
-        caption="Comparaison des six derniers mois"
+        caption="Dépenses des six derniers mois"
         height={210}
         average={average}
         data={months.map((m) => ({
@@ -182,34 +232,42 @@ function MonthlyComparison({ expenses, anchor, onSelect }: { expenses: readonly 
 }
 
 function Analytics() {
-  const { expenses, today } = useAppData();
-  const { openNew } = useExpenseSheet();
+  const { transactions, incomes, expenses, today } = useAppData();
+  const { openNew } = useTransactionSheet();
+  const ledger = useMemo(() => ({ incomes, expenses }), [incomes, expenses]);
   const [selection, setSelection] = useState<{ kind: PeriodKind; anchor: ISODate | null }>({ kind: "month", anchor: null });
   // Sans choix explicite, la période suit la date du jour.
   const anchor = selection.anchor ?? today;
   const period = useMemo(() => getPeriod(selection.kind, anchor), [selection.kind, anchor]);
   const overview = useMemo(() => buildOverview(expenses, period, today), [expenses, period, today]);
+  const flows = useMemo(() => buildFlowOverview(ledger, period, today), [ledger, period, today]);
+  const periodIncomes = useMemo(() => filterRange(incomes, period), [incomes, period]);
+  const sources = useMemo(() => totalsByCategory(periodIncomes), [periodIncomes]);
   const move = (step: number) => {
     const next = shiftPeriod(period, step);
     setSelection({ kind: next.kind, anchor: next.start });
   };
 
-  if (!expenses.length) {
+  if (!transactions.length) {
     return (
       <EmptyState
         title="Tes analyses arrivent"
         action={
-          <Button size="lg" onClick={() => openNew()}>
-            Ajouter une dépense
-          </Button>
+          <div className="flex flex-wrap justify-center gap-2.5">
+            <Button size="lg" onClick={() => openNew()}>
+              Ajouter une dépense
+            </Button>
+            <AddIncomeButton />
+          </div>
         }
       >
-        Dès ta première dépense, tu verras ici son évolution, sa répartition et tes mois comparés.
+        Dès ta première transaction, tu verras ici ton solde, son évolution et la répartition de ton argent.
       </EmptyState>
     );
   }
 
   const isCurrent = today >= period.start && today <= period.end;
+  const historyFilters = { preset: "custom", custom: { start: period.start, end: period.end } } as const;
   return (
     <div className="space-y-6">
       <div className="space-y-3">
@@ -230,35 +288,44 @@ function Analytics() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-x-8">
         <div className="space-y-6">
-          {period.kind === "month" ? <MonthlyReport overview={overview} /> : <Headline overview={overview} />}
-          {overview.summary.count === 0 && (
-            <p className="rounded-2xl bg-card p-5 text-muted-foreground">Aucune dépense notée sur cette période.</p>
+          <FlowSummary flows={flows} />
+          {flows.count === 0 && (
+            <p className="rounded-2xl bg-card p-5 text-muted-foreground">Aucune transaction notée sur cette période.</p>
           )}
-          {period.kind === "day" && (
-            <DayContext overview={overview} expenses={expenses} onSelect={(day) => setSelection({ kind: "day", anchor: day })} />
-          )}
+          <FlowComparison ledger={ledger} period={period} />
+          {period.kind !== "day" && <BalanceEvolution ledger={ledger} period={period} today={today} />}
           {period.kind !== "day" && <Evolution overview={overview} expenses={expenses} today={today} />}
         </div>
         <div className="space-y-6">
           {overview.categories.length > 0 && (
             <Panel>
-              <PanelHeader title="Où va ton argent" hint="Touche une catégorie pour voir ses dépenses." />
+              <PanelHeader title="Où va ton argent" hint="Répartition des dépenses. Touche une catégorie pour les voir." />
               <CategoryDonut categories={overview.categories} total={overview.summary.total} />
               <div className="mt-4">
-                <CategoryRanking
-                  categories={overview.categories}
-                  filters={{ preset: "custom", custom: { start: period.start, end: period.end } }}
-                />
+                <CategoryRanking categories={overview.categories} filters={{ ...historyFilters, type: "expense" }} />
               </div>
             </Panel>
           )}
-          {period.kind === "day" && overview.expenses.length > 0 && (
+          {sources.length > 0 && (
+            <Panel>
+              <PanelHeader title="D'où vient ton argent" hint="Répartition des revenus. Touche une source pour les voir." />
+              <CategoryDonut categories={sources} total={flows.income} />
+              <div className="mt-4">
+                <CategoryRanking categories={sources} filters={{ ...historyFilters, type: "income" }} />
+              </div>
+            </Panel>
+          )}
+          {overview.summary.count > 0 && <ExpenseReport overview={overview} />}
+          {period.kind === "day" && (
+            <DayContext overview={overview} expenses={expenses} onSelect={(day) => setSelection({ kind: "day", anchor: day })} />
+          )}
+          {period.kind === "day" && flows.count > 0 && (
             <section>
-              <h2 className="mb-1 text-[1.0625rem] font-semibold tracking-tight">Dépenses du jour</h2>
+              <h2 className="mb-1 text-[1.0625rem] font-semibold tracking-tight">Transactions du jour</h2>
               <ul className="-mx-2">
-                {overview.expenses.map((expense) => (
-                  <li key={expense.id}>
-                    <ExpenseRow expense={expense} />
+                {sortTransactions<Transaction>([...periodIncomes, ...overview.expenses]).map((transaction) => (
+                  <li key={transaction.id}>
+                    <TransactionRow transaction={transaction} showType />
                   </li>
                 ))}
               </ul>

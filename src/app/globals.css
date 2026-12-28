@@ -9,9 +9,11 @@
  * Blanc  #FFFFFF : l'espace.
  * Charbon #20242C : la structure (carte principale, barre latérale, texte).
  * Gris   #F5F6F8 : les surfaces secondaires.
+ * Vert   #0B8A5A : l'argent reçu, et rien d'autre. Toujours accompagné d'un signe ou d'un mot.
  *
  * Le blanc sur #E63946 atteint 4,17:1 : réservé aux grands textes et aux icônes.
  * Les petits libellés utilisent `primary-strong` (4,97:1) et `brand-text` (5,7:1).
+ * Même règle pour le vert : `income` pour les aplats, `income-text` (5,5:1) pour le texte.
  */
 :root {
   --background: #ffffff;
@@ -25,6 +27,9 @@
   --primary-strong: #d62839;
   --primary-foreground: #ffffff;
   --brand-text: #c81e30;
+  --income: #0b8a5a;
+  --income-strong: #08784e;
+  --income-text: #08784e;
   --secondary: #f5f6f8;
   --secondary-foreground: #20242c;
   --muted: #eceef2;
@@ -39,7 +44,10 @@
   --ink-foreground: #ffffff;
   --ink-muted: #aeb4c0;
   --ink-line: rgb(255 255 255 / 0.12);
+  --ink-income: #4cc995;
+  --ink-expense: #ff7680;
   --chart-emphasis: #e63946;
+  --chart-income: #0b8a5a;
   --chart-neutral: #c3c8d2;
   --chart-grid: #e4e7ec;
   --radius: 0.875rem;
@@ -55,6 +63,7 @@
   --popover: #262b34;
   --popover-foreground: #f5f6f8;
   --brand-text: #ff7680;
+  --income-text: #4cc995;
   --secondary: #2b303a;
   --secondary-foreground: #f5f6f8;
   --muted: #2b303a;
@@ -65,6 +74,7 @@
   --border: #2f3540;
   --input: #414856;
   --ink: #20242c;
+  --chart-income: #2fb37f;
   --chart-neutral: #4b5363;
   --chart-grid: #2f3540;
   color-scheme: dark;
@@ -83,6 +93,9 @@
   --color-primary-strong: var(--primary-strong);
   --color-primary-foreground: var(--primary-foreground);
   --color-brand-text: var(--brand-text);
+  --color-income: var(--income);
+  --color-income-strong: var(--income-strong);
+  --color-income-text: var(--income-text);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -97,6 +110,9 @@
   --color-ink-foreground: var(--ink-foreground);
   --color-ink-muted: var(--ink-muted);
   --color-ink-line: var(--ink-line);
+  --color-ink-income: var(--ink-income);
+  --color-ink-expense: var(--ink-expense);
+  --color-chart-income: var(--chart-income);
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

@@ -1,6 +1,6 @@
 import { todayISO } from "@/utils/dates";
 
-export const backupFileName = (extension: "json" | "csv") => `flouss-${extension === "json" ? "sauvegarde" : "depenses"}-${todayISO()}.${extension}`;
+export const backupFileName = (extension: "json" | "csv") => `flouss-${extension === "json" ? "sauvegarde" : "transactions"}-${todayISO()}.${extension}`;
 
 const isIOS = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);

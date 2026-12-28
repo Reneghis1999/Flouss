@@ -1,4 +1,4 @@
-import type { Expense, ISODate } from "@/types";
+import type { Expense, Income, ISODate, Transaction } from "@/types";
 import {
   addMonths,
   diffDays,
@@ -14,33 +14,44 @@ import type { DateRange } from "./periods";
 
 /*
  * Source unique de tous les calculs financiers de FLOUSS.
- * Fonctions pures : mêmes dépenses en entrée, même résultat en sortie. Les écrans,
- * les observations et l'assistant IA passent tous par ici.
+ * Fonctions pures : mêmes transactions en entrée, même résultat en sortie. Les montants sont
+ * des entiers en francs, additionnés sans arrondi. Seule la date de l'opération compte.
  */
 
-export const inRange = (expense: Expense, { start, end }: DateRange): boolean =>
-  expense.date >= start && expense.date <= end;
+/**
+ * Des dépenses seules, ou des revenus seuls. Une liste mélangée est refusée à la compilation :
+ * additionner de l'argent reçu et de l'argent dépensé donnerait un total faux.
+ */
+export type SameKind = readonly Expense[] | readonly Income[];
 
-export const filterRange = (expenses: readonly Expense[], range: DateRange): Expense[] =>
-  expenses.filter((e) => inRange(e, range));
+export const inRange = (item: { date: ISODate }, { start, end }: DateRange): boolean =>
+  item.date >= start && item.date <= end;
 
-export const sumAmounts = (expenses: readonly Expense[]): number =>
-  expenses.reduce((total, e) => total + e.amount, 0);
+export const filterRange = <T extends { date: ISODate }>(items: readonly T[], range: DateRange): T[] =>
+  items.filter((item) => inRange(item, range));
 
-export interface Summary {
+export function sumAmounts(items: SameKind): number {
+  let total = 0;
+  for (const { amount } of items) total += amount;
+  return total;
+}
+
+export interface Summary<T extends Transaction = Expense> {
   total: number;
   count: number;
   /** Moyenne par transaction, arrondie au franc. */
   average: number;
-  largest: Expense | null;
+  largest: T | null;
 }
 
-export function summarize(expenses: readonly Expense[]): Summary {
-  const total = sumAmounts(expenses);
-  const count = expenses.length;
-  let largest: Expense | null = null;
-  for (const expense of expenses) {
-    if (!largest || expense.amount > largest.amount) largest = expense;
+export function summarize(expenses: readonly Expense[]): Summary<Expense>;
+export function summarize(incomes: readonly Income[]): Summary<Income>;
+export function summarize(items: SameKind): Summary<Transaction> {
+  const total = sumAmounts(items);
+  const count = items.length;
+  let largest: Transaction | null = null;
+  for (const item of items) {
+    if (!largest || item.amount > largest.amount) largest = item;
   }
   return { total, count, average: count ? Math.round(total / count) : 0, largest };
 }
@@ -53,16 +64,16 @@ export interface CategoryTotal {
   share: number;
 }
 
-/** Totaux par catégorie, du plus élevé au plus faible. */
-export function totalsByCategory(expenses: readonly Expense[]): CategoryTotal[] {
+/** Totaux par catégorie de dépenses, ou par source de revenus, du plus élevé au plus faible. */
+export function totalsByCategory(items: SameKind): CategoryTotal[] {
   const totals = new Map<string, { total: number; count: number }>();
-  for (const { categoryId, amount } of expenses) {
+  for (const { categoryId, amount } of items) {
     const entry = totals.get(categoryId) ?? { total: 0, count: 0 };
     entry.total += amount;
     entry.count += 1;
     totals.set(categoryId, entry);
   }
-  const grandTotal = sumAmounts(expenses);
+  const grandTotal = sumAmounts(items);
   return Array.from(totals, ([categoryId, { total, count }]) => ({
     categoryId,
     total,
@@ -71,9 +82,9 @@ export function totalsByCategory(expenses: readonly Expense[]): CategoryTotal[] 
   })).sort((a, b) => b.total - a.total || a.categoryId.localeCompare(b.categoryId));
 }
 
-export function totalsByDay(expenses: readonly Expense[]): Map<ISODate, number> {
+export function totalsByDay(items: SameKind): Map<ISODate, number> {
   const totals = new Map<ISODate, number>();
-  for (const { date, amount } of expenses) totals.set(date, (totals.get(date) ?? 0) + amount);
+  for (const { date, amount } of items) totals.set(date, (totals.get(date) ?? 0) + amount);
   return totals;
 }
 
@@ -108,9 +119,9 @@ const bucketStart = (date: ISODate, granularity: Granularity): ISODate =>
 const nextBucket = (start: ISODate, granularity: Granularity): ISODate =>
   granularity === "day" ? addDays(start, 1) : granularity === "week" ? addDays(start, 7) : addMonths(start, 1);
 
-/** Série continue : les pas sans dépense valent 0 au lieu de disparaître. */
+/** Série continue : les pas sans transaction valent 0 au lieu de disparaître. */
 export function buildSeries(
-  expenses: readonly Expense[],
+  items: SameKind,
   range: DateRange,
   granularity: Granularity,
 ): SeriesPoint[] {
@@ -126,20 +137,20 @@ export function buildSeries(
     points.push(point);
     index.set(start, point);
   }
-  for (const expense of expenses) {
-    if (!inRange(expense, range)) continue;
-    const point = index.get(bucketStart(expense.date, granularity));
+  for (const item of items) {
+    if (!inRange(item, range)) continue;
+    const point = index.get(bucketStart(item.date, granularity));
     if (!point) continue;
-    point.total += expense.amount;
+    point.total += item.amount;
     point.count += 1;
   }
   return points;
 }
 
 /** Les `count` derniers mois calendaires, le mois de `today` compris. */
-export function lastMonths(expenses: readonly Expense[], today: ISODate, count: number): SeriesPoint[] {
+export function lastMonths(items: SameKind, today: ISODate, count: number): SeriesPoint[] {
   const start = addMonths(startOfMonth(today), -(count - 1));
-  return buildSeries(expenses, { start, end: addDays(addMonths(startOfMonth(today), 1), -1) }, "month");
+  return buildSeries(items, { start, end: addDays(addMonths(startOfMonth(today), 1), -1) }, "month");
 }
 
 export function topExpenses(expenses: readonly Expense[], limit: number): Expense[] {

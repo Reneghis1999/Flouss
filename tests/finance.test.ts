@@ -4,7 +4,7 @@ import {
   buildInsights,
   buildSeries,
   compareCategories,
-  filterExpenses,
+  filterTransactions,
   getComparison,
   getPeriod,
   groupByDay,
@@ -146,7 +146,7 @@ describe("filtres et recherche", () => {
   const taxi = expense("2026-12-27", 2_000, { categoryId: "cat-transport", description: "Zem", paymentMethod: "flooz" });
   const old = expense("2026-10-01", 20_000, { categoryId: "cat-shopping" });
   const all = [old, taxi, cafe];
-  const search = (query: string) => filterExpenses(all, categories, { ...NO_FILTERS, query }).map((e) => e.id);
+  const search = (query: string) => filterTransactions(all, categories, { ...NO_FILTERS, query }).map((e) => e.id);
 
   it("cherche sans tenir compte des accents ni de la casse", () => {
     expect(search("CAFE")).toEqual([cafe.id]);
@@ -157,7 +157,7 @@ describe("filtres et recherche", () => {
   });
 
   it("combine catégorie, dates et montants", () => {
-    const run = (f: Partial<typeof NO_FILTERS>) => filterExpenses(all, categories, { ...NO_FILTERS, ...f }).map((e) => e.id);
+    const run = (f: Partial<typeof NO_FILTERS>) => filterTransactions(all, categories, { ...NO_FILTERS, ...f }).map((e) => e.id);
     expect(run({ categoryIds: ["cat-transport", "cat-shopping"] })).toEqual([taxi.id, old.id]);
     expect(run({ range: { start: "2026-12-27", end: "2026-12-28" }, minAmount: 1_000 })).toEqual([taxi.id]);
     expect(run({ maxAmount: 500 })).toEqual([cafe.id]);
@@ -166,8 +166,8 @@ describe("filtres et recherche", () => {
 
   it("regroupe par journée avec un sous-total", () => {
     const second = expense("2026-12-28", 700);
-    const groups = groupByDay(filterExpenses([...all, second], categories, NO_FILTERS));
-    expect(groups.map((g) => [g.date, g.total, g.expenses.length])).toEqual([
+    const groups = groupByDay(filterTransactions([...all, second], categories, NO_FILTERS));
+    expect(groups.map((g) => [g.date, g.expense, g.items.length])).toEqual([
       ["2026-12-28", 1_200, 2],
       ["2026-12-27", 2_000, 1],
       ["2026-10-01", 20_000, 1],
@@ -193,7 +193,7 @@ describe("observations locales", () => {
     const texts = insights.map((i) => i.text);
     expect(texts).toContain("Tu as déjà dépensé 16 000 FCFA aujourd'hui.");
     expect(texts).toContain("Transport : 63 % de tes dépenses cette semaine.");
-    expect(texts).toContain("Tu as effectué 3 transactions ce mois-ci.");
+    expect(texts).toContain("Tu as noté 3 dépenses ce mois-ci.");
     expect(texts).toContain("Transport : +100 % par rapport au mois dernier à la même date (5 000 FCFA → 10 000 FCFA).");
   });
 
