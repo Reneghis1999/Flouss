@@ -1,0 +1,7 @@
+{
+  // Le service worker n'a ni `window` ni `document` : il se vérifie à part, avec ses propres types.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "lib": ["esnext", "webworker"], "types": [], "incremental": false, "plugins": [] },
+  "include": ["sw.ts"],
+  "exclude": []
+}
