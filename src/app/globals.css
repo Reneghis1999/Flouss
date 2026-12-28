@@ -1,26 +1,207 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system FLOUSS
+ * Rouge  #E63946 : l'action et l'argent dépensé.
+ * Blanc  #FFFFFF : l'espace.
+ * Charbon #20242C : la structure (carte principale, barre latérale, texte).
+ * Gris   #F5F6F8 : les surfaces secondaires.
+ *
+ * Le blanc sur #E63946 atteint 4,17:1 : réservé aux grands textes et aux icônes.
+ * Les petits libellés utilisent `primary-strong` (4,97:1) et `brand-text` (5,7:1).
+ */
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #20242c;
+  --card: #f5f6f8;
+  --card-foreground: #20242c;
+  --raised: #ffffff;
+  --popover: #ffffff;
+  --popover-foreground: #20242c;
+  --primary: #e63946;
+  --primary-strong: #d62839;
+  --primary-foreground: #ffffff;
+  --brand-text: #c81e30;
+  --secondary: #f5f6f8;
+  --secondary-foreground: #20242c;
+  --muted: #eceef2;
+  --muted-foreground: #5c6370;
+  --accent: #eceef2;
+  --accent-foreground: #20242c;
+  --destructive: #d62839;
+  --border: #e4e7ec;
+  --input: #d3d7df;
+  --ring: #e63946;
+  --ink: #20242c;
+  --ink-foreground: #ffffff;
+  --ink-muted: #aeb4c0;
+  --ink-line: rgb(255 255 255 / 0.12);
+  --chart-emphasis: #e63946;
+  --chart-neutral: #c3c8d2;
+  --chart-grid: #e4e7ec;
+  --radius: 0.875rem;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #14171c;
+  --foreground: #f5f6f8;
+  --card: #20242c;
+  --card-foreground: #f5f6f8;
+  --raised: #2b303a;
+  --popover: #262b34;
+  --popover-foreground: #f5f6f8;
+  --brand-text: #ff7680;
+  --secondary: #2b303a;
+  --secondary-foreground: #f5f6f8;
+  --muted: #2b303a;
+  --muted-foreground: #a3aab8;
+  --accent: #323844;
+  --accent-foreground: #f5f6f8;
+  --destructive: #d62839;
+  --border: #2f3540;
+  --input: #414856;
+  --ink: #20242c;
+  --chart-neutral: #4b5363;
+  --chart-grid: #2f3540;
+  color-scheme: dark;
 }
 
 @theme inline {
+  --font-sans: var(--font-geist-sans);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-raised: var(--raised);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-brand-text: var(--brand-text);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-line: var(--ink-line);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  label[for] {
+    cursor: pointer;
+  }
+  /* 16 px minimum : en dessous, Safari iOS zoome à la mise au point d'un champ. */
+  input,
+  select,
+  textarea {
+    font-size: max(1rem, 1em);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Laisse la place à la barre de navigation et à la zone de geste des téléphones. */
+@utility pb-nav {
+  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+}
+
+@utility focus-ring {
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Panneau : monte du bas sur téléphone, apparaît au centre sur grand écran. */
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+@keyframes modal-out {
+  to {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+@utility sheet-motion {
+  &[data-state="open"] {
+    animation: sheet-in 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  &[data-state="closed"] {
+    animation: sheet-out 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+  @media (min-width: 640px) {
+    &[data-state="open"] {
+      animation: modal-in 0.2s ease-out;
+    }
+    &[data-state="closed"] {
+      animation: modal-out 0.14s ease-in forwards;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

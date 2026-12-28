@@ -58,6 +58,11 @@ export function formatShare(share: number): string {
   return `${percent}\u00a0%`;
 }
 
+/** Pour une phrase « … par rapport à » : une variation arrondie à 0 % se lit « Stable ». */
+export function formatChange(ratio: number): string {
+  return Math.round(ratio * 100) === 0 ? "Stable" : formatVariation(ratio);
+}
+
 /** 0,234 → « +23 % » */
 export function formatVariation(ratio: number): string {
   const percent = Math.round(ratio * 100);

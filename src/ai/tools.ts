@@ -368,7 +368,8 @@ export interface ToolSpec {
 /** Description des outils envoyée au modèle, dérivée des mêmes schémas que la validation locale. */
 export function getToolSpecs(): ToolSpec[] {
   return Object.entries(TOOLS).map(([name, { description, schema }]) => {
-    const { $schema: _, ...parameters } = z.toJSONSchema(schema) as Record<string, unknown>;
+    const parameters: Record<string, unknown> = { ...z.toJSONSchema(schema) };
+    delete parameters.$schema;
     return { name, description, parameters };
   });
 }

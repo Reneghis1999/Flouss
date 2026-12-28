@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS: Settings = {
   aiConsentAt: null,
   welcomedAt: null,
   installDismissedAt: null,
+  backupReminderDismissedAt: null,
 };
 
 export async function readSettings(): Promise<Settings> {

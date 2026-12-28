@@ -1,0 +1,53 @@
+"use client";
+
+import { motion } from "motion/react";
+import { useId } from "react";
+import { cn } from "@/lib/utils";
+
+interface SegmentedProps<T extends string> {
+  value: T;
+  options: readonly { value: T; label: string }[];
+  onChange: (value: T) => void;
+  label: string;
+  className?: string;
+  /** Fond sur lequel le contrôle est posé. */
+  on?: "background" | "card";
+}
+
+/** Choix exclusif entre quelques options courtes. */
+export function Segmented<T extends string>({ value, options, onChange, label, className, on = "background" }: SegmentedProps<T>) {
+  const id = useId();
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className={cn("grid auto-cols-fr grid-flow-col rounded-full p-1", on === "card" ? "bg-muted" : "bg-card", className)}
+    >
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              "focus-ring relative h-10 rounded-full px-3 text-[0.9375rem] font-medium whitespace-nowrap transition-colors",
+              selected ? "text-background" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {selected && (
+              <motion.span
+                layoutId={id}
+                aria-hidden
+                className="absolute inset-0 rounded-full bg-foreground"
+                transition={{ type: "spring", stiffness: 500, damping: 40 }}
+              />
+            )}
+            <span className="relative">{option.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}

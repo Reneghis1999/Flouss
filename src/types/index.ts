@@ -50,6 +50,7 @@ export interface Settings {
   aiConsentAt: number | null;
   welcomedAt: number | null;
   installDismissedAt: number | null;
+  backupReminderDismissedAt: number | null;
 }
 
 export interface Conversation {
