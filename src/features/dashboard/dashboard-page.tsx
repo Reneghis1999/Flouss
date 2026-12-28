@@ -1,45 +1,74 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus, Search, Settings } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { LogoMark } from "@/components/brand/logo";
 import { DataReady } from "@/components/common/data-ready";
 import { EmptyState } from "@/components/common/empty-state";
 import { SeeAll } from "@/components/common/panel";
-import { SettingsLink } from "@/components/layout/page";
+import { headerButton } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AddIncomeButton } from "@/features/transactions/add-income-button";
 import { TransactionRow } from "@/features/transactions/transaction-row";
 import { useTransactionSheet } from "@/features/transactions/transaction-sheet";
-import { useAppData } from "@/hooks/use-app-data";
+import { useAppData, useAppDataState } from "@/hooks/use-app-data";
 import { useToday } from "@/hooks/use-today";
 import { APP_NAME } from "@/lib/app";
 import { cn } from "@/lib/utils";
 import { buildDashboard, getPeriod } from "@/services/finance";
 import { formatWeekday } from "@/utils/dates";
-import { BalanceCard, type HomePeriod } from "./balance-card";
+import { Accounts, type HomePeriod } from "./accounts";
 import { Notices } from "./notices";
 import { Shortcuts } from "./shortcuts";
 
 /** Sur téléphone, l'accueil tient sur un écran. La barre latérale laisse plus de place à l'ordinateur. */
 const LATEST_ON_MOBILE = 3;
 
+/** Grandes courbes claires derrière le solde, fondues dans le blanc. */
+function Backdrop() {
+  return (
+    <svg
+      viewBox="0 0 390 340"
+      preserveAspectRatio="xMidYMin slice"
+      className="absolute inset-x-0 top-0 -z-10 h-85 w-full fill-tint [mask-image:linear-gradient(#000_35%,transparent)] lg:hidden"
+      aria-hidden
+    >
+      <circle cx="60" cy="-70" r="250" opacity="0.55" />
+      <circle cx="350" cy="-30" r="210" opacity="0.6" />
+      <circle cx="210" cy="-190" r="300" opacity="0.7" />
+    </svg>
+  );
+}
+
 function Header() {
   const today = useToday();
+  const state = useAppDataState();
+  const greeting = state.status === "ready" ? (state.data.transactions.length ? "Bon retour !" : "Bienvenue !") : "";
   return (
-    <header className="mb-3 flex min-h-11 items-center justify-between gap-3 lg:mb-7">
+    <header className="mb-1 flex min-h-11 items-center justify-between gap-3 lg:mb-7">
       <div className="flex items-center gap-3">
         <LogoMark className="lg:hidden" />
         <div>
-          <h1 className="text-xl font-bold tracking-tight lg:text-3xl">
+          <h1 className="text-xl leading-tight font-bold tracking-tight lg:text-3xl">
             <span className="lg:hidden">{APP_NAME}</span>
             <span className="hidden lg:inline">Accueil</span>
           </h1>
-          <p className="min-h-5 text-sm text-muted-foreground lg:min-h-6 lg:text-base">{today && formatWeekday(today)}</p>
+          <p className="min-h-5 text-sm text-muted-foreground lg:min-h-6 lg:text-base">
+            <span className="lg:hidden">{greeting}</span>
+            <span className="hidden lg:inline">{today && formatWeekday(today)}</span>
+          </p>
         </div>
       </div>
-      <SettingsLink />
+      <div className="-mr-2 flex items-center lg:hidden">
+        <Link href="/historique#recherche" aria-label="Rechercher une transaction" className={cn(headerButton, "text-foreground")}>
+          <Search className="size-5" aria-hidden />
+        </Link>
+        <Link href="/parametres" aria-label="Paramètres" className={cn(headerButton, "text-foreground")}>
+          <Settings className="size-5" aria-hidden />
+        </Link>
+      </div>
     </header>
   );
 }
@@ -77,8 +106,8 @@ function Dashboard() {
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start lg:gap-10">
-      <div className="space-y-5">
-        <BalanceCard flows={flows} kind={kind} onKindChange={setKind} />
+      <div className="space-y-3">
+        <Accounts flows={flows} kind={kind} onKindChange={setKind} />
         <Shortcuts className="lg:hidden" />
       </div>
       <div className="space-y-5">
@@ -105,18 +134,21 @@ function Dashboard() {
 
 export function DashboardPage() {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-[max(1rem,env(safe-area-inset-top))] sm:px-6 lg:px-10 lg:pt-10">
-      <Header />
-      <DataReady
-        fallback={
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-10">
-            <Skeleton className="h-64 rounded-2xl" />
-            <Skeleton className="h-64 rounded-2xl" />
-          </div>
-        }
-      >
-        <Dashboard />
-      </DataReady>
+    <div className="relative isolate">
+      <Backdrop />
+      <div className="mx-auto w-full max-w-6xl px-4 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 lg:px-10 lg:pt-10">
+        <Header />
+        <DataReady
+          fallback={
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-10">
+              <Skeleton className="h-64 rounded-2xl" />
+              <Skeleton className="h-64 rounded-2xl" />
+            </div>
+          }
+        >
+          <Dashboard />
+        </DataReady>
+      </div>
     </div>
   );
 }

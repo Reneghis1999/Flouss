@@ -5,6 +5,7 @@ import { toUserMessage } from "@/database/errors";
 import { createBackup, importBackup, parseBackup, resetAllData, toCSV } from "@/services/backup";
 import { addCategory, deleteCategory, updateCategory } from "@/services/categories";
 import { setBudget } from "@/services/budgets";
+import { addMove } from "@/services/savings";
 import { addTransaction, deleteTransaction, restoreTransaction, updateTransaction } from "@/services/transactions";
 import { DEFAULT_SETTINGS, readSettings, saveSettings } from "@/services/settings";
 import type { TransactionInput } from "@/types";
@@ -99,6 +100,8 @@ describe("sauvegarde et restauration", () => {
     transactions: await db.transactions.toArray(),
     categories: await db.categories.toArray(),
     budgets: await db.budgets.toArray(),
+    savingsGoals: await db.savingsGoals.toArray(),
+    savingsMoves: await db.savingsMoves.toArray(),
   });
   const roundTrip = async () => JSON.stringify(await createBackup(await readSettings()));
 
@@ -107,6 +110,7 @@ describe("sauvegarde et restauration", () => {
     await addTransaction("expense", input({ categoryId: custom.id, description: "Semaine 3 ; « spéciale »" }));
     await addTransaction("income", input({ amount: 250_000, categoryId: "rev-salaire", paymentMethod: "transfer" }));
     await setBudget(custom.id, 20_000);
+    await addMove({ goalId: null, kind: "deposit", amount: 5_000, date: "2026-12-28" });
     await saveSettings({ currencyNotation: "short" });
     const file = await roundTrip();
     const before = await snapshot();
@@ -127,7 +131,7 @@ describe("sauvegarde et restauration", () => {
     const local = await addTransaction("expense", input({ amount: 100 }));
     file.data.transactions.push(expense("2026-12-01", 700, { id: "nouveau" }));
 
-    expect(await importBackup(file, "merge")).toEqual({ added: 1, updated: 0, unchanged: 1 });
+    expect(await importBackup(file, "merge")).toEqual({ added: 1, updated: 0, unchanged: 1, savings: 0 });
     expect(await db.transactions.count()).toBe(3);
     expect(await db.transactions.get(kept.id)).toMatchObject({ amount: 9_000 });
     expect(await db.transactions.get(local.id)).toBeDefined();

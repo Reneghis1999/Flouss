@@ -9,11 +9,13 @@ import { ServiceWorkerManager } from "@/pwa/service-worker-manager";
 import { BottomNav } from "./bottom-nav";
 import { OfflineBadge } from "./offline-badge";
 import { Sidebar } from "./sidebar";
+import { SplashEnd } from "./splash-end";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user">
       <AppDataProvider>
+        <SplashEnd />
         <TransactionSheetProvider>
           <a
             href="#contenu"

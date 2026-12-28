@@ -32,6 +32,7 @@ export const APP_ROUTES: readonly string[] = [
   "/analyses",
   "/calendrier",
   "/budgets",
+  "/epargne",
   "/categories",
   "/parametres",
   ...(AI_ENABLED ? ["/assistant"] : []),

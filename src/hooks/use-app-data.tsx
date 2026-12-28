@@ -1,12 +1,12 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { db } from "@/database/db";
 import { toUserMessage } from "@/database/errors";
 import { recoverLateExpenses } from "@/database/legacy-expenses";
 import { splitTransactions } from "@/services/finance";
 import { DEFAULT_SETTINGS, readSettings } from "@/services/settings";
-import type { Budget, Category, Expense, Income, ISODate, Settings, Transaction } from "@/types";
+import type { Budget, Category, Expense, Income, ISODate, SavingsGoal, SavingsMove, Settings, Transaction } from "@/types";
 import { formatCompact, formatMoney, formatSigned } from "@/utils/money";
 import { useLiveQuery } from "./use-live-query";
 import { useToday } from "./use-today";
@@ -32,6 +32,9 @@ export interface AppData {
   /** Toutes les catégories, des deux types. */
   categoryMap: ReadonlyMap<string, Category>;
   budgets: readonly Budget[];
+  /** Objectifs d'épargne, dans l'ordre de création. */
+  savingsGoals: readonly SavingsGoal[];
+  savingsMoves: readonly SavingsMove[];
   settings: Settings;
   today: ISODate;
   money: Money;
@@ -44,6 +47,11 @@ const AppDataContext = createContext<State>({ status: "loading" });
 const loadTransactions = () => db.transactions.toArray();
 const loadCategories = async () => (await db.categories.toArray()).sort((a, b) => a.createdAt - b.createdAt);
 const loadBudgets = () => db.budgets.toArray();
+const loadSavings = () =>
+  db.transaction("r", db.savingsGoals, db.savingsMoves, async () => ({
+    goals: (await db.savingsGoals.toArray()).sort((a, b) => a.createdAt - b.createdAt),
+    moves: await db.savingsMoves.toArray(),
+  }));
 
 const HIDDEN = "••••";
 
@@ -52,8 +60,16 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const transactions = useLiveQuery(loadTransactions);
   const categories = useLiveQuery(loadCategories);
   const budgets = useLiveQuery(loadBudgets);
+  const savings = useLiveQuery(loadSavings);
   const settings = useLiveQuery(readSettings);
   const today = useToday();
+
+  // Dexie attend en silence quand la base ne s'ouvre pas (stockage bloqué, version plus récente) :
+  // sans ce contrôle, l'application resterait sur « Chargement ».
+  const [openError, setOpenError] = useState<unknown>(null);
+  useEffect(() => {
+    db.open().catch(setOpenError);
+  }, []);
 
   // Une seule fois par ouverture, sans retarder l'affichage : la liste se met à jour d'elle-même.
   const opened = transactions.status === "ready";
@@ -65,9 +81,9 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const ledger = useMemo(() => transactions.data && splitTransactions(transactions.data), [transactions.data]);
 
   const state = useMemo<State>(() => {
-    const failed = [transactions, categories, budgets, settings].find((q) => q.status === "error");
-    if (failed) return { status: "error", message: toUserMessage(failed.error) };
-    if (!transactions.data || !ledger || !categories.data || !budgets.data || !settings.data || !today) return { status: "loading" };
+    const error = openError ?? [transactions, categories, budgets, savings, settings].find((q) => q.status === "error")?.error;
+    if (error) return { status: "error", message: toUserMessage(error) };
+    if (!transactions.data || !ledger || !categories.data || !budgets.data || !savings.data || !settings.data || !today) return { status: "loading" };
     const { currency, currencyNotation: notation, hideAmounts: hidden } = settings.data;
     return {
       status: "ready",
@@ -77,6 +93,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         expenseCategories: categories.data.filter((c) => c.type !== "income"),
         incomeCategories: categories.data.filter((c) => c.type === "income"),
         budgets: budgets.data,
+        savingsGoals: savings.data.goals,
+        savingsMoves: savings.data.moves,
         categoryMap: new Map(categories.data.map((c) => [c.id, c])),
         settings: settings.data,
         today,
@@ -88,7 +106,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         },
       },
     };
-  }, [transactions, ledger, categories, budgets, settings, today]);
+  }, [openError, transactions, ledger, categories, budgets, savings, settings, today]);
 
   return <AppDataContext value={state}>{children}</AppDataContext>;
 }

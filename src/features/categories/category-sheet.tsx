@@ -1,8 +1,9 @@
 "use client";
 
-import { Check, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useId, useState } from "react";
 import { toast } from "sonner";
+import { AppearancePicker } from "@/components/common/appearance-picker";
 import { CategoryIcon } from "@/components/common/category-icon";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { attempt } from "@/components/common/notify";
@@ -12,13 +13,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useAppData } from "@/hooks/use-app-data";
-import { CATEGORY_COLORS, CATEGORY_ICONS, CATEGORY_ICON_NAMES } from "@/lib/category-icons";
+import { CATEGORY_COLORS } from "@/lib/category-icons";
 import { countLabel } from "@/lib/transaction-types";
-import { cn } from "@/lib/utils";
 import { MAX_CATEGORY_NAME_LENGTH, addCategory, deleteCategory, updateCategory } from "@/services/categories";
 import type { Category, TransactionType } from "@/types";
-
-const legend = "mb-2.5 text-sm font-medium text-muted-foreground";
 
 function DeleteCategoryDialog({
   category,
@@ -162,52 +160,7 @@ export function CategorySheet({
           </div>
         </div>
 
-        <div role="group" aria-label="Couleur">
-          <p className={legend}>Couleur</p>
-          <div className="grid grid-cols-6 gap-2">
-            {CATEGORY_COLORS.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                aria-label={label}
-                aria-pressed={color === value}
-                onClick={() => setColor(value)}
-                className="focus-ring grid h-11 place-items-center rounded-lg"
-              >
-                <span
-                  className={cn("grid size-9 place-items-center rounded-full text-white transition-transform", color === value && "scale-110")}
-                  style={{ backgroundColor: value }}
-                >
-                  {color === value && <Check className="size-5" strokeWidth={3} aria-hidden />}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div role="group" aria-label="Icône">
-          <p className={legend}>Icône</p>
-          <div className="grid grid-cols-6 gap-2 sm:grid-cols-8">
-            {CATEGORY_ICON_NAMES.map((iconName) => {
-              const { icon: Icon, label } = CATEGORY_ICONS[iconName];
-              return (
-                <button
-                  key={iconName}
-                  type="button"
-                  aria-label={label}
-                  aria-pressed={icon === iconName}
-                  onClick={() => setIcon(iconName)}
-                  className={cn(
-                    "focus-ring grid h-11 place-items-center rounded-lg transition-colors",
-                    icon === iconName ? "bg-foreground text-background" : "hover:bg-accent",
-                  )}
-                >
-                  <Icon className="size-5" aria-hidden />
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <AppearancePicker color={color} onColorChange={setColor} icon={icon} onIconChange={setIcon} />
       </form>
       {category && (
         <DeleteCategoryDialog category={category} open={confirming} onOpenChange={setConfirming} onDeleted={onClose} />

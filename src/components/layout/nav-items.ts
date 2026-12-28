@@ -4,6 +4,7 @@ import {
   Gauge,
   HandCoins,
   House,
+  PiggyBank,
   ReceiptText,
   Settings,
   Shapes,
@@ -24,6 +25,7 @@ export const INCOME: NavItem = { href: "/revenus", label: "Revenus", icon: HandC
 export const ANALYTICS: NavItem = { href: "/analyses", label: "Analyses", icon: ChartColumn };
 export const CALENDAR: NavItem = { href: "/calendrier", label: "Calendrier", icon: CalendarDays };
 export const BUDGETS: NavItem = { href: "/budgets", label: "Budgets", icon: Gauge };
+export const SAVINGS: NavItem = { href: "/epargne", label: "Épargne", icon: PiggyBank };
 export const ASSISTANT: NavItem = { href: "/assistant", label: "FLOUSS AI", icon: null };
 export const CATEGORIES: NavItem = { href: "/categories", label: "Catégories", icon: Shapes };
 export const SETTINGS: NavItem = { href: "/parametres", label: "Paramètres", icon: Settings };
@@ -34,6 +36,7 @@ export const SIDEBAR_ITEMS = [
   INCOME,
   ANALYTICS,
   BUDGETS,
+  SAVINGS,
   CALENDAR,
   ...(AI_ENABLED ? [ASSISTANT] : []),
   CATEGORIES,

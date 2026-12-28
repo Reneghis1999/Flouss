@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { AmountInput } from "@/components/common/amount-input";
 import { CategoryIcon } from "@/components/common/category-icon";
 import { Chip } from "@/components/common/chip";
+import { DateChoice } from "@/components/common/date-choice";
 import { Input } from "@/components/ui/input";
 import { useAppData } from "@/hooks/use-app-data";
 import { PAYMENT_LABELS } from "@/lib/payment-methods";
@@ -50,7 +51,6 @@ export function TransactionFields({ form }: { form: TransactionFormState }) {
   const labels = LABELS[form.type];
   const id = useId();
   const yesterday = addDays(today, -1);
-  const otherDate = form.date !== today && form.date !== yesterday;
   // Montant et catégorie suffisent ; le reste ne s'ouvre qu'à la demande, ou pour corriger.
   const [detailsOpen, setShowDetails] = useState(form.isEditing);
   const showDetails = detailsOpen || Boolean(form.errors.date);
@@ -157,39 +157,7 @@ export function TransactionFields({ form }: { form: TransactionFormState }) {
         <div id={`${id}-details`} hidden={!showDetails} className="mt-5 space-y-6">
           <div role="group" aria-label={labels.date}>
             <p className={legend}>{labels.date}</p>
-            <div className="flex gap-2">
-              <Chip selected={form.date === today} onClick={() => form.setDate(today)}>
-                Aujourd&apos;hui
-              </Chip>
-              <Chip selected={form.date === yesterday} onClick={() => form.setDate(yesterday)}>
-                Hier
-              </Chip>
-              {/* Le champ natif couvre la pastille : chaque téléphone ouvre son propre calendrier. */}
-              <span
-                className={cn(
-                  "relative inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-[0.9375rem] font-medium whitespace-nowrap focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring",
-                  otherDate ? "bg-foreground text-background" : "bg-secondary",
-                )}
-              >
-                <CalendarDays className="size-4" aria-hidden />
-                {otherDate && form.date ? formatDayShort(form.date) : "Autre"}
-                <input
-                  type="date"
-                  aria-label="Choisir une autre date"
-                  value={form.date}
-                  max={today}
-                  onChange={(event) => event.target.value && form.setDate(event.target.value)}
-                  onClick={(event) => {
-                    try {
-                      event.currentTarget.showPicker?.();
-                    } catch {
-                      // Certains navigateurs l'ouvrent déjà d'eux-mêmes.
-                    }
-                  }}
-                  className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
-                />
-              </span>
-            </div>
+            <DateChoice value={form.date} onChange={form.setDate} />
             <FieldError id={`${id}-date-error`}>{form.errors.date}</FieldError>
           </div>
 

@@ -1,11 +1,13 @@
 import { Search } from "lucide-react";
 
 export function SearchField({
+  id,
   label,
   value,
   onChange,
   placeholder,
 }: {
+  id?: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -16,6 +18,7 @@ export function SearchField({
       <span className="sr-only">{label}</span>
       <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
       <input
+        id={id}
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}

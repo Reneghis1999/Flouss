@@ -5,7 +5,7 @@ import { UserError } from "@/database/errors";
 import { APP_VERSION } from "@/lib/app";
 import { PAYMENT_LABELS } from "@/lib/payment-methods";
 import { TYPE_LABELS } from "@/lib/transaction-types";
-import { CURRENCIES, PAYMENT_METHODS, TRANSACTION_TYPES, type Category, type Settings, type Transaction } from "@/types";
+import { CURRENCIES, PAYMENT_METHODS, SAVINGS_KINDS, TRANSACTION_TYPES, type Category, type Settings, type Transaction } from "@/types";
 import { isISODate } from "@/utils/dates";
 import { MAX_AMOUNT } from "@/utils/money";
 import { saveSettings } from "./settings";
@@ -44,6 +44,26 @@ const budgetSchema = z.object({
   updatedAt: timestamp,
 });
 
+const savingsGoalSchema = z.object({
+  id: z.string().min(1).max(100),
+  name: z.string().trim().min(1).max(100),
+  icon: z.string().min(1).max(50),
+  color: z.string().regex(/^#[0-9a-f]{6}$/i),
+  target: z.number().int().positive().max(MAX_AMOUNT).nullable(),
+  createdAt: timestamp,
+  updatedAt: timestamp,
+});
+
+const savingsMoveSchema = z.object({
+  id: z.string().min(1).max(100),
+  goalId: z.string().min(1).max(100),
+  kind: z.enum(SAVINGS_KINDS),
+  amount: z.number().int().positive().max(MAX_AMOUNT),
+  date: z.string().refine(isISODate),
+  createdAt: timestamp,
+  updatedAt: timestamp,
+});
+
 /** Seules les préférences qui ont un sens sur un autre appareil sont sauvegardées. */
 const preferencesSchema = z.object({
   currency: z.enum(CURRENCIES),
@@ -60,6 +80,8 @@ const backupSchema = z.object({
     categories: z.array(categorySchema).min(1),
     transactions: z.array(transactionSchema),
     budgets: z.array(budgetSchema),
+    savingsGoals: z.array(savingsGoalSchema),
+    savingsMoves: z.array(savingsMoveSchema),
     preferences: preferencesSchema.partial().optional(),
   }),
 });
@@ -89,13 +111,27 @@ const BACKUP_MIGRATIONS: Record<number, (backup: Record<string, unknown>) => Rec
       },
     };
   },
+  // Version 2 : avant l'épargne.
+  2: (backup) => {
+    if (typeof backup.data !== "object" || backup.data === null) return backup;
+    return { ...backup, data: { ...backup.data, savingsGoals: [], savingsMoves: [] } };
+  },
 };
+
+/** Tables écrites dans une sauvegarde. Les réglages suivent leur propre chemin. */
+const BACKUP_TABLES = [db.categories, db.transactions, db.budgets, db.savingsGoals, db.savingsMoves] as const;
 
 // ─── Export ──────────────────────────────────────────────────────────────────
 
 export async function createBackup(settings: Settings): Promise<Backup> {
-  const [categories, transactions, budgets] = await db.transaction("r", db.categories, db.transactions, db.budgets, () =>
-    Promise.all([db.categories.toArray(), db.transactions.toArray(), db.budgets.toArray()]),
+  const [categories, transactions, budgets, savingsGoals, savingsMoves] = await db.transaction("r", [...BACKUP_TABLES], () =>
+    Promise.all([
+      db.categories.toArray(),
+      db.transactions.toArray(),
+      db.budgets.toArray(),
+      db.savingsGoals.toArray(),
+      db.savingsMoves.toArray(),
+    ]),
   );
   return {
     app: BACKUP_APP_ID,
@@ -106,6 +142,8 @@ export async function createBackup(settings: Settings): Promise<Backup> {
       categories,
       transactions,
       budgets,
+      savingsGoals,
+      savingsMoves,
       preferences: {
         currency: settings.currency,
         currencyNotation: settings.currencyNotation,
@@ -155,12 +193,17 @@ const FIELD_LABELS: Record<string, string> = {
   color: "couleur",
   name: "nom",
   icon: "icône",
+  target: "somme visée",
+  goalId: "objectif",
+  kind: "sens",
 };
 
 const ITEM_LABELS: Record<string, string> = {
   transactions: "La transaction",
   categories: "La catégorie",
   budgets: "Le budget",
+  savingsGoals: "L'objectif d'épargne",
+  savingsMoves: "Le mouvement d'épargne",
 };
 
 function describeIssue(issue: z.core.$ZodIssue): string {
@@ -202,24 +245,34 @@ export function parseBackup(text: string): Backup {
   const result = backupSchema.safeParse(candidate);
   if (!result.success) throw new UserError(`${describeIssue(result.error.issues[0])} Rien n'a été modifié.`);
 
-  const { categories, transactions, budgets } = result.data.data;
+  const { categories, transactions, budgets, savingsGoals, savingsMoves } = result.data.data;
   const categoryIds = new Set(categories.map((c) => c.id));
   const repeated = (ids: string[]) => new Set(ids).size !== ids.length;
-  if (repeated(categories.map((c) => c.id)) || repeated(transactions.map((t) => t.id)) || repeated(budgets.map((b) => b.categoryId))) {
+  if (
+    [categories, transactions, savingsGoals, savingsMoves].some((items) => repeated(items.map((item) => item.id))) ||
+    repeated(budgets.map((b) => b.categoryId))
+  ) {
     throw new UserError("Ce fichier contient des éléments en double. Rien n'a été modifié.");
   }
   if ([...transactions, ...budgets].some((item) => !categoryIds.has(item.categoryId))) {
     throw new UserError("Un élément du fichier utilise une catégorie absente. Rien n'a été modifié.");
+  }
+  const goalIds = new Set(savingsGoals.map((goal) => goal.id));
+  if (savingsMoves.some((move) => !goalIds.has(move.goalId))) {
+    throw new UserError("Un mouvement d'épargne du fichier n'a pas d'objectif. Rien n'a été modifié.");
   }
   return result.data;
 }
 
 export type ImportMode = "merge" | "replace";
 
+/** `added`, `updated` et `unchanged` comptent les transactions. */
 export interface ImportResult {
   added: number;
   updated: number;
   unchanged: number;
+  /** Mouvements d'épargne ajoutés ou mis à jour. */
+  savings: number;
 }
 
 function planMerge<T extends { updatedAt: number }>(incoming: T[], existing: T[], keyOf: (item: T) => string) {
@@ -244,25 +297,30 @@ function planMerge<T extends { updatedAt: number }>(incoming: T[], existing: T[]
  * Tout se passe dans une seule transaction : en cas d'échec, les données d'origine sont intactes.
  */
 export async function importBackup(backup: Backup, mode: ImportMode): Promise<ImportResult> {
-  const { categories, transactions, budgets, preferences } = backup.data;
-  return db.transaction("rw", db.categories, db.transactions, db.budgets, db.settings, async () => {
+  const { categories, transactions, budgets, savingsGoals, savingsMoves, preferences } = backup.data;
+  return db.transaction("rw", [...BACKUP_TABLES, db.settings], async () => {
     if (mode === "replace") {
-      await Promise.all([db.transactions.clear(), db.budgets.clear(), db.categories.clear()]);
+      await Promise.all(BACKUP_TABLES.map((table) => table.clear()));
       await db.categories.bulkAdd(categories);
       await db.transactions.bulkAdd(transactions);
       await db.budgets.bulkAdd(budgets);
+      await db.savingsGoals.bulkAdd(savingsGoals);
+      await db.savingsMoves.bulkAdd(savingsMoves);
       if (preferences) await saveSettings(preferences);
-      return { added: transactions.length, updated: 0, unchanged: 0 };
+      return { added: transactions.length, updated: 0, unchanged: 0, savings: savingsMoves.length };
     }
     await db.categories.bulkPut(planMerge(categories, await db.categories.toArray(), (c) => c.id).write);
     await db.budgets.bulkPut(planMerge(budgets, await db.budgets.toArray(), (b) => b.categoryId).write);
+    await db.savingsGoals.bulkPut(planMerge(savingsGoals, await db.savingsGoals.toArray(), (g) => g.id).write);
+    const moves = planMerge(savingsMoves, await db.savingsMoves.toArray(), (m) => m.id).write;
+    await db.savingsMoves.bulkPut(moves);
     const { write, ...counts } = planMerge(transactions, await db.transactions.toArray(), (t) => t.id);
     await db.transactions.bulkPut(write);
-    return counts;
+    return { ...counts, savings: moves.length };
   });
 }
 
-/** Efface tout : transactions, budgets, catégories personnalisées, conversations, réglages et copie de secours. */
+/** Efface tout : transactions, budgets, épargne, catégories personnalisées, conversations, réglages et copie de secours. */
 export async function resetAllData(): Promise<void> {
   await db.transaction("rw", db.tables, async () => {
     await Promise.all(db.tables.map((table) => table.clear()));

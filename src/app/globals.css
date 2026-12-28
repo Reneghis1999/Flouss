@@ -8,7 +8,7 @@
  * Rouge  #E63946 : l'action et l'argent dépensé.
  * Blanc  #FFFFFF : le fond, partout. Les cartes s'en détachent par un filet, pas par un aplat.
  * Rose   #FDEEF0 : le voile du rouge, pour les raccourcis et les messages.
- * Charbon #20242C : le texte et les choix sélectionnés.
+ * Charbon #20242C : le texte, les choix sélectionnés et la barre du bas.
  * Gris   #F5F6F8 : les champs, les pastilles et les boutons secondaires.
  * Vert   #0B8A5A : l'argent reçu, et rien d'autre. Toujours accompagné d'un signe ou d'un mot.
  *
@@ -45,6 +45,8 @@
   --ring: #e63946;
   --ink: #20242c;
   --ink-foreground: #ffffff;
+  --nav: #20242c;
+  --nav-active: #ff8089;
   --chart-emphasis: #e63946;
   --chart-income: #0b8a5a;
   --chart-neutral: #c3c8d2;
@@ -75,6 +77,7 @@
   --border: #2f3540;
   --input: #414856;
   --ink: #20242c;
+  --nav: #2b303a;
   --chart-income: #2fb37f;
   --chart-neutral: #4b5363;
   --chart-grid: #2f3540;
@@ -111,6 +114,8 @@
   --color-ring: var(--ring);
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
+  --color-nav: var(--nav);
+  --color-nav-active: var(--nav-active);
   --color-chart-income: var(--chart-income);
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 2px);
@@ -208,6 +213,64 @@
       animation: modal-out 0.14s ease-in forwards;
     }
   }
+}
+
+/*
+ * Écran de lancement : prolonge l'image de démarrage du téléphone, même aplat rouge et même logo au centre.
+ * `data-splash` est posé par `lib/splash`. S'il ne vient jamais, l'écran s'efface seul après 6 secondes.
+ */
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+/* Même sortie, autre nom : changer de nom fait repartir l'animation de zéro. */
+@keyframes splash-leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes splash-coin {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  22% {
+    transform: translateY(-5px) scale(0.98, 1.03);
+  }
+  40% {
+    transform: translateY(0) scale(1.1, 0.88);
+  }
+}
+@keyframes splash-text {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes splash-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+/* La marge de la barre de défilement, sur ordinateur, prend aussi la couleur. */
+html:not([data-splash]) {
+  background: var(--primary);
+}
+#splash {
+  animation: splash-out 0.35s ease-in 6s forwards;
+}
+[data-splash="done"] #splash {
+  animation: splash-leave 0.35s ease-in forwards;
+}
+[data-splash="off"] #splash {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

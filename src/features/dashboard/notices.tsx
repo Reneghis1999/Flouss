@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { InstallHelp } from "@/features/settings/install-help";
 import { useAppData } from "@/hooks/use-app-data";
 import { promptInstall, useInstallState } from "@/pwa/install";
+import { SavingsBanner } from "./savings-banner";
 import { saveSettings } from "@/services/settings";
 import type { Settings } from "@/types";
 
@@ -48,7 +49,7 @@ function Notice({
 
 /** Un seul message à la fois, le plus utile d'abord. */
 export function Notices() {
-  const { settings, transactions } = useAppData();
+  const { settings, transactions, savingsGoals } = useAppData();
   const install = useInstallState();
   const [helpOpen, setHelpOpen] = useState(false);
   // L'heure d'ouverture suffit : inutile de réévaluer un rappel à chaque affichage.
@@ -123,5 +124,6 @@ export function Notices() {
       </Notice>
     );
   }
+  if (!savingsGoals.length && settings.savingsHintDismissedAt === null) return <SavingsBanner />;
   return null;
 }

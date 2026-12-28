@@ -172,7 +172,7 @@ function PrivacySection() {
   return (
     <Section title="Confidentialité">
       <ul className="list-disc space-y-1.5 pl-5 text-muted-foreground marker:text-primary">
-        <li>Tes revenus, dépenses, budgets et catégories sont stockés dans ce navigateur, nulle part ailleurs.</li>
+        <li>Tes revenus, dépenses, budgets, épargne et catégories sont stockés dans ce navigateur, nulle part ailleurs.</li>
         <li>Pas de compte, pas de publicité, pas de mesure d&apos;audience.</li>
         <li>FLOUSS n&apos;est relié à aucune banque : le solde affiché ne vient que de ce que tu notes.</li>
         {AI_ENABLED && (
@@ -230,7 +230,7 @@ function ResetSection() {
   const [word, setWord] = useState("");
   const id = useId();
   return (
-    <Section title="Repartir de zéro" description="Efface définitivement tout ce que FLOUSS a enregistré sur cet appareil : revenus, dépenses, budgets, catégories ajoutées et réglages.">
+    <Section title="Repartir de zéro" description="Efface définitivement tout ce que FLOUSS a enregistré sur cet appareil : revenus, dépenses, budgets, épargne, catégories ajoutées et réglages.">
       <Button
         variant="outline"
         size="lg" className="text-brand-text"

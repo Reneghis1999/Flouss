@@ -1,7 +1,7 @@
 "use client";
 
 import { SlidersHorizontal, X } from "lucide-react";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { DataReady } from "@/components/common/data-ready";
 import { DatePresets } from "@/components/common/date-presets";
 import { EmptyState } from "@/components/common/empty-state";
@@ -26,6 +26,9 @@ const TYPES = [
   { value: "income", label: "Revenus", dot: "bg-income" },
   { value: "expense", label: "Dépenses", dot: "bg-primary" },
 ] as const;
+
+/** `/historique#recherche` : la loupe de l'accueil amène directement au champ. */
+const SEARCH_ID = "recherche";
 
 /** Filtres actifs hors type et dates, chacun retirable d'un geste. */
 function ActiveFilters() {
@@ -90,6 +93,10 @@ function History() {
     return { income: sumAmounts(incomes), expense: sumAmounts(expenses) };
   }, [results]);
 
+  useEffect(() => {
+    if (window.location.hash === `#${SEARCH_ID}`) document.getElementById(SEARCH_ID)?.focus();
+  }, []);
+
   const { limit, sentinel } = useGrowingList(results, deferred);
   const groups = useMemo(() => groupByDay(results.slice(0, limit)), [results, limit]);
   // Les totaux d'une journée portent sur toute la journée, même si la liste s'arrête au milieu.
@@ -131,6 +138,7 @@ function History() {
       />
       <div className="flex gap-2">
         <SearchField
+          id={SEARCH_ID}
           label="Rechercher une transaction"
           value={filters.query}
           onChange={(query) => setHistoryFilters({ query })}

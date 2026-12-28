@@ -2,8 +2,10 @@ import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/layout/app-shell";
+import { Splash } from "@/components/layout/splash";
 import { APP_DESCRIPTION, APP_NAME, APP_SLOGAN } from "@/lib/app";
 import { THEME_SCRIPT } from "@/lib/theme";
+import { SPLASH_SCRIPT } from "@/lib/splash";
 import { INSTALL_SCRIPT } from "@/pwa/install-script";
 import { startupImages } from "@/pwa/splash-screens";
 import "./globals.css";
@@ -36,9 +38,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fr" className={GeistSans.variable} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: `${THEME_SCRIPT};${INSTALL_SCRIPT}` }} />
+        <script dangerouslySetInnerHTML={{ __html: `${THEME_SCRIPT};${SPLASH_SCRIPT};${INSTALL_SCRIPT}` }} />
       </head>
       <body>
+        <Splash />
         <AppShell>{children}</AppShell>
       </body>
     </html>

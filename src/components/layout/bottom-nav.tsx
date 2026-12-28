@@ -15,16 +15,12 @@ function Tab({ item }: { item: NavItem }) {
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "focus-ring relative flex h-16 flex-col items-center justify-center gap-1 rounded-xl text-[0.6875rem] font-medium transition-colors",
-        active ? "text-foreground" : "text-muted-foreground",
+        "focus-ring flex h-16 flex-col items-center justify-center gap-1 rounded-xl text-[0.6875rem] font-medium transition-colors",
+        active ? "text-nav-active" : "text-white/75",
       )}
     >
       <NavIcon item={item} className="size-[1.4rem]" />
       {item.label}
-      <span
-        aria-hidden
-        className={cn("absolute top-1 size-1.5 rounded-full bg-primary transition-transform", active ? "scale-100" : "scale-0")}
-      />
     </Link>
   );
 }
@@ -36,7 +32,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigation principale"
-      className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 rounded-t-[1.75rem] bg-nav pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5 items-center px-2">
         <li><Tab item={HOME} /></li>
@@ -49,8 +45,8 @@ export function BottomNav() {
             className={cn(
               "focus-ring grid place-items-center rounded-full transition-transform active:scale-90",
               adding
-                ? "size-12 bg-foreground text-background"
-                : "-mt-7 size-16 bg-primary text-white shadow-[0_8px_20px_-6px_rgb(230_57_70/0.6)] ring-4 ring-background",
+                ? "size-12 bg-white/15 text-white"
+                : "-mt-7 size-16 bg-primary text-white ring-[5px] ring-background",
             )}
           >
             <Plus className="size-7" strokeWidth={2.6} aria-hidden />

@@ -9,7 +9,7 @@ import { SheetPanel } from "@/components/common/sheet-panel";
 import { Button } from "@/components/ui/button";
 import { useAppData } from "@/hooks/use-app-data";
 import { readStorageStatus, type StorageStatus } from "@/pwa/storage";
-import { createBackup, importBackup, parseBackup, toCSV, type Backup, type ImportMode } from "@/services/backup";
+import { createBackup, importBackup, parseBackup, toCSV, type Backup, type ImportMode, type ImportResult } from "@/services/backup";
 import { backupFileName, deliverFile } from "@/services/files";
 import { saveSettings } from "@/services/settings";
 import { countLabel } from "@/lib/transaction-types";
@@ -19,13 +19,15 @@ import { Section } from "./section";
 
 const action = "w-full justify-start gap-3";
 
-function importSummary({ added, updated, unchanged }: { added: number; updated: number; unchanged: number }, mode: ImportMode) {
-  if (mode === "replace") return `Sauvegarde restaurée : ${plural(added, "transaction")}.`;
-  if (!added && !updated) return "Tout était déjà là, rien n'a changé.";
+function importSummary({ added, updated, unchanged, savings }: ImportResult, mode: ImportMode) {
+  const moves = savings ? plural(savings, "mouvement d'épargne", "mouvements d'épargne") : "";
+  if (mode === "replace") return `Sauvegarde restaurée : ${plural(added, "transaction")}${moves && ` et ${moves}`}.`;
+  if (!added && !updated && !savings) return "Tout était déjà là, rien n'a changé.";
   return [
     `${plural(added, "transaction ajoutée", "transactions ajoutées")}`,
     updated && `${plural(updated, "mise à jour", "mises à jour")}`,
     unchanged && `${plural(unchanged, "déjà présente", "déjà présentes")}`,
+    moves,
   ]
     .filter(Boolean)
     .join(", ")
@@ -57,7 +59,8 @@ function ImportSheet({ backup, open, onClose }: { backup: Backup; open: boolean;
         <span className="font-semibold">{plural(data.transactions.length, "transaction")}</span> (
         {countLabel(incomes, "income")}, {countLabel(data.transactions.length - incomes, "expense")}),{" "}
         {plural(data.categories.length, "catégorie")}
-        {data.budgets.length > 0 && ` et ${plural(data.budgets.length, "budget")}`}
+        {data.budgets.length > 0 && `, ${plural(data.budgets.length, "budget")}`}
+        {data.savingsGoals.length > 0 && `, ${plural(data.savingsGoals.length, "objectif d'épargne", "objectifs d'épargne")}`}
         {!Number.isNaN(exported) && `. Exportées le ${formatTimestamp(exported)}`}. Le fichier est complet et lisible.
       </p>
       <div className="mt-5 space-y-5">
@@ -73,14 +76,14 @@ function ImportSheet({ backup, open, onClose }: { backup: Backup; open: boolean;
           <Button variant="secondary" size="lg" className="w-full" onClick={() => setConfirming(true)}>
             Remplacer mes données
           </Button>
-          <p className="mt-1.5 text-sm text-muted-foreground">Efface les revenus, dépenses, budgets et catégories actuels, puis repart du fichier.</p>
+          <p className="mt-1.5 text-sm text-muted-foreground">Efface les revenus, dépenses, budgets, épargne et catégories actuels, puis repart du fichier.</p>
         </div>
       </div>
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
         title="Remplacer toutes tes données ?"
-        description={`${plural(transactions.length, "transaction actuelle", "transactions actuelles")} ${transactions.length < 2 ? "sera effacée et remplacée" : "seront effacées et remplacées"} par le contenu du fichier, comme tes budgets et tes catégories. Exporte d'abord une sauvegarde si tu veux pouvoir revenir en arrière.`}
+        description={`${plural(transactions.length, "transaction actuelle", "transactions actuelles")} ${transactions.length < 2 ? "sera effacée et remplacée" : "seront effacées et remplacées"} par le contenu du fichier, comme tes budgets, ton épargne et tes catégories. Exporte d'abord une sauvegarde si tu veux pouvoir revenir en arrière.`}
         confirmLabel="Remplacer"
         onConfirm={() => void run("replace")}
       />

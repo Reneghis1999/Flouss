@@ -46,6 +46,31 @@ async function seedOldVersion(expenses: object[]) {
 
 afterEach(() => vi.restoreAllMocks());
 
+describe("passage de FLOUSS 2 à FLOUSS 3", () => {
+  it("ajoute l'épargne sans toucher à une seule ligne existante", async () => {
+    const name = "version-2";
+    const old = openOldVersion(name);
+    old.version(2).stores({ transactions: "id, date, categoryId, type", budgets: "categoryId" });
+    await old.open();
+    const rows: Record<string, object[]> = {
+      transactions: Array.from({ length: 300 }, (_, i) => oldExpense(`t${i}`, 100 + i, { type: i % 5 ? "expense" : "income" })),
+      budgets: [{ categoryId: "cat-transport", amount: 9_000, createdAt: 1, updatedAt: 1 }],
+      categories: [{ ...oldCategory("cat-transport", "Transport"), type: "expense" }],
+      settings: [{ key: "hideAmounts", value: true }],
+      expenses: [oldExpense("t1", 101)],
+    };
+    for (const [table, items] of Object.entries(rows)) await old.table(table).bulkAdd(items);
+    const before = Object.fromEntries(await Promise.all(Object.keys(rows).map(async (table) => [table, await old.table(table).toArray()])));
+    old.close();
+
+    const db = new FloussDatabase(name);
+    for (const table of Object.keys(rows)) expect(await db.table(table).toArray()).toEqual(before[table]);
+    expect(await db.savingsGoals.count()).toBe(0);
+    expect(await db.savingsMoves.count()).toBe(0);
+    db.close();
+  });
+});
+
 describe("passage de FLOUSS 1 à FLOUSS 2", () => {
   it("garde chaque dépense au franc près et la marque comme dépense", async () => {
     const before = Array.from({ length: 500 }, (_, i) => oldExpense(`e${i}`, 100 + i * 7));

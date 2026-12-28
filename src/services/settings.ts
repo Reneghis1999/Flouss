@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS: Settings = {
   welcomedAt: null,
   installDismissedAt: null,
   backupReminderDismissedAt: null,
+  savingsHintDismissedAt: null,
 };
 
 export async function readSettings(): Promise<Settings> {

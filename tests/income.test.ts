@@ -121,7 +121,7 @@ describe("anciennes sauvegardes (version 1, dépenses seules)", () => {
   it("s'ajoutent sans toucher aux revenus ni aux sources personnalisées", async () => {
     const kept = await addTransaction("income", salary());
     await db.categories.update("rev-salaire", { name: "Paie", updatedAt: Date.now() });
-    expect(await importBackup(parseBackup(JSON.stringify(oldFile())), "merge")).toEqual({ added: 2, updated: 0, unchanged: 0 });
+    expect(await importBackup(parseBackup(JSON.stringify(oldFile())), "merge")).toEqual({ added: 2, updated: 0, unchanged: 0, savings: 0 });
     expect(await db.transactions.get(kept.id)).toEqual(kept);
     expect(await db.categories.get("rev-salaire")).toMatchObject({ name: "Paie" });
   });

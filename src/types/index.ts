@@ -63,6 +63,39 @@ export interface Budget {
   updatedAt: number;
 }
 
+/** Ce pour quoi l'utilisateur met de l'argent de côté. */
+export interface SavingsGoal {
+  id: string;
+  name: string;
+  /** Clé dans le registre d'icônes (`lib/category-icons`). */
+  icon: string;
+  color: string;
+  /** Somme visée. `null` : on épargne sans chiffre précis. */
+  target: number | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type SavingsGoalInput = Pick<SavingsGoal, "name" | "icon" | "color" | "target">;
+
+export const SAVINGS_KINDS = ["deposit", "withdrawal"] as const;
+export type SavingsKind = (typeof SAVINGS_KINDS)[number];
+
+/**
+ * Argent mis de côté, ou retiré. Ni un revenu ni une dépense : l'argent appartient toujours à
+ * l'utilisateur, donc ces mouvements n'entrent jamais dans les totaux ni dans les budgets.
+ */
+export interface SavingsMove {
+  id: string;
+  goalId: string;
+  kind: SavingsKind;
+  /** Toujours positif : c'est `kind` qui donne le sens. */
+  amount: number;
+  date: ISODate;
+  createdAt: number;
+  updatedAt: number;
+}
+
 /** Devises sans sous-unité en usage : les montants entiers restent exacts. */
 export const CURRENCIES = ["XOF", "XAF", "GNF"] as const;
 export type Currency = (typeof CURRENCIES)[number];
@@ -80,6 +113,7 @@ export interface Settings {
   welcomedAt: number | null;
   installDismissedAt: number | null;
   backupReminderDismissedAt: number | null;
+  savingsHintDismissedAt: number | null;
 }
 
 export interface Conversation {
