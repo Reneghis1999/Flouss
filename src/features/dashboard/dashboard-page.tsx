@@ -1,16 +1,14 @@
 "use client";
 
-import { ArrowRight, Eye, EyeOff, Plus } from "lucide-react";
-import Link from "next/link";
+import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { LogoMark } from "@/components/brand/logo";
 import { CategoryDonut, ExpenseBars } from "@/components/charts";
 import { DataReady } from "@/components/common/data-ready";
 import { EmptyState } from "@/components/common/empty-state";
-import { attempt } from "@/components/common/notify";
-import { Panel, PanelHeader } from "@/components/common/panel";
+import { Panel, PanelHeader, SeeAll } from "@/components/common/panel";
 import { Segmented } from "@/components/common/segmented";
-import { CalendarLink, SettingsLink, headerButton } from "@/components/layout/page";
+import { SettingsLink } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CategoryRanking } from "@/features/analytics/category-ranking";
@@ -19,11 +17,10 @@ import { BudgetSummary } from "@/features/budgets/budget-summary";
 import { AddIncomeButton } from "@/features/transactions/add-income-button";
 import { TransactionRow } from "@/features/transactions/transaction-row";
 import { useTransactionSheet } from "@/features/transactions/transaction-sheet";
-import { useAppData, useSettings } from "@/hooks/use-app-data";
+import { useAppData } from "@/hooks/use-app-data";
 import { useToday } from "@/hooks/use-today";
 import { APP_NAME } from "@/lib/app";
 import { buildDashboard, getPeriod, type DatePreset, type PeriodOverview, type SeriesPoint } from "@/services/finance";
-import { saveSettings } from "@/services/settings";
 import { WEEKDAYS_SHORT, formatWeekday, weekdayIndex } from "@/utils/dates";
 import { QUICK_AMOUNTS, formatShare } from "@/utils/money";
 import { capitalize, formatInteger } from "@/utils/text";
@@ -31,12 +28,12 @@ import { BalanceCard } from "./balance-card";
 import { InsightsPanel } from "./insights-panel";
 import { MonthDots } from "./month-dots";
 import { Notices } from "./notices";
+import { Shortcuts } from "./shortcuts";
 
 function Header() {
   const today = useToday();
-  const { hideAmounts } = useSettings();
   return (
-    <header className="mb-4 flex min-h-11 items-center justify-between gap-3 lg:mb-7">
+    <header className="mb-3 flex min-h-11 items-center justify-between gap-3 lg:mb-7">
       <div className="flex items-center gap-3">
         <LogoMark className="lg:hidden" />
         <div>
@@ -47,48 +44,33 @@ function Header() {
           <p className="min-h-5 text-sm text-muted-foreground lg:min-h-6 lg:text-base">{today && formatWeekday(today)}</p>
         </div>
       </div>
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          aria-pressed={hideAmounts}
-          aria-label="Masquer les montants"
-          onClick={() => void attempt(() => saveSettings({ hideAmounts: !hideAmounts }))}
-          className={headerButton}
-        >
-          {hideAmounts ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
-        </button>
-        <CalendarLink />
-        <SettingsLink />
-      </div>
+      <SettingsLink />
     </header>
   );
 }
 
+/** Une dépense courante en un geste : le montant est déjà saisi. */
 function QuickAdd() {
-  const { incomes } = useAppData();
   const { openNew } = useTransactionSheet();
   return (
-    <section aria-label="Ajout rapide" className="space-y-3">
-      <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
+    <section
+      aria-label="Ajout rapide"
+      className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
+    >
       {QUICK_AMOUNTS.expense.map((amount) => (
         <button
           key={amount}
           type="button"
           onClick={() => openNew({ amount })}
           aria-label={`Ajouter une dépense de ${formatInteger(amount)} francs`}
-          className="focus-ring h-12 shrink-0 rounded-full bg-card px-4 font-semibold whitespace-nowrap tabular-nums transition-[background-color,scale] hover:bg-accent active:scale-95 lg:flex-1 lg:px-2"
+          className="focus-ring h-11 shrink-0 rounded-full border bg-card px-4 font-semibold whitespace-nowrap tabular-nums transition-[background-color,scale] hover:bg-accent active:scale-95 lg:flex-1 lg:px-2"
         >
           <span aria-hidden className="mr-0.5 text-brand-text">−</span> {formatInteger(amount)}
         </button>
       ))}
-      </div>
-      {/* Sans aucun revenu, la carte du solde porte déjà ce bouton. */}
-      {incomes.length > 0 && <AddIncomeButton className="w-full" />}
     </section>
   );
 }
-
-const seeAll = "focus-ring -my-1 inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-1 text-sm font-medium text-muted-foreground hover:text-foreground";
 
 /** L'essentiel des dépenses de la période, et leur rythme jour par jour pour le mois en cours. */
 function ExpenseFigures({ overview, monthDays }: { overview: PeriodOverview; monthDays: SeriesPoint[] }) {
@@ -99,11 +81,7 @@ function ExpenseFigures({ overview, monthDays }: { overview: PeriodOverview; mon
     <Panel>
       <PanelHeader
         title="Tes dépenses en bref"
-        action={
-          <Link href="/calendrier" className={seeAll}>
-            Calendrier <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        }
+        action={<SeeAll href="/calendrier">Calendrier</SeeAll>}
       />
       <VariationText overview={overview} className="-mt-2 text-muted-foreground" strongClassName="text-foreground" />
       {overview.period.kind === "month" && (
@@ -179,20 +157,19 @@ function Dashboard() {
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-x-10">
-      <div className="space-y-6">
-        <div className="space-y-3">
+      <div className="space-y-4 sm:space-y-6">
+        <div className="space-y-2.5">
           <Segmented label="Période affichée" value={kind} options={PERIODS} onChange={setKind} />
-          <BalanceCard flows={dashboard.flows} />
+          <BalanceCard flows={dashboard.flows} preset={HISTORY_PRESETS[kind]} />
         </div>
+        <Shortcuts />
         <QuickAdd />
         <section aria-labelledby="dernieres">
           <header className="mb-1 flex items-center justify-between">
-            <h2 id="dernieres" className="text-[1.0625rem] font-semibold tracking-tight">
+            <h2 id="dernieres" className="text-[1.0625rem] font-bold tracking-tight">
               Dernières transactions
             </h2>
-            <Link href="/historique" className={seeAll}>
-              Tout voir <ArrowRight className="size-4" aria-hidden />
-            </Link>
+            <SeeAll href="/historique" />
           </header>
           <ul className="-mx-2">
             {latest.map((transaction) => (
@@ -225,14 +202,7 @@ function Dashboard() {
         )}
         {overview.categories.length > 0 && (
           <Panel>
-            <PanelHeader
-              title={DISTRIBUTION_TITLES[kind]}
-              action={
-                <Link href="/analyses" className={seeAll}>
-                  Analyses <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              }
-            />
+            <PanelHeader title={DISTRIBUTION_TITLES[kind]} action={<SeeAll href="/analyses">Analyses</SeeAll>} />
             <CategoryDonut categories={overview.categories} total={overview.summary.total} />
             <div className="mt-4">
               <CategoryRanking categories={overview.categories} filters={{ type: "expense", preset: HISTORY_PRESETS[kind] }} limit={5} />
@@ -252,8 +222,8 @@ export function DashboardPage() {
         fallback={
           <div className="space-y-6">
             <Skeleton className="h-12 rounded-full" />
-            <div className="h-96 rounded-[1.75rem] bg-ink" />
-            <Skeleton className="h-56" />
+            <Skeleton className="h-72 rounded-2xl" />
+            <Skeleton className="h-56 rounded-2xl" />
           </div>
         }
       >

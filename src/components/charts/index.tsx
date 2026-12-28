@@ -7,21 +7,21 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export const ExpenseBars = dynamic(() => import("./expense-bars"), {
   ssr: false,
-  loading: () => <Skeleton className="h-44 w-full bg-muted" />,
+  loading: () => <Skeleton className="h-44 w-full" />,
 });
 export const FlowBars = dynamic(() => import("./flow-bars"), {
   ssr: false,
-  loading: () => <Skeleton className="h-64 w-full bg-muted" />,
+  loading: () => <Skeleton className="h-64 w-full" />,
 });
 export const BalanceChart = dynamic(() => import("./balance-chart"), {
   ssr: false,
-  loading: () => <Skeleton className="h-56 w-full bg-muted" />,
+  loading: () => <Skeleton className="h-56 w-full" />,
 });
 export const TrendChart = dynamic(() => import("./trend-chart"), {
   ssr: false,
-  loading: () => <Skeleton className="h-64 w-full bg-muted" />,
+  loading: () => <Skeleton className="h-64 w-full" />,
 });
 export const CategoryDonut = dynamic(() => import("./category-donut"), {
   ssr: false,
-  loading: () => <Skeleton className="mx-auto size-44 rounded-full bg-muted" />,
+  loading: () => <Skeleton className="mx-auto size-44 rounded-full" />,
 });

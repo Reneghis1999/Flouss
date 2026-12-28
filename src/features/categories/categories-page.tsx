@@ -79,7 +79,7 @@ function Categories() {
 
 export function CategoriesPage() {
   return (
-    <Page title="Catégories" subtitle="Touche une catégorie pour la modifier." className="max-w-3xl">
+    <Page back title="Catégories" subtitle="Touche une catégorie pour la modifier." className="max-w-3xl">
       <DataReady
         fallback={
           <div className="grid gap-3 sm:grid-cols-2">

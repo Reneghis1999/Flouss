@@ -17,7 +17,7 @@ import { formatTimestamp } from "@/utils/dates";
 import { plural } from "@/utils/text";
 import { Section } from "./section";
 
-const action = "w-full justify-start gap-3 bg-muted";
+const action = "w-full justify-start gap-3";
 
 function importSummary({ added, updated, unchanged }: { added: number; updated: number; unchanged: number }, mode: ImportMode) {
   if (mode === "replace") return `Sauvegarde restaurée : ${plural(added, "transaction")}.`;
@@ -53,7 +53,7 @@ function ImportSheet({ backup, open, onClose }: { backup: Backup; open: boolean;
       title="Restaurer cette sauvegarde"
       onOpenAutoFocus={(event) => event.preventDefault()}
     >
-      <p className="rounded-xl bg-card p-4">
+      <p className="rounded-xl bg-secondary p-4">
         <span className="font-semibold">{plural(data.transactions.length, "transaction")}</span> (
         {countLabel(incomes, "income")}, {countLabel(data.transactions.length - incomes, "expense")}),{" "}
         {plural(data.categories.length, "catégorie")}

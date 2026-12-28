@@ -8,7 +8,7 @@ import { formatMoney } from "@/utils/money";
 import type { TransactionFormState } from "./use-transaction-form";
 
 const side =
-  "focus-ring grid h-14 shrink-0 place-items-center rounded-xl bg-card px-4 text-foreground transition-colors hover:bg-accent active:scale-[0.97] disabled:opacity-60";
+  "focus-ring grid h-14 shrink-0 place-items-center rounded-full bg-secondary px-4 text-foreground transition-colors hover:bg-accent active:scale-[0.97] disabled:opacity-60";
 
 /** Boutons d'enregistrement. `formId` relie le bouton principal à son formulaire. */
 export function TransactionActions({

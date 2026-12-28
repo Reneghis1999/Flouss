@@ -27,18 +27,18 @@ function Notice({
   dismissKey: keyof Settings;
 }) {
   return (
-    <aside className="relative flex gap-4 rounded-2xl border border-input p-5 pr-14">
-      <Icon className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden />
+    <aside className="relative flex gap-3.5 rounded-2xl border border-tint-line bg-tint p-4 pr-13 sm:p-5 sm:pr-14">
+      <Icon className="mt-0.5 size-5 shrink-0 text-brand-text" aria-hidden />
       <div>
-        <h2 className="font-semibold">{title}</h2>
-        <p className="mt-1 text-muted-foreground">{children}</p>
+        <h2 className="font-bold">{title}</h2>
+        <p className="mt-1 text-[0.9375rem] leading-snug text-foreground/80">{children}</p>
         {action && <div className="mt-3">{action}</div>}
       </div>
       <button
         type="button"
         aria-label="Masquer ce message"
         onClick={() => void attempt(() => saveSettings({ [dismissKey]: Date.now() }))}
-        className="focus-ring absolute top-2 right-2 grid size-11 place-items-center rounded-full text-muted-foreground hover:bg-accent"
+        className="focus-ring absolute top-2 right-2 grid size-11 place-items-center rounded-full text-foreground/70 hover:bg-foreground/5"
       >
         <X className="size-5" aria-hidden />
       </button>
@@ -77,7 +77,7 @@ export function Notices() {
           action={
             <Button
               variant="secondary"
-              className="h-11 rounded-xl px-5"
+              className="bg-background"
               onClick={() => (install === "ios" ? setHelpOpen(true) : void promptInstall())}
             >
               {install === "ios" ? "Voir comment faire" : "Installer"}
@@ -99,7 +99,7 @@ export function Notices() {
         title={settings.lastBackupAt ? "Ta dernière sauvegarde a plus de 30 jours" : "Tu n'as pas encore de sauvegarde"}
         dismissKey="backupReminderDismissedAt"
         action={
-          <Button asChild variant="secondary">
+          <Button asChild variant="secondary" className="bg-background">
             <Link href="/parametres#sauvegarde">Sauvegarder</Link>
           </Button>
         }

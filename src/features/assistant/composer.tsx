@@ -36,7 +36,7 @@ export function Composer({
         submit();
       }}
       className={cn(
-        "flex items-end gap-2 rounded-[1.75rem] bg-card p-1.5 pl-5 transition-shadow focus-within:ring-2 focus-within:ring-ring",
+        "flex items-end gap-2 rounded-[1.75rem] bg-secondary p-1.5 pl-5 transition-shadow focus-within:ring-2 focus-within:ring-ring",
         disabled && "opacity-60",
       )}
     >

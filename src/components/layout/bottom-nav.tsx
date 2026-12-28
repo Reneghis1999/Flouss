@@ -23,7 +23,7 @@ function Tab({ item }: { item: NavItem }) {
       {item.label}
       <span
         aria-hidden
-        className={cn("absolute top-1.5 size-1.5 rounded-full bg-primary transition-transform", active ? "scale-100" : "scale-0")}
+        className={cn("absolute top-1 size-1.5 rounded-full bg-primary transition-transform", active ? "scale-100" : "scale-0")}
       />
     </Link>
   );

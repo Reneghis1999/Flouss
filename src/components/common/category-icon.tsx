@@ -15,7 +15,7 @@ export function CategoryIcon({
   return (
     <span
       aria-hidden
-      className={cn("grid size-11 shrink-0 place-items-center rounded-lg", className)}
+      className={cn("grid size-11 shrink-0 place-items-center rounded-full", className)}
       style={{
         backgroundColor: `color-mix(in srgb, ${color} 15%, var(--raised))`,
         color: `color-mix(in srgb, ${color} 88%, var(--foreground))`,

@@ -3,17 +3,17 @@ import type { ThemePreference } from "@/types";
 export const THEME_KEY = "flouss-theme";
 const THEME_COLORS = { light: "#ffffff", dark: "#14171c" };
 
-/** Exécuté avant le premier affichage pour éviter un éclair blanc en mode sombre. */
-export const THEME_SCRIPT = `(function(){try{var p=localStorage.getItem("${THEME_KEY}")}catch(e){}var d=p==="dark"||(p!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?"${THEME_COLORS.dark}":"${THEME_COLORS.light}"})()`;
+/** Fond blanc tant que rien d'autre n'est choisi. Exécuté avant le premier affichage : aucun éclair en mode sombre. */
+export const THEME_SCRIPT = `(function(){try{var p=localStorage.getItem("${THEME_KEY}")}catch(e){}var d=p==="dark"||(p==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=d?"${THEME_COLORS.dark}":"${THEME_COLORS.light}"})()`;
 
 export function getThemePreference(): ThemePreference {
   try {
     const stored = localStorage.getItem(THEME_KEY);
-    if (stored === "light" || stored === "dark") return stored;
+    if (stored === "light" || stored === "dark" || stored === "system") return stored;
   } catch {
-    // Stockage bloqué : on suit le système.
+    // Stockage bloqué : on garde le fond blanc.
   }
-  return "system";
+  return "light";
 }
 
 export function applyTheme(preference: ThemePreference): void {
@@ -28,8 +28,7 @@ const listeners = new Set<() => void>();
 
 export function setThemePreference(preference: ThemePreference): void {
   try {
-    if (preference === "system") localStorage.removeItem(THEME_KEY);
-    else localStorage.setItem(THEME_KEY, preference);
+    localStorage.setItem(THEME_KEY, preference);
   } catch {
     // Le choix vaut au moins pour cette session.
   }

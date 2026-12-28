@@ -128,7 +128,7 @@ export function CategorySheet({
               type="button"
               onClick={() => setConfirming(true)}
               aria-label="Supprimer cette catégorie"
-              className="focus-ring grid h-14 shrink-0 place-items-center rounded-xl bg-card px-4 text-brand-text transition-colors hover:bg-accent"
+              className="focus-ring grid h-14 shrink-0 place-items-center rounded-full bg-secondary px-4 text-brand-text transition-colors hover:bg-accent"
             >
               <Trash2 className="size-5" aria-hidden />
             </button>
@@ -148,7 +148,7 @@ export function CategorySheet({
         }}
       >
         <div className="flex items-end gap-3">
-          <CategoryIcon category={{ icon, color }} className="size-14 rounded-xl" />
+          <CategoryIcon category={{ icon, color }} className="size-14" />
           <div className="min-w-0 flex-1 space-y-1.5">
             <Label htmlFor={`${id}-name`}>Nom</Label>
             <Input

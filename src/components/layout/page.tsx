@@ -1,4 +1,4 @@
-import { CalendarDays, Settings } from "lucide-react";
+import { ArrowLeft, CalendarDays, Settings } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -7,16 +7,23 @@ interface PageProps {
   title: string;
   subtitle?: ReactNode;
   actions?: ReactNode;
+  /** Page ouverte depuis un raccourci, absente de la barre du bas : retour à l'accueil sur téléphone. */
+  back?: boolean;
   children: ReactNode;
   className?: string;
 }
 
 /** Gabarit d'une page : titre, actions, contenu. */
-export function Page({ title, subtitle, actions, children, className }: PageProps) {
+export function Page({ title, subtitle, actions, back = false, children, className }: PageProps) {
   return (
     <div className={cn("mx-auto w-full max-w-5xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6 lg:px-10 lg:pt-10", className)}>
       <header className="mb-5 flex min-h-11 items-center justify-between gap-3 lg:mb-7">
-        <div className="min-w-0">
+        {back && (
+          <Link href="/" aria-label="Retour à l'accueil" className={cn(headerButton, "-mr-1 -ml-2.5 shrink-0 self-start text-foreground lg:hidden", subtitle && "-mt-1.5")}>
+            <ArrowLeft className="size-6" aria-hidden />
+          </Link>
+        )}
+        <div className="min-w-0 flex-1">
           <h1 className="text-[1.625rem] leading-tight font-bold tracking-tight lg:text-3xl">{title}</h1>
           {subtitle && <p className="mt-0.5 text-muted-foreground">{subtitle}</p>}
         </div>

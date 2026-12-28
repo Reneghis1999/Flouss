@@ -99,7 +99,6 @@ function FlowComparison({ ledger, period }: { ledger: Ledger; period: Period }) 
       <PanelHeader title="Revenus et dépenses" hint={single ? "Les 7 jours qui y mènent" : STEP_LABELS[step]} />
       {steps.length > 1 && (
         <Segmented
-          on="card"
           label="Regroupement"
           value={step}
           onChange={setChosen}
@@ -155,7 +154,6 @@ function Evolution({ overview, expenses, today }: { overview: PeriodOverview; ex
     <Panel>
       <PanelHeader title="Évolution des dépenses" hint={mode === "total" ? "Cumul au fil de la période" : STEP_LABELS[step]} />
       <Segmented
-        on="card"
         label="Type de courbe"
         value={mode}
         onChange={setMode}
@@ -290,7 +288,7 @@ function Analytics() {
         <div className="space-y-6">
           <FlowSummary flows={flows} />
           {flows.count === 0 && (
-            <p className="rounded-2xl bg-card p-5 text-muted-foreground">Aucune transaction notée sur cette période.</p>
+            <p className="rounded-2xl border bg-card p-5 text-muted-foreground">Aucune transaction notée sur cette période.</p>
           )}
           <FlowComparison ledger={ledger} period={period} />
           {period.kind !== "day" && <BalanceEvolution ledger={ledger} period={period} today={today} />}
@@ -321,7 +319,7 @@ function Analytics() {
           )}
           {period.kind === "day" && flows.count > 0 && (
             <section>
-              <h2 className="mb-1 text-[1.0625rem] font-semibold tracking-tight">Transactions du jour</h2>
+              <h2 className="mb-1 text-[1.0625rem] font-bold tracking-tight">Transactions du jour</h2>
               <ul className="-mx-2">
                 {sortTransactions<Transaction>([...periodIncomes, ...overview.expenses]).map((transaction) => (
                   <li key={transaction.id}>

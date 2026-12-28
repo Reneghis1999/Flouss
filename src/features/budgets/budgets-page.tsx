@@ -4,10 +4,10 @@ import { ChevronRight, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { CategoryIcon } from "@/components/common/category-icon";
 import { DataReady } from "@/components/common/data-ready";
-import { Page, SettingsLink } from "@/components/layout/page";
+import { HideAmountsButton } from "@/components/common/hide-amounts-button";
+import { Page } from "@/components/layout/page";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppData } from "@/hooks/use-app-data";
-import { cn } from "@/lib/utils";
 import { buildBudgetReport, filterRange, getPeriod, totalsByCategory, type BudgetUsage } from "@/services/finance";
 import type { Category } from "@/types";
 import { formatMonth } from "@/utils/dates";
@@ -21,27 +21,25 @@ function Total({ usage, month }: { usage: BudgetUsage; month: string }) {
   const { money } = useAppData();
   const over = usage.remaining < 0;
   return (
-    <section aria-label="Ensemble des budgets" className="rounded-[1.75rem] bg-ink p-6 text-ink-foreground sm:p-8">
-      <div className="flex items-baseline justify-between gap-4">
-        <h2 className="text-ink-muted">{month}</h2>
-        <p className="text-ink-muted">{formatShare(usage.ratio)} consommés</p>
+    <section aria-label="Ensemble des budgets" className="rounded-2xl border bg-card p-5 sm:p-7">
+      <div className="flex items-center justify-between gap-4 text-sm text-muted-foreground">
+        <div className="flex items-center">
+          <h2 className="font-medium whitespace-nowrap">{month}</h2>
+          <HideAmountsButton />
+        </div>
+        <p className="text-right">{formatShare(usage.ratio)} consommés</p>
       </div>
-      <p className="mt-1 text-[clamp(1.5rem,8cqi,2.25rem)] leading-tight font-bold tracking-tight">
+      <p className="mt-0.5 text-[clamp(1.5rem,8cqi,2.25rem)] leading-tight font-bold tracking-tight">
         {over ? `Dépassé de ${money.format(-usage.remaining)}` : `Reste ${money.format(usage.remaining)}`}
       </p>
-      <span aria-hidden className="mt-4 block h-2 overflow-hidden rounded-full bg-white/10">
-        <span
-          className={cn("block h-full rounded-full transition-[width] duration-500 ease-out", usage.state === "ok" ? "bg-white/80" : "bg-primary")}
-          style={{ width: `${usage.spent ? Math.min(100, Math.max(1.5, usage.ratio * 100)) : 0}%` }}
-        />
-      </span>
+      <BudgetBar usage={usage} className="mt-4" />
       <dl className="mt-4 grid grid-cols-2 gap-x-5">
         {[
           ["Prévu", usage.planned],
           ["Dépensé", usage.spent],
         ].map(([label, value]) => (
           <div key={label}>
-            <dt className="text-sm text-ink-muted">{label}</dt>
+            <dt className="text-sm text-muted-foreground">{label}</dt>
             <dd className="font-semibold tabular-nums">{money.format(Number(value))}</dd>
           </div>
         ))}
@@ -71,40 +69,45 @@ function Budgets() {
       {report.categories.length > 0 ? (
         <>
           <Total usage={report.total} month={formatMonth(today)} />
-          <ul className="-mx-2 space-y-1">
-            {report.categories.map((usage) => {
-              const category = categoryMap.get(usage.categoryId);
-              if (!category) return null;
-              return (
-                <li key={usage.categoryId}>
-                  <button
-                    type="button"
-                    onClick={() => edit(category)}
-                    className="focus-ring flex w-full items-start gap-3 rounded-xl px-2 py-3 text-left transition-colors hover:bg-accent"
-                  >
-                    <CategoryIcon category={category} />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline justify-between gap-3">
-                        <span className="min-w-0 truncate font-medium">{category.name}</span>
-                        <span className="shrink-0 font-semibold tabular-nums">{formatShare(usage.ratio)}</span>
-                      </span>
-                      <BudgetBar usage={usage} className="my-2" />
-                      <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 text-sm text-muted-foreground">
-                        <span className="tabular-nums">
-                          {money.format(usage.spent)} sur {money.format(usage.planned)}
+          <section aria-labelledby="mes-budgets">
+            <h2 id="mes-budgets" className="mb-1 text-[1.0625rem] font-bold tracking-tight">
+              Mes budgets
+            </h2>
+            <ul className="-mx-2 space-y-1">
+              {report.categories.map((usage) => {
+                const category = categoryMap.get(usage.categoryId);
+                if (!category) return null;
+                return (
+                  <li key={usage.categoryId}>
+                    <button
+                      type="button"
+                      onClick={() => edit(category)}
+                      className="focus-ring flex w-full items-start gap-3 rounded-xl px-2 py-3 text-left transition-colors hover:bg-accent"
+                    >
+                      <CategoryIcon category={category} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline justify-between gap-3">
+                          <span className="min-w-0 truncate font-medium">{category.name}</span>
+                          <span className="shrink-0 font-semibold tabular-nums">{formatShare(usage.ratio)}</span>
                         </span>
-                        <BudgetStatus usage={usage} />
+                        <BudgetBar usage={usage} className="my-2" />
+                        <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 text-sm text-muted-foreground">
+                          <span className="tabular-nums">
+                            {money.format(usage.spent)} sur {money.format(usage.planned)}
+                          </span>
+                          <BudgetStatus usage={usage} />
+                        </span>
                       </span>
-                    </span>
-                    <span className="sr-only">Modifier le budget</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+                      <span className="sr-only">Modifier le budget</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         </>
       ) : (
-        <p className="rounded-2xl bg-card p-5 text-muted-foreground">
+        <p className="rounded-2xl border bg-card p-5 text-muted-foreground">
           Choisis une catégorie et fixe une limite par mois. FLOUSS te montre ce qu&apos;il reste et te prévient quand tu
           t&apos;en approches.
         </p>
@@ -112,7 +115,7 @@ function Budgets() {
 
       {free.length > 0 && (
         <section aria-labelledby="sans-budget">
-          <h2 id="sans-budget" className="mb-1 text-[1.0625rem] font-semibold tracking-tight">
+          <h2 id="sans-budget" className="mb-1 text-[1.0625rem] font-bold tracking-tight">
             {report.categories.length ? "Sans budget" : "Tes catégories de dépenses"}
           </h2>
           <ul className="-mx-2 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
@@ -160,11 +163,11 @@ function Budgets() {
 
 export function BudgetsPage() {
   return (
-    <Page title="Budgets" subtitle="Une limite par mois et par catégorie." actions={<SettingsLink />} className="max-w-3xl">
+    <Page back title="Budgets" subtitle="Une limite par mois et par catégorie." className="max-w-3xl">
       <DataReady
         fallback={
           <div className="space-y-6">
-            <Skeleton className="h-48 rounded-[1.75rem]" />
+            <Skeleton className="h-44 rounded-2xl" />
             {Array.from({ length: 5 }, (_, i) => (
               <Skeleton key={i} className="h-14" />
             ))}

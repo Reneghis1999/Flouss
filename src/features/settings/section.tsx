@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 
 export function Section({ id, title, description, children }: { id?: string; title: string; description?: string; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-6 rounded-2xl bg-card p-5 sm:p-6">
-      <h2 className="text-[1.0625rem] font-semibold tracking-tight">{title}</h2>
+    <section id={id} className="scroll-mt-6 rounded-2xl border bg-card p-5 sm:p-6">
+      <h2 className="text-[1.0625rem] font-bold tracking-tight">{title}</h2>
       {description && <p className="mt-1 text-muted-foreground">{description}</p>}
       <div className="mt-4">{children}</div>
     </section>

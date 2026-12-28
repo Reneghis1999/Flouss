@@ -129,7 +129,7 @@ function CardBody({ card }: { card: AnalysisCard }) {
 /** Carte construite avec les calculs de l'appareil, jamais avec le texte du modèle. */
 export function AnswerCard({ card }: { card: AnalysisCard }) {
   return (
-    <section className="rounded-2xl bg-card p-4" aria-label={card.title}>
+    <section className="rounded-2xl border bg-card p-4" aria-label={card.title}>
       <h3 className="mb-2.5 text-sm font-medium text-muted-foreground">{card.title}</h3>
       <CardBody card={card} />
     </section>

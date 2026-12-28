@@ -140,7 +140,7 @@ function History() {
           type="button"
           onClick={() => setSheetOpen(true)}
           aria-label={advancedCount ? `Filtres, ${advancedCount} actifs` : "Filtres"}
-          className="focus-ring relative grid size-12 shrink-0 place-items-center rounded-full bg-card transition-colors hover:bg-accent"
+          className="focus-ring relative grid size-12 shrink-0 place-items-center rounded-full bg-secondary transition-colors hover:bg-accent"
         >
           <SlidersHorizontal className="size-5" aria-hidden />
           {advancedCount > 0 && <span aria-hidden className="absolute top-1 right-1 size-2.5 rounded-full bg-primary ring-2 ring-background" />}

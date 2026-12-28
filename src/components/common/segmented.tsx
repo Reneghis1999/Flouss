@@ -11,18 +11,16 @@ interface SegmentedProps<T extends string> {
   onChange: (value: T) => void;
   label: string;
   className?: string;
-  /** Fond sur lequel le contrôle est posé. */
-  on?: "background" | "card";
 }
 
 /** Choix exclusif entre quelques options courtes. */
-export function Segmented<T extends string>({ value, options, onChange, label, className, on = "background" }: SegmentedProps<T>) {
+export function Segmented<T extends string>({ value, options, onChange, label, className }: SegmentedProps<T>) {
   const id = useId();
   return (
     <div
       role="group"
       aria-label={label}
-      className={cn("grid auto-cols-fr grid-flow-col rounded-full p-1", on === "card" ? "bg-muted" : "bg-card", className)}
+      className={cn("grid auto-cols-fr grid-flow-col rounded-full bg-secondary p-1", className)}
     >
       {options.map((option) => {
         const selected = option.value === value;

@@ -14,7 +14,7 @@ export function InstallHelp({ open, onOpenChange }: { open: boolean; onOpenChang
     >
       <ol className="space-y-5 pb-2">
         <li className="flex items-center gap-4">
-          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-card">
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-secondary">
             <Share className="size-6" aria-hidden />
           </span>
           <p>
@@ -22,7 +22,7 @@ export function InstallHelp({ open, onOpenChange }: { open: boolean; onOpenChang
           </p>
         </li>
         <li className="flex items-center gap-4">
-          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-card">
+          <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-secondary">
             <SquarePlus className="size-6" aria-hidden />
           </span>
           <p>

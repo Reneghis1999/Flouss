@@ -62,7 +62,7 @@ export function BudgetSheet({ category, open, onClose }: { category: Category; o
               type="button"
               onClick={() => void remove()}
               aria-label="Retirer ce budget"
-              className="focus-ring grid h-14 shrink-0 place-items-center rounded-xl bg-card px-4 text-brand-text transition-colors hover:bg-accent"
+              className="focus-ring grid h-14 shrink-0 place-items-center rounded-full bg-secondary px-4 text-brand-text transition-colors hover:bg-accent"
             >
               <Trash2 className="size-5" aria-hidden />
             </button>

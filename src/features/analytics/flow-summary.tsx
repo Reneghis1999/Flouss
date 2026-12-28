@@ -2,6 +2,7 @@
 
 import { AnimatedAmount } from "@/components/common/animated-amount";
 import { FitAmount } from "@/components/common/fit-amount";
+import { HideAmountsButton } from "@/components/common/hide-amounts-button";
 import { AddIncomeButton } from "@/features/transactions/add-income-button";
 import { useAppData } from "@/hooks/use-app-data";
 import { cn } from "@/lib/utils";
@@ -32,12 +33,15 @@ export function FlowSummary({ flows }: { flows: FlowOverview }) {
   const hasPrevious = comparison.income.previous > 0 || comparison.expense.previous > 0;
 
   return (
-    <section aria-labelledby="solde-net" className="rounded-[1.75rem] bg-ink p-5 text-ink-foreground min-[22.5rem]:p-6 sm:p-7">
-      <h2 id="solde-net" className="font-medium">
-        Solde net <span className="font-normal text-ink-muted">(théorique)</span>
-      </h2>
-      <AnimatedAmount value={balance} signed fit="min(3.25rem, 14cqi)" className="mt-1 leading-tight font-bold tracking-tight" />
-      <p className="mt-1 text-sm text-ink-muted">
+    <section aria-labelledby="solde-net" className="rounded-2xl border bg-card p-5 sm:p-7">
+      <div className="flex items-center text-sm text-muted-foreground">
+        <h2 id="solde-net" className="font-medium">
+          Solde net (théorique)
+        </h2>
+        <HideAmountsButton />
+      </div>
+      <AnimatedAmount value={balance} signed fit="min(2.75rem, 13cqi)" className="leading-tight font-bold tracking-tight" />
+      <p className="mt-1 text-sm text-muted-foreground">
         {incomes.length === 0
           ? "Sans revenu noté, ce solde ne compte que tes dépenses."
           : hasPrevious
@@ -49,11 +53,11 @@ export function FlowSummary({ flows }: { flows: FlowOverview }) {
       <dl className="mt-6 grid grid-cols-2 gap-x-4">
         {rows.flatMap(([incomeLabel, incomeValue, expenseLabel, expenseValue], row) =>
           [
-            { label: incomeLabel, value: incomeValue, dot: "bg-ink-income" },
+            { label: incomeLabel, value: incomeValue, dot: "bg-income" },
             { label: expenseLabel, value: expenseValue, dot: "bg-primary" },
           ].map(({ label, value, dot }) => (
-            <div key={label} className="flex min-w-0 flex-col justify-between border-t border-ink-line py-3">
-              <dt className="flex items-center gap-1.5 text-sm text-ink-muted">
+            <div key={label} className="flex min-w-0 flex-col justify-between border-t py-3">
+              <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 {row === 0 && <span aria-hidden className={cn("size-2 shrink-0 rounded-full", dot)} />}
                 {label}
               </dt>

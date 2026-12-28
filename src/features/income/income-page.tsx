@@ -7,6 +7,7 @@ import { DataReady } from "@/components/common/data-ready";
 import { DatePresets } from "@/components/common/date-presets";
 import { DateRangeFields } from "@/components/common/date-range-fields";
 import { EmptyState } from "@/components/common/empty-state";
+import { HideAmountsButton } from "@/components/common/hide-amounts-button";
 import { Panel, PanelHeader } from "@/components/common/panel";
 import { SearchField } from "@/components/common/search-field";
 import { Page, SettingsLink } from "@/components/layout/page";
@@ -66,8 +67,6 @@ function Income() {
 
   return (
     <div className="space-y-6">
-      <AddIncomeButton className="w-full sm:w-auto" />
-
       <div className="space-y-3">
         <DatePresets value={preset} custom={custom} onSelect={selectPreset} />
         {preset === "custom" && (
@@ -75,36 +74,43 @@ function Income() {
             <DateRangeFields value={custom} onChange={(range) => setFilters((f) => ({ ...f, custom: range }))} />
           </div>
         )}
-        <SearchField
-          label="Rechercher un revenu"
-          value={filters.query}
-          onChange={(query) => setFilters((f) => ({ ...f, query }))}
-          placeholder="Salaire, client, TMoney…"
-        />
+
+        <Panel aria-label="Total des revenus">
+          <div className="flex items-center text-sm font-medium text-muted-foreground">
+            <p>
+              Total reçu · {periodLabel}
+              {filters.query.trim() && ` · « ${filters.query.trim()} »`}
+            </p>
+            <HideAmountsButton />
+          </div>
+          <div aria-live="polite">
+            <AnimatedAmount value={summary.total} fit="min(2.75rem, 13cqi)" className="leading-tight font-bold tracking-tight text-income-text" />
+          </div>
+          <AddIncomeButton className="mt-4 w-full" />
+          <dl className="mt-4 divide-y">
+            {[
+              ["Nombre de revenus", formatInteger(summary.count)],
+              ["Revenu moyen", summary.count ? money.format(summary.average) : "Aucun"],
+              ["Plus gros revenu", summary.largest ? money.format(summary.largest.amount) : "Aucun"],
+            ].map(([label, value]) => (
+              <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 last:pb-0">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="font-semibold tabular-nums">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Panel>
       </div>
 
-      <section aria-label="Total des revenus" aria-live="polite">
-        <p className="text-muted-foreground">
-          Total reçu · {periodLabel}
-          {filters.query.trim() && ` · « ${filters.query.trim()} »`}
-        </p>
-        <AnimatedAmount value={summary.total} fit="min(3.25rem, 13cqi)" className="leading-tight font-bold tracking-tight text-income-text" />
-        <dl className="mt-4 grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-3">
-          {[
-            ["Nombre de revenus", formatInteger(summary.count)],
-            ["Revenu moyen", summary.count ? money.format(summary.average) : "Aucun"],
-            ["Plus gros revenu", summary.largest ? money.format(summary.largest.amount) : "Aucun"],
-          ].map(([label, value]) => (
-            <div key={label} className="border-t pt-3">
-              <dt className="text-sm text-muted-foreground">{label}</dt>
-              <dd className="mt-0.5 font-semibold [overflow-wrap:anywhere]">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <SearchField
+        label="Rechercher un revenu"
+        value={filters.query}
+        onChange={(query) => setFilters((f) => ({ ...f, query }))}
+        placeholder="Salaire, client, TMoney…"
+      />
 
       {results.length === 0 ? (
-        <p className="rounded-2xl bg-card p-5 text-muted-foreground">
+        <p className="rounded-2xl border bg-card p-5 text-muted-foreground">
           {filters.query.trim() ? "Aucun revenu ne correspond à cette recherche." : "Aucun revenu noté sur cette période."}
         </p>
       ) : (
@@ -117,7 +123,7 @@ function Income() {
             </div>
           </Panel>
           <section aria-labelledby="entrees">
-            <h2 id="entrees" className="text-[1.0625rem] font-semibold tracking-tight">
+            <h2 id="entrees" className="text-[1.0625rem] font-bold tracking-tight">
               Derniers revenus
             </h2>
             {months.map((month) => (
@@ -151,9 +157,8 @@ export function IncomePage() {
       <DataReady
         fallback={
           <div className="space-y-6">
-            <Skeleton className="h-12" />
             <Skeleton className="h-11 rounded-full" />
-            <Skeleton className="h-28" />
+            <Skeleton className="h-72 rounded-2xl" />
             <Skeleton className="h-64" />
           </div>
         }

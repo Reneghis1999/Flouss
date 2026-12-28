@@ -22,7 +22,7 @@ export function SearchField({
         placeholder={placeholder}
         enterKeyHint="search"
         autoComplete="off"
-        className="focus-ring h-12 w-full rounded-full bg-card pr-4 pl-12 placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none"
+        className="focus-ring h-12 w-full rounded-full bg-secondary pr-4 pl-12 placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none"
       />
     </label>
   );

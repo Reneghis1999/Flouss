@@ -129,7 +129,7 @@ export function TransactionFields({ form }: { form: TransactionFormState }) {
                 onClick={() => form.setCategoryId(category.id)}
                 className={cn(
                   "focus-ring flex flex-col items-center gap-1.5 rounded-xl px-1 pt-2 pb-2 transition-[background-color,scale] active:scale-95",
-                  selected ? "bg-foreground text-background" : "hover:bg-card",
+                  selected ? "bg-foreground text-background" : "hover:bg-secondary",
                 )}
               >
                 <CategoryIcon category={category} className={cn(selected && "bg-raised!")} />
@@ -147,7 +147,7 @@ export function TransactionFields({ form }: { form: TransactionFormState }) {
           aria-expanded={showDetails}
           aria-controls={`${id}-details`}
           onClick={() => setShowDetails(!showDetails)}
-          className="focus-ring flex min-h-12 w-full items-center gap-3 rounded-xl bg-card px-4 py-2 text-left transition-colors hover:bg-accent"
+          className="focus-ring flex min-h-12 w-full items-center gap-3 rounded-xl bg-secondary px-4 py-2 text-left transition-colors hover:bg-accent"
         >
           <CalendarDays className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <span className="min-w-0 flex-1 truncate font-medium">{summary}</span>
@@ -168,7 +168,7 @@ export function TransactionFields({ form }: { form: TransactionFormState }) {
               <span
                 className={cn(
                   "relative inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-[0.9375rem] font-medium whitespace-nowrap focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring",
-                  otherDate ? "bg-foreground text-background" : "bg-card",
+                  otherDate ? "bg-foreground text-background" : "bg-secondary",
                 )}
               >
                 <CalendarDays className="size-4" aria-hidden />

@@ -28,7 +28,7 @@ export function InsightsPanel({ limit = 4 }: { limit?: number }) {
 
   return (
     <section aria-labelledby="observations">
-      <h2 id="observations" className="mb-1 text-[1.0625rem] font-semibold tracking-tight">
+      <h2 id="observations" className="mb-1 text-[1.0625rem] font-bold tracking-tight">
         À noter
       </h2>
       <ul className="divide-y">
@@ -40,7 +40,7 @@ export function InsightsPanel({ limit = 4 }: { limit?: number }) {
               {category ? (
                 <CategoryIcon category={category} className="size-9" />
               ) : (
-                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-card">
+                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary">
                   <Icon className="size-[46%]" strokeWidth={2.2} />
                 </span>
               )}

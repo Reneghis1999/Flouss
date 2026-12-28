@@ -3,7 +3,7 @@
 import { ChevronRight, Gauge } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
-import { Panel, PanelHeader } from "@/components/common/panel";
+import { Panel, PanelHeader, SeeAll } from "@/components/common/panel";
 import { useAppData } from "@/hooks/use-app-data";
 import { buildBudgetReport, getPeriod } from "@/services/finance";
 import { formatShare } from "@/utils/money";
@@ -17,7 +17,7 @@ export function BudgetSummary() {
 
   if (!categories.length) {
     return (
-      <Link href="/budgets" className="focus-ring flex min-h-14 items-center gap-3 rounded-2xl bg-card px-4 transition-colors hover:bg-accent">
+      <Link href="/budgets" className="focus-ring flex min-h-14 items-center gap-3 rounded-2xl border bg-card px-4 transition-colors hover:bg-accent">
         <Gauge className="size-5 text-muted-foreground" aria-hidden />
         <span className="flex-1 font-medium">Fixer un budget par catégorie</span>
         <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
@@ -26,17 +26,7 @@ export function BudgetSummary() {
   }
   return (
     <Panel>
-      <PanelHeader
-        title="Budgets du mois"
-        action={
-          <Link
-            href="/budgets"
-            className="focus-ring -my-1 inline-flex h-9 shrink-0 items-center gap-1 rounded-lg px-1 text-sm font-medium text-muted-foreground hover:text-foreground"
-          >
-            Tout voir <ChevronRight className="size-4" aria-hidden />
-          </Link>
-        }
-      />
+      <PanelHeader title="Budgets du mois" action={<SeeAll href="/budgets" />} />
       <ul className="space-y-4">
         {categories.slice(0, 3).map((usage) => (
           <li key={usage.categoryId}>

@@ -47,7 +47,7 @@ FLOUSS est une application web installable (PWA) de suivi des revenus et des dé
 
 <br><br>
 
-<img src="docs/captures/mobile-suite.png" alt="Historique, budgets et mode sombre sur téléphone" width="76%">
+<img src="docs/captures/mobile-suite.png" alt="Historique, budgets et calendrier sur téléphone" width="76%">
 
 <sub>Les revenus et dépenses visibles sur ces captures sont des données de démonstration. L'application démarre vide.</sub>
 
@@ -213,9 +213,12 @@ Les jetons sont dans `src/app/globals.css`.
 | --- | --- |
 | Rouge `#E63946` | L'action principale et l'argent dépensé |
 | Vert `#0B8A5A` | L'argent reçu, et rien d'autre |
-| Charbon `#20242C` | La structure : carte principale, bilan, barre latérale, texte |
-| Gris clair `#F5F6F8` | Les surfaces secondaires |
-| Blanc `#FFFFFF` | Le fond |
+| Blanc `#FFFFFF` | Le fond, partout. Les cartes s'en détachent par un filet, pas par un aplat |
+| Rose pâle `#FDEEF0` | Le voile du rouge : raccourcis et messages |
+| Charbon `#20242C` | Le texte et les choix sélectionnés |
+| Gris clair `#F5F6F8` | Les champs, les pastilles et les boutons secondaires |
+
+L'application s'ouvre sur fond blanc, quel que soit le réglage du téléphone. Le thème sombre et le thème automatique se choisissent dans les Paramètres.
 
 **Le point est le motif de la marque** : il représente une dépense. On le retrouve dans le logo, dans la frise du mois et dans le calendrier, où sa surface est proportionnelle au montant.
 

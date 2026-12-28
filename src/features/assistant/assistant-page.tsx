@@ -73,7 +73,7 @@ function Consent({ provider }: { provider: string }) {
 function Unavailable({ offline, onRetry }: { offline: boolean; onRetry: () => void }) {
   const Icon = offline ? WifiOff : PlugZap;
   return (
-    <section role="status" className="flex gap-4 rounded-2xl bg-card p-5">
+    <section role="status" className="flex gap-4 rounded-2xl border bg-card p-5">
       <Icon className="mt-0.5 size-6 shrink-0 text-muted-foreground" aria-hidden />
       <div>
         <h2 className="font-semibold">{offline ? "FLOUSS AI est temporairement indisponible" : "FLOUSS AI n'est pas encore activé"}</h2>
@@ -83,7 +83,7 @@ function Unavailable({ offline, onRetry }: { offline: boolean; onRetry: () => vo
             : "Aucune clé d'IA n'est configurée sur le serveur. Tes analyses calculées sur l'appareil restent disponibles."}
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button asChild variant="secondary" className="bg-muted">
+          <Button asChild variant="secondary">
             <Link href="/analyses">Voir mes analyses</Link>
           </Button>
           <Button variant="ghost" onClick={onRetry}>
@@ -161,7 +161,7 @@ function Assistant() {
             {notice}
             {availability.state === "ready" && !consented && <Consent provider={availability.provider} />}
             {expenses.length === 0 && (
-              <p className="rounded-2xl bg-card p-5 text-muted-foreground">
+              <p className="rounded-2xl border bg-card p-5 text-muted-foreground">
                 Tu n&apos;as pas encore noté de dépense : il n&apos;y a rien à analyser pour l&apos;instant.
               </p>
             )}

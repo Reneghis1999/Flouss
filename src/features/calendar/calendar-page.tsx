@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { AnimatedAmount } from "@/components/common/animated-amount";
 import { DataReady } from "@/components/common/data-ready";
 import { PeriodNav } from "@/components/common/period-nav";
-import { Page, SettingsLink } from "@/components/layout/page";
+import { Page } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { dotRadius } from "@/features/dashboard/month-dots";
@@ -117,7 +117,7 @@ function Calendar() {
                 style={i === 0 ? { gridColumnStart: weekdayIndex(date) + 1 } : undefined}
                 className={cn(
                   "focus-ring relative flex flex-col items-center rounded-xl pt-1.5 pb-1.5 transition-colors",
-                  isSelected ? "bg-card" : "hover:bg-card/60",
+                  isSelected ? "bg-secondary" : "hover:bg-secondary/60",
                   date > today && "text-muted-foreground",
                 )}
               >
@@ -154,7 +154,7 @@ function Calendar() {
 
 export function CalendarPage() {
   return (
-    <Page title="Calendrier" actions={<SettingsLink />}>
+    <Page back title="Calendrier">
       <DataReady fallback={<Skeleton className="h-[28rem]" />}>
         <Calendar />
       </DataReady>

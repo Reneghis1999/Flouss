@@ -49,14 +49,13 @@ function DisplaySection() {
     <Section title="Affichage">
       <Row label="Thème" stacked>
         <Segmented
-          on="card"
           label="Thème"
           value={theme}
           onChange={setThemePreference}
           options={[
-            { value: "system", label: "Auto" },
             { value: "light", label: "Clair" },
             { value: "dark", label: "Sombre" },
+            { value: "system", label: "Auto" },
           ]}
           className="w-full sm:w-72"
         />
@@ -76,7 +75,6 @@ function DisplaySection() {
       </Row>
       <Row label="Écriture des montants" stacked>
         <Segmented
-          on="card"
           label="Écriture des montants"
           value={settings.currencyNotation}
           onChange={(currencyNotation) => save({ currencyNotation })}
@@ -148,7 +146,7 @@ function AISettings() {
           />
         </Row>
         <Row label="Conversations avec FLOUSS AI">
-          <Button variant="secondary" className="bg-muted" onClick={() => setConfirming(true)}>
+          <Button variant="secondary" onClick={() => setConfirming(true)}>
             Tout effacer
           </Button>
         </Row>
@@ -206,7 +204,7 @@ function AppSection() {
         {(install === "available" || install === "ios") && (
           <Button
             variant="secondary"
-            size="lg" className="bg-muted"
+            size="lg"
             onClick={() => (install === "ios" ? setHelpOpen(true) : void promptInstall())}
           >
             Installer sur cet appareil
@@ -268,7 +266,7 @@ function ResetSection() {
 
 export function SettingsPage() {
   return (
-    <Page title="Paramètres" className="max-w-3xl">
+    <Page back title="Paramètres" className="max-w-3xl">
       <DataReady
         fallback={
           <div className="space-y-5">
