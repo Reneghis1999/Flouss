@@ -24,7 +24,7 @@ FLOUSS est une application web installable (PWA) de suivi des dépenses, en fran
 
 ## Fonctionnalités
 
-| | |
+| Fonction | Ce qu'elle permet |
 | --- | --- |
 | **Saisie rapide** | Montant, catégorie, enregistrer. Montants en un geste, description, date et moyen de paiement facultatifs. |
 | **Historique** | Recherche par mot, montant ou moyen de paiement, filtres par période, catégorie et montant. Modification, suppression et annulation. |
@@ -113,11 +113,13 @@ sequenceDiagram
     participant M as Modèle d'IA
     A->>S: Question et contexte minimal
     S->>M: Question (la clé est ajoutée ici)
-    M-->>A: Demande une analyse, par exemple le bilan de décembre
+    M-->>S: Demande une analyse
+    S-->>A: Par exemple, le bilan de décembre
     Note over A: Calcul local sur IndexedDB
     A->>S: Résultat de l'analyse uniquement
     S->>M: Résultat
-    M-->>A: Réponse rédigée
+    M-->>S: Réponse rédigée
+    S-->>A: Réponse, affichée au fil de l'eau
 ```
 
 - **Contexte minimal** : date, devise, date de la première dépense, noms des catégories et derniers messages. L'historique des dépenses n'est jamais envoyé en bloc. Un résultat peut citer quelques dépenses, comme les plus grosses.
