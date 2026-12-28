@@ -1,11 +1,10 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-sombre.svg">
-  <img src="docs/logo-clair.svg" alt="FLOUSS" width="300">
-</picture>
+<img src="public/icons/icon-192.png" alt="" width="88">
 
-### Chaque franc compte.
+# FLOUSS
+
+**Chaque franc compte.**
 
 Note chaque dépense en quelques secondes et comprends où va ton argent.
 
@@ -26,7 +25,7 @@ FLOUSS est une application web installable (PWA) de suivi des dépenses, en fran
 
 | Fonction | Ce qu'elle permet |
 | --- | --- |
-| **Saisie rapide** | Montant, catégorie, enregistrer. Montants en un geste, description, date et moyen de paiement facultatifs. |
+| **Saisie rapide** | Un montant suffit. La catégorie se choisit d'un geste ; date, description et moyen de paiement sont facultatifs. |
 | **Historique** | Recherche par mot, montant ou moyen de paiement, filtres par période, catégorie et montant. Modification, suppression et annulation. |
 | **Analyses** | Bilan par jour, semaine, mois ou trimestre, comparé à la période précédente au même stade. |
 | **Calendrier** | Chaque jour porte un point, proportionnel à la somme dépensée. |
@@ -64,7 +63,7 @@ cd Flouss && npm install
 npm run dev
 ```
 
-L'application s'ouvre sur http://localhost:3000. Le service worker n'est actif qu'en production : pour tester l'installation et le mode hors connexion, lance plutôt `npm run build && npm start`.
+L'application s'ouvre sur http://localhost:3000. Le service worker n'est actif qu'en production : pour tester l'installation et le mode hors connexion, lance plutôt `npm run build && npm start`. Depuis un téléphone du même Wi-Fi, ouvre l'adresse « Network » affichée au démarrage.
 
 | Commande | Rôle |
 | --- | --- |
@@ -73,7 +72,7 @@ L'application s'ouvre sur http://localhost:3000. Le service worker n'est actif q
 | `npm test` | Tests des calculs, filtres, dates, persistance, sauvegarde et outils IA |
 | `npm run typecheck` | Vérification TypeScript stricte (application, puis service worker) |
 | `npm run lint` | ESLint |
-| `npm run icons` | Régénère les icônes, les écrans de lancement et les logos de ce fichier |
+| `npm run icons` | Régénère les icônes et les écrans de lancement à partir du logo |
 
 ## FLOUSS AI
 
@@ -142,6 +141,11 @@ N'importe quel hébergement Next.js convient. HTTPS est obligatoire pour l'insta
 
 **Il n'y a pas de synchronisation entre appareils.** Les données vivent dans le navigateur où elles ont été saisies. Les perdre est possible : effacement des données de navigation, téléphone perdu, ou nettoyage par le navigateur quand l'espace manque.
 
+Les dépenses sont liées à **l'adresse exacte** et au navigateur. Si elles semblent avoir disparu, vérifie d'abord :
+
+- **L'adresse** : `localhost:3000`, `localhost:3001` et chaque nouvelle adresse de préversion ont chacune leurs propres données. Utilise toujours la même.
+- **Le navigateur** : Chrome et Safari ne partagent rien. En navigation privée, tout est effacé à la fermeture.
+
 Dans Paramètres :
 
 - **Exporter une sauvegarde** crée un fichier JSON complet : dépenses, catégories et réglages, avec numéro de version.
@@ -198,11 +202,9 @@ Les jetons sont dans `src/app/globals.css`.
 | Gris clair `#F5F6F8` | Les surfaces secondaires |
 | Blanc `#FFFFFF` | Le fond |
 
-**Le point est le motif de la marque** : il représente une dépense. On le retrouve dans la frise du mois, dans le calendrier (sa surface est proportionnelle au montant) et dans l'avatar de l'assistant.
+**Le point est le motif de la marque** : il représente une dépense. On le retrouve dans le logo, dans la frise du mois, dans le calendrier (sa surface est proportionnelle au montant) et dans l'avatar de l'assistant.
 
 Le blanc sur `#E63946` n'a pas un contraste suffisant pour les petits textes : les petits boutons rouges utilisent `primary-strong`, et les petits textes rouges `brand-text`. Les couleurs des catégories servent uniquement à les reconnaître, toujours avec une icône et un nom. Police : Geist.
-
-**Le logo** associe un bloc massif et un coup de pinceau. Il est enregistré en tracés dans `src/components/brand/logo-paths.json`, partagé par l'application et par `npm run icons`. Les lettres viennent des polices libres Anton (licence OFL 1.1) et Permanent Marker (licence Apache 2.0), qui ne sont pas embarquées. L'icône de l'application en reprend la première et la dernière lettre.
 
 ## Vers un service multi-utilisateurs
 
