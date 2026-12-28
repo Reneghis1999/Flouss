@@ -217,7 +217,8 @@
 
 /*
  * Écran de lancement : prolonge l'image de démarrage du téléphone, même aplat rouge et même logo au centre.
- * `data-splash` est posé par `lib/splash`. S'il ne vient jamais, l'écran s'efface seul après 6 secondes.
+ * `data-splash` est posé par `lib/splash` : « done » le lève, « back » le remet quand on quitte l'application.
+ * S'il ne vient jamais, l'écran s'efface seul après 6 secondes.
  */
 @keyframes splash-out {
   to {
@@ -260,7 +261,8 @@
   }
 }
 /* La marge de la barre de défilement, sur ordinateur, prend aussi la couleur. */
-html:not([data-splash]) {
+html:not([data-splash]),
+html[data-splash="back"] {
   background: var(--primary);
 }
 #splash {
@@ -269,8 +271,8 @@ html:not([data-splash]) {
 [data-splash="done"] #splash {
   animation: splash-leave 0.35s ease-in forwards;
 }
-[data-splash="off"] #splash {
-  display: none;
+[data-splash="back"] #splash {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
