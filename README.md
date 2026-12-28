@@ -6,32 +6,38 @@
 
 **Chaque franc compte.**
 
-Note chaque dépense en quelques secondes et comprends où va ton argent.
+Note tes revenus et tes dépenses en quelques secondes et comprends où va ton argent.
 
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-20242C?logo=nextdotjs&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-20242C?logo=react&logoColor=white)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-20242C?logo=typescript&logoColor=white)
 ![PWA hors connexion](https://img.shields.io/badge/PWA-hors_connexion-E63946)
 
-[Aperçu](#aperçu) · [Démarrage](#démarrage) · [FLOUSS AI](#flouss-ai) · [Mise en ligne](#mise-en-ligne) · [Architecture](#architecture)
+[Aperçu](#aperçu) · [Démarrage](#démarrage) · [Solde théorique](#le-solde-théorique) · [Mise en ligne](#mise-en-ligne) · [Architecture](#architecture)
 
-<img src="docs/captures/mobile.png" alt="FLOUSS sur téléphone : accueil, saisie d'une dépense, analyses du mois et calendrier" width="100%">
+<img src="docs/captures/mobile.png" alt="FLOUSS sur téléphone : accueil avec le solde théorique, saisie d'un revenu, analyses du mois et page Revenus" width="100%">
 
 </div>
 
-FLOUSS est une application web installable (PWA) de suivi des dépenses, en français et en francs CFA. Elle fonctionne sans compte et sans connexion : les données restent sur l'appareil. Un assistant, FLOUSS AI, répond aux questions en langage courant à partir des dépenses réelles.
+FLOUSS est une application web installable (PWA) de suivi des revenus et des dépenses, en français et en francs CFA. Elle fonctionne sans compte et sans connexion : les données restent sur l'appareil.
 
 ## Fonctionnalités
 
 | Fonction | Ce qu'elle permet |
 | --- | --- |
-| **Saisie rapide** | Un montant suffit. La catégorie se choisit d'un geste ; date, description et moyen de paiement sont facultatifs. |
-| **Historique** | Recherche par mot, montant ou moyen de paiement, filtres par période, catégorie et montant. Modification, suppression et annulation. |
-| **Analyses** | Bilan par jour, semaine, mois ou trimestre, comparé à la période précédente au même stade. |
-| **Calendrier** | Chaque jour porte un point, proportionnel à la somme dépensée. |
-| **FLOUSS AI** | Bilans, comparaisons et habitudes sur demande, avec des montants calculés sur l'appareil. |
+| **Dépenses** | Un montant suffit. La catégorie se choisit d'un geste ; date, description et mode de paiement sont facultatifs. |
+| **Revenus** | Un montant et une source : salaire, freelance, client, aide familiale… Une page dédiée montre le total, les sources et l'historique des entrées. |
+| **Solde théorique** | Revenus moins dépenses, pour aujourd'hui, la semaine, le mois ou l'année. |
+| **Historique** | Revenus et dépenses ensemble ou séparés. Recherche par mot, montant ou mode, filtres par période, catégorie et montant. Modification, suppression et annulation. |
+| **Analyses** | Revenus face aux dépenses, évolution du solde, répartitions, moyennes et plus gros montants, du jour à l'année. |
+| **Budgets** | Une limite par mois et par catégorie : prévu, dépensé, restant et part consommée. |
+| **Calendrier** | Chaque jour porte un point, proportionnel à la somme dépensée ; un anneau vert signale une entrée d'argent. |
 | **Hors connexion** | Ajout, modification, historique et analyses fonctionnent sans réseau. |
 | **Sauvegarde** | Export et import JSON, export CSV pour tableur. |
+
+### Le solde théorique
+
+**Solde théorique = revenus notés − dépenses notées**, sur la période choisie. FLOUSS n'est relié à aucune banque ni à aucun compte mobile money : ce chiffre ne vaut que ce qui a été noté, et l'application le rappelle là où il s'affiche. Un revenu n'augmente jamais un budget.
 
 ## Aperçu
 
@@ -41,9 +47,9 @@ FLOUSS est une application web installable (PWA) de suivi des dépenses, en fran
 
 <br><br>
 
-<img src="docs/captures/mobile-suite.png" alt="Historique, assistant FLOUSS AI et mode sombre sur téléphone" width="76%">
+<img src="docs/captures/mobile-suite.png" alt="Historique, budgets et mode sombre sur téléphone" width="76%">
 
-<sub>Les dépenses visibles sur ces captures sont des données de démonstration. L'application démarre vide.</sub>
+<sub>Les revenus et dépenses visibles sur ces captures sont des données de démonstration. L'application démarre vide.</sub>
 
 </div>
 
@@ -69,12 +75,15 @@ L'application s'ouvre sur http://localhost:3000. Le service worker n'est actif q
 | --- | --- |
 | `npm run dev` | Serveur de développement |
 | `npm run build` puis `npm start` | Version de production |
-| `npm test` | Tests des calculs, filtres, dates, persistance, sauvegarde et outils IA |
+| `npm test` | Tests des calculs, filtres, dates, migration, persistance, sauvegarde et outils IA |
 | `npm run typecheck` | Vérification TypeScript stricte (application, puis service worker) |
 | `npm run lint` | ESLint |
 | `npm run icons` | Régénère les icônes et les écrans de lancement à partir du logo |
 
 ## FLOUSS AI
+
+> [!NOTE]
+> L'assistant est **masqué dans cette version** : ni menu, ni page, ni appel à un fournisseur. Son code et les conversations déjà enregistrées sont conservés. Pour le réactiver, construis l'application avec `NEXT_PUBLIC_FLOUSS_AI=on`. Il ne connaît pour l'instant que les dépenses, pas les revenus.
 
 L'assistant utilise Claude (Anthropic) ou OpenAI, avec **ta propre clé API**. Sans clé, tout le reste de l'application fonctionne.
 
@@ -89,6 +98,7 @@ L'assistant utilise Claude (Anthropic) ou OpenAI, avec **ta propre clé API**. S
 
 | Variable | Valeur pour Claude | Rôle |
 | --- | --- | --- |
+| `NEXT_PUBLIC_FLOUSS_AI` | `on` | Affiche l'assistant (à la construction, pas un secret) |
 | `AI_PROVIDER` | `anthropic` | Fournisseur : `anthropic` ou `openai` |
 | `AI_API_KEY` | ta clé | Clé API du fournisseur |
 | `AI_MODEL` | `claude-opus-5-6` | Identifiant du modèle |
@@ -99,7 +109,7 @@ L'assistant utilise Claude (Anthropic) ou OpenAI, avec **ta propre clé API**. S
 ### Protéger la clé
 
 - Seule la route serveur `/api/ai` lit la clé. Le navigateur ne la reçoit jamais.
-- Ne la préfixe jamais par `NEXT_PUBLIC_` : elle serait publiée avec l'application.
+- Ne préfixe jamais `AI_API_KEY` par `NEXT_PUBLIC_` : elle serait publiée avec l'application.
 - `.env.local` est ignoré par Git. Seul `.env.example`, sans clé, est versionné.
 - Si une clé a fuité, supprime-la dans la console et crée-en une autre. L'effacer d'un commit ne suffit pas.
 
@@ -131,26 +141,27 @@ sequenceDiagram
 N'importe quel hébergement Next.js convient. HTTPS est obligatoire pour l'installation et le mode hors connexion. Sur Vercel :
 
 1. Importe le dépôt GitHub dans un nouveau projet.
-2. Dans **Settings → Environment Variables**, ajoute `AI_PROVIDER`, `AI_API_KEY` (type **Secret**) et `AI_MODEL`.
-3. Redéploie : une variable ajoutée ou modifiée ne s'applique qu'aux nouveaux déploiements.
+2. Déploie : aucune variable n'est nécessaire.
+
+Pour ouvrir FLOUSS AI, ajoute dans **Settings → Environment Variables** `NEXT_PUBLIC_FLOUSS_AI`, `AI_PROVIDER`, `AI_API_KEY` (type **Secret**) et `AI_MODEL`, puis redéploie.
 
 > [!WARNING]
-> La route `/api/ai` n'a pas d'authentification. Elle refuse les requêtes venant d'autres sites et limite le débit par adresse IP, mais le compteur est propre à chaque instance du serveur. Une personne déterminée pourrait donc consommer ton crédit. Garde une limite de dépense chez le fournisseur, et ajoute une authentification avant d'ouvrir l'application au public.
+> Une fois l'assistant ouvert, la route `/api/ai` n'a pas d'authentification. Elle refuse les requêtes venant d'autres sites et limite le débit par adresse IP, mais le compteur est propre à chaque instance du serveur. Une personne déterminée pourrait donc consommer ton crédit. Garde une limite de dépense chez le fournisseur, et ajoute une authentification avant d'ouvrir l'application au public.
 
 ## Données et sauvegarde
 
 **Il n'y a pas de synchronisation entre appareils.** Les données vivent dans le navigateur où elles ont été saisies. Les perdre est possible : effacement des données de navigation, téléphone perdu, ou nettoyage par le navigateur quand l'espace manque.
 
-Les dépenses sont liées à **l'adresse exacte** et au navigateur. Si elles semblent avoir disparu, vérifie d'abord :
+Les données sont liées à **l'adresse exacte** et au navigateur. Si elles semblent avoir disparu, vérifie d'abord :
 
 - **L'adresse** : `localhost:3000`, `localhost:3001` et chaque nouvelle adresse de préversion ont chacune leurs propres données. Utilise toujours la même.
 - **Le navigateur** : Chrome et Safari ne partagent rien. En navigation privée, tout est effacé à la fermeture.
 
 Dans Paramètres :
 
-- **Exporter une sauvegarde** crée un fichier JSON complet : dépenses, catégories et réglages, avec numéro de version.
-- **Importer une sauvegarde** vérifie tout le fichier avant d'écrire, puis propose d'ajouter ou de remplacer.
-- **Exporter pour tableur** crée un fichier CSV lisible par Excel.
+- **Exporter une sauvegarde** crée un fichier JSON complet : revenus, dépenses, budgets, catégories et réglages, avec numéro de version.
+- **Importer une sauvegarde** vérifie tout le fichier avant d'écrire, puis propose d'ajouter ou de remplacer. Les sauvegardes faites avant l'arrivée des revenus restent lisibles.
+- **Exporter pour tableur** crée un fichier CSV lisible par Excel : date, type, montant, catégorie, description et mode.
 
 ## Hors connexion et mises à jour
 
@@ -165,8 +176,8 @@ src/
   app/          Routes Next.js : une page par écran, /api/ai, manifeste, service worker
   features/     Écrans et logique d'interface, un dossier par fonctionnalité
   components/   ui (shadcn/ui), common, charts, layout, brand
-  services/     Règles métier : dépenses, catégories, réglages, sauvegarde, conversations
-    finance/    Tous les calculs : périodes, totaux, filtres, observations, bilan
+  services/     Règles métier : transactions, budgets, catégories, réglages, sauvegarde
+    finance/    Tous les calculs : périodes, totaux, solde, budgets, filtres, observations
   database/     Schéma IndexedDB (Dexie), données initiales, messages d'erreur
   ai/           Protocole, outils exécutés sur l'appareil, vérification des montants
     server/     Fournisseurs d'IA, exécutés côté serveur uniquement
@@ -177,8 +188,9 @@ tests/
 
 Quelques règles tenues dans tout le code :
 
+- **Transactions** : revenus et dépenses partagent un même modèle, distingués par `type`. Le montant est toujours positif ; c'est le type qui donne le sens.
 - **Montants** : entiers en francs, jamais de décimales.
-- **Dates** : une dépense porte un jour civil (`2026-12-28`), pas un instant. Elle ne change pas de jour avec le fuseau horaire.
+- **Dates** : une transaction porte un jour civil (`2026-12-28`), pas un instant. Elle ne change pas de jour avec le fuseau horaire, et les calculs se fondent sur ce jour, pas sur celui de la saisie.
 - **Calculs** : une seule implémentation, partagée par les écrans et l'assistant. Les composants n'en contiennent pas.
 - **Comparaisons** : une période en cours est comparée au même nombre de jours de la précédente.
 - **Écritures** : validées puis enregistrées dans IndexedDB, sans jamais dépendre du réseau.
@@ -191,6 +203,8 @@ Quelques règles tenues dans tout le code :
 
 La marche à suivre est décrite en tête de `src/database/db.ts` : ajouter une version Dexie sans modifier les précédentes, augmenter `SCHEMA_VERSION`, puis convertir les anciens fichiers dans `src/services/backup.ts`.
 
+Le passage aux transactions (schéma 2) copie chaque dépense, vérifie le nombre et la somme, et annule tout au moindre écart. L'ancienne table `expenses` reste en place comme copie de sécurité (`src/database/legacy-expenses.ts`).
+
 ## Design system
 
 Les jetons sont dans `src/app/globals.css`.
@@ -198,14 +212,15 @@ Les jetons sont dans `src/app/globals.css`.
 | Couleur | Rôle |
 | --- | --- |
 | Rouge `#E63946` | L'action principale et l'argent dépensé |
+| Vert `#0B8A5A` | L'argent reçu, et rien d'autre |
 | Charbon `#20242C` | La structure : carte principale, bilan, barre latérale, texte |
 | Gris clair `#F5F6F8` | Les surfaces secondaires |
 | Blanc `#FFFFFF` | Le fond |
 
-**Le point est le motif de la marque** : il représente une dépense. On le retrouve dans le logo, dans la frise du mois, dans le calendrier (sa surface est proportionnelle au montant) et dans l'avatar de l'assistant.
+**Le point est le motif de la marque** : il représente une dépense. On le retrouve dans le logo, dans la frise du mois et dans le calendrier, où sa surface est proportionnelle au montant.
 
-Le blanc sur `#E63946` n'a pas un contraste suffisant pour les petits textes : les petits boutons rouges utilisent `primary-strong`, et les petits textes rouges `brand-text`. Les couleurs des catégories servent uniquement à les reconnaître, toujours avec une icône et un nom. Police : Geist.
+Le blanc sur `#E63946` n'a pas un contraste suffisant pour les petits textes : les petits boutons rouges utilisent `primary-strong`, et les petits textes rouges `brand-text`. Même principe pour le vert, avec `income-strong` et `income-text`. Un montant porte toujours son signe : la couleur n'est jamais seule à dire s'il entre ou s'il sort. Les couleurs des catégories servent uniquement à les reconnaître, toujours avec une icône et un nom. Police : Geist.
 
 ## Vers un service multi-utilisateurs
 
-Les écrans ne parlent qu'aux fonctions de `src/services`. Passer à un compte et à une synchronisation revient à changer ce qui se trouve derrière, sans refaire l'interface. Les identifiants sont déjà uniques et chaque dépense garde sa date de modification, ce qui permet de fusionner deux appareils, comme le fait déjà l'import. Resteraient à construire l'authentification, la base distante et la propagation des suppressions.
+Les écrans ne parlent qu'aux fonctions de `src/services`. Passer à un compte et à une synchronisation revient à changer ce qui se trouve derrière, sans refaire l'interface. Les identifiants sont déjà uniques et chaque transaction garde sa date de modification, ce qui permet de fusionner deux appareils, comme le fait déjà l'import. Resteraient à construire l'authentification, la base distante et la propagation des suppressions.
