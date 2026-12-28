@@ -40,7 +40,7 @@ function AddForm() {
         <ExpenseFields form={form} />
       </form>
       <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-4 mt-6 bg-background/95 px-4 py-3 backdrop-blur-sm lg:bottom-0 lg:mx-0 lg:px-0">
-        <ExpenseActions form={form} formId={formId} single />
+        <ExpenseActions form={form} formId={formId} />
       </div>
     </div>
   );

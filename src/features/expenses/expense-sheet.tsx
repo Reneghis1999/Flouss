@@ -45,6 +45,16 @@ function ExpenseSheet({ target, open, onClose }: { target: Target; open: boolean
   const form = useExpenseForm({ expense, defaults, onSaved: onClose });
   const [confirming, setConfirming] = useState(false);
 
+  /** Fermer sans enregistrer ne doit jamais faire disparaître une dépense en silence. */
+  function dismiss() {
+    onClose();
+    if (!form.unsaved) return;
+    toast.warning(expense ? "Modification pas encore enregistrée" : `Pas encore enregistrée : ${money.format(form.amount ?? 0)}`, {
+      duration: 10_000,
+      action: { label: "Enregistrer", onClick: () => void form.submit("late") },
+    });
+  }
+
   async function remove(target: Expense) {
     if (!(await attempt(() => deleteExpense(target.id)))) return;
     onClose();
@@ -56,7 +66,7 @@ function ExpenseSheet({ target, open, onClose }: { target: Target; open: boolean
   return (
     <SheetPanel
       open={open}
-      onOpenChange={(next) => !next && onClose()}
+      onOpenChange={(next) => !next && dismiss()}
       title={expense ? "Modifier la dépense" : "Nouvelle dépense"}
       onOpenAutoFocus={(event) => {
         event.preventDefault();

@@ -131,7 +131,7 @@ function Dashboard() {
             </Button>
           }
         >
-          Un café, un zem, une recharge : même 100 francs comptent. Il suffit d&apos;un montant et d&apos;une catégorie.
+          Un café, un zem, une recharge : même 100 francs comptent. Il suffit d&apos;un montant.
         </EmptyState>
         <Notices />
       </div>
@@ -143,21 +143,6 @@ function Dashboard() {
       <div className="space-y-6">
         <HeroCard dashboard={dashboard} />
         <QuickAdd />
-        <Notices />
-        {month.summary.count > 0 && <MonthFigures month={month} />}
-        <Panel>
-          <PanelHeader title="7 derniers jours" hint={`${money.format(lastDaysTotal)} au total`} />
-          <ExpenseBars
-            caption="Dépenses des sept derniers jours"
-            data={lastDays.map((day) => ({
-              key: day.start,
-              label: capitalize(WEEKDAYS_SHORT[weekdayIndex(day.start)]),
-              fullLabel: formatWeekday(day.start),
-              total: day.total,
-              emphasis: day.start === today,
-            }))}
-          />
-        </Panel>
         <section aria-labelledby="dernieres">
           <header className="mb-1 flex items-center justify-between">
             <h2 id="dernieres" className="text-[1.0625rem] font-semibold tracking-tight">
@@ -175,6 +160,21 @@ function Dashboard() {
             ))}
           </ul>
         </section>
+        <Notices />
+        {month.summary.count > 0 && <MonthFigures month={month} />}
+        <Panel>
+          <PanelHeader title="7 derniers jours" hint={`${money.format(lastDaysTotal)} au total`} />
+          <ExpenseBars
+            caption="Dépenses des sept derniers jours"
+            data={lastDays.map((day) => ({
+              key: day.start,
+              label: capitalize(WEEKDAYS_SHORT[weekdayIndex(day.start)]),
+              fullLabel: formatWeekday(day.start),
+              total: day.total,
+              emphasis: day.start === today,
+            }))}
+          />
+        </Panel>
       </div>
       <div className="space-y-6">
         <InsightsPanel />

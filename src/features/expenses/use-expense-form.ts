@@ -11,6 +11,9 @@ import type { Expense, ExpenseInput, PaymentMethod } from "@/types";
 
 export type ExpenseDefaults = Partial<Omit<ExpenseInput, "amount">> & { amount?: number };
 
+/** Catégorie utilisée quand rien n'est choisi : un montant suffit pour enregistrer. */
+const FALLBACK_CATEGORY_ID = "cat-autres";
+
 export interface ExpenseErrors {
   amount?: string;
   category?: string;
@@ -44,8 +47,22 @@ export function useExpenseForm({ expense, defaults, onSaved }: Options) {
   const categoriesId = `${id}-categorie`;
 
   const date = chosenDate ?? today;
+  const fallbackCategory = categoryMap.get(FALLBACK_CATEGORY_ID);
+  const effectiveCategoryId = categoryId ?? fallbackCategory?.id ?? null;
+  /** Quelque chose serait perdu si le formulaire se fermait maintenant. */
+  const unsaved = expense
+    ? amount !== expense.amount ||
+      categoryId !== expense.categoryId ||
+      description !== expense.description ||
+      date !== expense.date ||
+      paymentMethod !== expense.paymentMethod
+    : Boolean(amount);
   // L'ordre est figé à l'ouverture : les catégories ne doivent pas bouger sous le doigt.
-  const [order] = useState(() => sortCategoriesByUsage(categories, expenses, today).map((c) => c.id));
+  // « Autres » reste en dernier : elle reçoit déjà ce qui n'est pas classé.
+  const [order] = useState(() => {
+    const choices = categories.filter((c) => c.id !== FALLBACK_CATEGORY_ID);
+    return sortCategoriesByUsage(choices, expenses, today).map((c) => c.id);
+  });
   const sortedCategories = useMemo(() => {
     const known = new Set(order);
     return [
@@ -61,14 +78,15 @@ export function useExpenseForm({ expense, defaults, onSaved }: Options) {
   function validate(): ExpenseErrors {
     const next: ExpenseErrors = {};
     if (!amount) next.amount = "Saisis le montant dépensé.";
-    if (!categoryId || !categoryMap.has(categoryId)) next.category = "Choisis une catégorie.";
+    if (!effectiveCategoryId || !categoryMap.has(effectiveCategoryId)) next.category = "Choisis une catégorie.";
     // Une dépense future déjà enregistrée (importée) reste modifiable telle quelle.
     if (!date) next.date = "Choisis une date.";
     else if (date > today && date !== expense?.date) next.date = "La date ne peut pas être dans le futur.";
     return next;
   }
 
-  async function submit(mode: "close" | "another" = "close") {
+  /** « late » : enregistrement demandé depuis le rappel, une fois le formulaire déjà fermé. */
+  async function submit(mode: "close" | "another" | "late" = "close") {
     if (saving) return;
     const problems = validate();
     setErrors(problems);
@@ -81,10 +99,10 @@ export function useExpenseForm({ expense, defaults, onSaved }: Options) {
       document.getElementById(categoriesId)?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
     }
-    if (problems.date || !amount || !categoryId) return;
+    if (problems.date || !amount || !effectiveCategoryId) return;
 
-    const input: ExpenseInput = { amount, categoryId, description, date, paymentMethod };
-    const label = `${money.format(amount)} · ${categoryMap.get(categoryId)?.name}`;
+    const input: ExpenseInput = { amount, categoryId: effectiveCategoryId, description, date, paymentMethod };
+    const label = `${money.format(amount)} · ${categoryMap.get(effectiveCategoryId)?.name}`;
     setSaving(true);
     const saved = await attempt(async () => {
       if (expense) {
@@ -109,7 +127,7 @@ export function useExpenseForm({ expense, defaults, onSaved }: Options) {
       setErrors({});
     }
     if (mode === "another") focusAmount();
-    else onSaved?.();
+    else if (mode === "close") onSaved?.();
   }
 
   return {
@@ -134,6 +152,8 @@ export function useExpenseForm({ expense, defaults, onSaved }: Options) {
     paymentMethod,
     setPaymentMethod,
     categories: sortedCategories,
+    fallbackCategory,
+    unsaved,
     errors,
     saving,
     submit,

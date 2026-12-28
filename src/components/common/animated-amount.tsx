@@ -31,7 +31,7 @@ export function AnimatedAmount({
       return;
     }
     const controls = animate(shown.current, value, {
-      duration: 0.7,
+      duration: 0.4,
       ease: [0.22, 1, 0.36, 1],
       onUpdate: (latest) => {
         shown.current = latest;

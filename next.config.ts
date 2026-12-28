@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   // Toutes les pages sont des coquilles statiques : les données vivent dans IndexedDB.
   // C'est ce qui permet au service worker de servir l'application entière hors connexion.
   poweredByHeader: false,
+  // `npm run dev` ouvert depuis un téléphone du même Wi-Fi : sans cela, Next.js bloque ses scripts et l'écran reste inerte.
+  allowedDevOrigins: ["127.0.0.1", "192.168.*.*", "10.*.*.*", ...Array.from({ length: 16 }, (_, i) => `172.${i + 16}.*.*`)],
   reactStrictMode: true,
   turbopack: {
     rules: {

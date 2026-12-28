@@ -62,7 +62,7 @@ export function SheetPanel({
           {...(!description && { "aria-describedby": undefined })}
           style={{ bottom: inset || undefined }}
           className={cn(
-            "sheet-motion fixed inset-x-0 bottom-0 z-50 flex max-h-[min(94dvh,46rem)] flex-col rounded-t-[1.75rem] bg-popover text-popover-foreground outline-none",
+            "sheet-motion fixed inset-x-0 bottom-0 z-50 flex max-h-[min(94dvh,49rem)] flex-col rounded-t-[1.75rem] bg-popover text-popover-foreground outline-none",
             "sm:inset-0 sm:m-auto sm:h-fit sm:w-full sm:max-w-lg sm:rounded-[1.75rem]",
             className,
           )}
