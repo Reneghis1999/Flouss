@@ -1,58 +1,156 @@
-# FLOUSS
+<div align="center">
 
-**Chaque franc compte.** Note chaque dépense en quelques secondes et comprends où va ton argent.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-sombre.svg">
+  <img src="docs/logo-clair.svg" alt="FLOUSS" width="300">
+</picture>
 
-FLOUSS est une application web installable (PWA), en français et en francs CFA. Elle fonctionne sans connexion et sans compte : les données restent sur l'appareil. Un assistant, FLOUSS AI, répond aux questions en langage courant à partir des dépenses réelles.
+### Chaque franc compte.
 
-## Démarrer
+Note chaque dépense en quelques secondes et comprends où va ton argent.
+
+![Next.js 16](https://img.shields.io/badge/Next.js-16-20242C?logo=nextdotjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-20242C?logo=react&logoColor=white)
+![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-20242C?logo=typescript&logoColor=white)
+![PWA hors connexion](https://img.shields.io/badge/PWA-hors_connexion-E63946)
+
+[Aperçu](#aperçu) · [Démarrage](#démarrage) · [FLOUSS AI](#flouss-ai) · [Mise en ligne](#mise-en-ligne) · [Architecture](#architecture)
+
+<img src="docs/captures/mobile.png" alt="FLOUSS sur téléphone : accueil, saisie d'une dépense, analyses du mois et calendrier" width="100%">
+
+</div>
+
+FLOUSS est une application web installable (PWA) de suivi des dépenses, en français et en francs CFA. Elle fonctionne sans compte et sans connexion : les données restent sur l'appareil. Un assistant, FLOUSS AI, répond aux questions en langage courant à partir des dépenses réelles.
+
+## Fonctionnalités
+
+| | |
+| --- | --- |
+| **Saisie rapide** | Montant, catégorie, enregistrer. Montants en un geste, description, date et moyen de paiement facultatifs. |
+| **Historique** | Recherche par mot, montant ou moyen de paiement, filtres par période, catégorie et montant. Modification, suppression et annulation. |
+| **Analyses** | Bilan par jour, semaine, mois ou trimestre, comparé à la période précédente au même stade. |
+| **Calendrier** | Chaque jour porte un point, proportionnel à la somme dépensée. |
+| **FLOUSS AI** | Bilans, comparaisons et habitudes sur demande, avec des montants calculés sur l'appareil. |
+| **Hors connexion** | Ajout, modification, historique et analyses fonctionnent sans réseau. |
+| **Sauvegarde** | Export et import JSON, export CSV pour tableur. |
+
+## Aperçu
+
+<div align="center">
+
+<img src="docs/captures/ordinateur.png" alt="Accueil de FLOUSS sur ordinateur" width="100%">
+
+<br><br>
+
+<img src="docs/captures/mobile-suite.png" alt="Historique, assistant FLOUSS AI et mode sombre sur téléphone" width="76%">
+
+<sub>Les dépenses visibles sur ces captures sont des données de démonstration. L'application démarre vide.</sub>
+
+</div>
+
+## Démarrage
 
 Il faut Node.js 22 ou plus récent.
 
 ```bash
-npm install
+git clone https://github.com/Reneghis1999/Flouss.git
+```
+
+```bash
+cd Flouss && npm install
 ```
 
 ```bash
 npm run dev
 ```
 
-L'application s'ouvre sur http://localhost:3000. Le service worker n'est actif qu'en production. Pour tester l'installation et le mode hors connexion :
-
-```bash
-npm run build && npm start
-```
+L'application s'ouvre sur http://localhost:3000. Le service worker n'est actif qu'en production : pour tester l'installation et le mode hors connexion, lance plutôt `npm run build && npm start`.
 
 | Commande | Rôle |
 | --- | --- |
+| `npm run dev` | Serveur de développement |
+| `npm run build` puis `npm start` | Version de production |
 | `npm test` | Tests des calculs, filtres, dates, persistance, sauvegarde et outils IA |
 | `npm run typecheck` | Vérification TypeScript stricte (application, puis service worker) |
 | `npm run lint` | ESLint |
-| `npm run icons` | Régénère les icônes et écrans de démarrage à partir du logo |
+| `npm run icons` | Régénère les icônes, les écrans de lancement et les logos de ce fichier |
 
-## Activer FLOUSS AI
+## FLOUSS AI
 
-Copie `.env.example` vers `.env.local`, puis renseigne :
+L'assistant utilise Claude (Anthropic) ou OpenAI, avec **ta propre clé API**. Sans clé, tout le reste de l'application fonctionne.
 
-| Variable | Valeur |
-| --- | --- |
-| `AI_PROVIDER` | `anthropic` ou `openai` |
-| `AI_API_KEY` | Clé API du fournisseur |
-| `AI_MODEL` | Identifiant du modèle |
-| `AI_BASE_URL` | Facultatif : API compatible, passerelle ou proxy |
+### Configurer la clé Claude
 
-Ces variables sont lues uniquement par la route serveur `/api/ai`. Ne les préfixe jamais par `NEXT_PUBLIC_`. Sans clé, tout fonctionne sauf l'assistant, qui l'indique clairement.
+1. Crée un compte sur la [console Claude](https://platform.claude.com) et ajoute du crédit. Cette facturation est distincte d'un abonnement claude.ai.
+2. Fixe une limite de dépense dans la console, puis [crée une clé API](https://platform.claude.com/keys/api-keys) réservée à FLOUSS.
+3. Enregistre-la **sur le serveur**, jamais dans le code :
+   - en local, copie `.env.example` vers `.env.local` et complète `AI_API_KEY` ;
+   - en ligne, ajoute les variables chez l'hébergeur (voir [Mise en ligne](#mise-en-ligne)).
+4. Redémarre l'application et ouvre FLOUSS AI.
+
+| Variable | Valeur pour Claude | Rôle |
+| --- | --- | --- |
+| `AI_PROVIDER` | `anthropic` | Fournisseur : `anthropic` ou `openai` |
+| `AI_API_KEY` | ta clé | Clé API du fournisseur |
+| `AI_MODEL` | `claude-opus-5-6` | Identifiant du modèle |
+| `AI_BASE_URL` | vide | Facultatif : API compatible, passerelle ou proxy |
+
+`claude-sonnet-5-6` et `claude-haiku-5-5` coûtent moins cher : change `AI_MODEL` pour les essayer. Les prix à jour sont dans la [documentation Claude](https://platform.claude.com/docs/en/about-claude/pricing). Claude Opus 5.6 demande que les échanges soient conservés 30 jours par Anthropic.
+
+### Protéger la clé
+
+- Seule la route serveur `/api/ai` lit la clé. Le navigateur ne la reçoit jamais.
+- Ne la préfixe jamais par `NEXT_PUBLIC_` : elle serait publiée avec l'application.
+- `.env.local` est ignoré par Git. Seul `.env.example`, sans clé, est versionné.
+- Si une clé a fuité, supprime-la dans la console et crée-en une autre. L'effacer d'un commit ne suffit pas.
 
 ### Comment l'assistant calcule
 
-1. L'application envoie la question, les derniers messages et un contexte minimal : date, devise, date de la première dépense, noms des catégories.
-2. Le modèle ne voit aucune dépense. Il demande des analyses : bilan d'une période, comparaison, plus grosses dépenses, évolution, habitudes, recherche.
-3. **L'appareil exécute ces analyses** sur IndexedDB avec le même code que les écrans (`src/services/finance`), puis ne renvoie que le résultat.
-4. Le modèle rédige. Les cartes de chiffres viennent des calculs locaux, jamais du texte du modèle.
-5. Tout montant cité qui ne provient pas d'un calcul est signalé dans la réponse.
+```mermaid
+sequenceDiagram
+    participant A as Appareil
+    participant S as Serveur FLOUSS
+    participant M as Modèle d'IA
+    A->>S: Question et contexte minimal
+    S->>M: Question (la clé est ajoutée ici)
+    M-->>A: Demande une analyse, par exemple le bilan de décembre
+    Note over A: Calcul local sur IndexedDB
+    A->>S: Résultat de l'analyse uniquement
+    S->>M: Résultat
+    M-->>A: Réponse rédigée
+```
 
-Le serveur ne conserve ni question, ni résultat, ni réponse. Les conversations sont enregistrées sur l'appareil et peuvent être effacées dans les paramètres. Rien n'est envoyé avant l'accord de l'utilisateur.
+- **Contexte minimal** : date, devise, date de la première dépense, noms des catégories et derniers messages. L'historique des dépenses n'est jamais envoyé en bloc. Un résultat peut citer quelques dépenses, comme les plus grosses.
+- **Montants fiables** : les calculs utilisent le même code que les écrans (`src/services/finance`). Les cartes de chiffres ne viennent jamais du texte du modèle, et un montant qui ne correspond à aucun calcul est signalé.
+- **Confidentialité** : rien n'est envoyé avant l'accord de l'utilisateur. Le serveur FLOUSS ne conserve aucune conversation ; elles restent sur l'appareil et s'effacent dans les paramètres.
+- **Relais** : avec les modèles Claude récents et sans `AI_BASE_URL`, une question refusée à tort par les filtres du fournisseur est relayée vers un autre modèle Claude (`fallbacks`, dans `src/ai/server/anthropic.ts`).
 
-Avec les modèles Claude récents et sans `AI_BASE_URL`, une question refusée à tort par les filtres du fournisseur est relayée automatiquement vers un autre modèle Claude (`fallbacks`, dans `src/ai/server/anthropic.ts`).
+## Mise en ligne
+
+N'importe quel hébergement Next.js convient. HTTPS est obligatoire pour l'installation et le mode hors connexion. Sur Vercel :
+
+1. Importe le dépôt GitHub dans un nouveau projet.
+2. Dans **Settings → Environment Variables**, ajoute `AI_PROVIDER`, `AI_API_KEY` (type **Secret**) et `AI_MODEL`.
+3. Redéploie : une variable ajoutée ou modifiée ne s'applique qu'aux nouveaux déploiements.
+
+> [!WARNING]
+> La route `/api/ai` n'a pas d'authentification. Elle refuse les requêtes venant d'autres sites et limite le débit par adresse IP, mais le compteur est propre à chaque instance du serveur. Une personne déterminée pourrait donc consommer ton crédit. Garde une limite de dépense chez le fournisseur, et ajoute une authentification avant d'ouvrir l'application au public.
+
+## Données et sauvegarde
+
+**Il n'y a pas de synchronisation entre appareils.** Les données vivent dans le navigateur où elles ont été saisies. Les perdre est possible : effacement des données de navigation, téléphone perdu, ou nettoyage par le navigateur quand l'espace manque.
+
+Dans Paramètres :
+
+- **Exporter une sauvegarde** crée un fichier JSON complet : dépenses, catégories et réglages, avec numéro de version.
+- **Importer une sauvegarde** vérifie tout le fichier avant d'écrire, puis propose d'ajouter ou de remplacer.
+- **Exporter pour tableur** crée un fichier CSV lisible par Excel.
+
+## Hors connexion et mises à jour
+
+À la première visite, le service worker enregistre l'application entière. Elle s'ouvre ensuite depuis l'appareil, avec ou sans réseau. Une nouvelle version se télécharge en arrière-plan et n'est appliquée que lorsque l'utilisateur l'accepte. Les appels à `/api` ne sont jamais mis en cache.
+
+Pour installer l'application sur iPhone : Safari, bouton Partager, « Sur l'écran d'accueil ». iOS ne permet pas de proposer l'installation par un bouton.
 
 ## Architecture
 
@@ -103,28 +201,6 @@ Les jetons sont dans `src/app/globals.css`.
 Le blanc sur `#E63946` n'a pas un contraste suffisant pour les petits textes : les petits boutons rouges utilisent `primary-strong`, et les petits textes rouges `brand-text`. Les couleurs des catégories servent uniquement à les reconnaître, toujours avec une icône et un nom. Police : Geist.
 
 **Le logo** associe un bloc massif et un coup de pinceau. Il est enregistré en tracés dans `src/components/brand/logo-paths.json`, partagé par l'application et par `npm run icons`. Les lettres viennent des polices libres Anton (licence OFL 1.1) et Permanent Marker (licence Apache 2.0), qui ne sont pas embarquées. L'icône de l'application en reprend la première et la dernière lettre.
-
-## Hors connexion et mises à jour
-
-À la première visite, le service worker enregistre l'application entière. Elle s'ouvre ensuite depuis l'appareil, avec ou sans réseau. Une nouvelle version se télécharge en arrière-plan et n'est appliquée que lorsque l'utilisateur l'accepte. Les appels à `/api` ne sont jamais mis en cache.
-
-Pour installer l'application sur iPhone : Safari, bouton Partager, « Sur l'écran d'accueil ». iOS ne permet pas de proposer l'installation par un bouton.
-
-## Données et sauvegarde
-
-**Il n'y a pas de synchronisation entre appareils.** Les données vivent dans le navigateur où elles ont été saisies. Les perdre est possible : effacement des données de navigation, téléphone perdu, ou nettoyage par le navigateur quand l'espace manque.
-
-Dans Paramètres :
-
-- **Exporter une sauvegarde** crée un fichier JSON complet : dépenses, catégories et réglages, avec numéro de version.
-- **Importer une sauvegarde** vérifie tout le fichier avant d'écrire, puis propose d'ajouter ou de remplacer.
-- **Exporter pour tableur** crée un fichier CSV lisible par Excel.
-
-## Mise en ligne
-
-N'importe quel hébergement Next.js convient. HTTPS est obligatoire pour l'installation et le mode hors connexion.
-
-**Avant d'ouvrir l'application au public avec une clé d'IA** : la route `/api/ai` n'a pas d'authentification. Elle refuse les requêtes venant d'autres sites et limite le débit par adresse IP, mais le compteur est propre à chaque instance du serveur. Quelqu'un de déterminé pourrait donc consommer ton crédit. Fixe un plafond de dépense chez le fournisseur, et ajoute une authentification pour un vrai service.
 
 ## Vers un service multi-utilisateurs
 

@@ -12,8 +12,8 @@ const CHARCOAL = "#20242C";
 // Mêmes tracés que le logo affiché dans l'application.
 const { wordmark, monogram } = JSON.parse(await readFile(path.join(root, "src/components/brand/logo-paths.json"), "utf8"));
 
-const draw = ({ block, brush }) => `<g stroke-linejoin="round">
-    <path fill="${WHITE}" stroke="${WHITE}" stroke-width="3" d="${block}"/>
+const draw = ({ block, brush }, letter = WHITE) => `<g stroke-linejoin="round">
+    <path fill="${letter}" stroke="${letter}" stroke-width="3" d="${block}"/>
     <path fill="${RED}" stroke="${RED}" stroke-width="1.5" d="${brush}"/>
   </g>`;
 
@@ -27,6 +27,9 @@ function icon(size, { radius = 0, scale = 0.74 } = {}) {
   </svg>`);
 }
 
+const wordmarkFile = (letter) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${wordmark.viewBox}" role="img" aria-label="FLOUSS">${draw(wordmark, letter)}</svg>\n`;
+
 const wordmarkImage = (width) =>
   sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" viewBox="${wordmark.viewBox}">${draw(wordmark)}</svg>`)).png().toBuffer();
 
@@ -39,7 +42,7 @@ function shortcut(glyph) {
 
 const png = (svg, file) => sharp(svg).png({ compressionLevel: 9 }).toFile(path.join(root, file));
 
-await Promise.all(["public/icons", "public/splash"].map((dir) => mkdir(path.join(root, dir), { recursive: true })));
+await Promise.all(["public/icons", "public/splash", "docs"].map((dir) => mkdir(path.join(root, dir), { recursive: true })));
 
 await Promise.all([
   png(icon(192, { radius: 14 }), "public/icons/icon-192.png"),
@@ -52,6 +55,9 @@ await Promise.all([
   png(icon(48, { radius: 14, scale: 0.82 }), "public/icons/favicon-48.png"),
   png(shortcut('<path d="M12 5v14M5 12h14"/>'), "public/icons/shortcut-add.png"),
   png(shortcut('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'), "public/icons/shortcut-history.png"),
+  // Logo du README, selon le thème de GitHub.
+  writeFile(path.join(root, "docs/logo-clair.svg"), wordmarkFile(CHARCOAL)),
+  writeFile(path.join(root, "docs/logo-sombre.svg"), wordmarkFile(WHITE)),
   writeFile(path.join(root, "public/favicon.svg"), icon(64, { radius: 14, scale: 0.82 }).toString().replace(/\n\s*/g, "")),
 ]);
 
