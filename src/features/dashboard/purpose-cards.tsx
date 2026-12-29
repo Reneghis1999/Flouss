@@ -2,7 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTransactionSheet } from "@/features/transactions/transaction-sheet";
 import { useAppData } from "@/hooks/use-app-data";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,6 @@ const TONES = {
   red: { card: "bg-primary-strong", accent: "fill-ink stroke-ink" },
   ink: { card: "bg-ink", accent: "fill-primary stroke-primary" },
 } as const;
-type Tone = keyof typeof TONES;
 
 /** Dessins de 64 sur 80, avec toujours la pièce de la marque. */
 const DRAWINGS = {
@@ -73,75 +72,164 @@ const DRAWINGS = {
 const action =
   "mt-1 block text-left text-[clamp(0.875rem,3.9vw,0.9375rem)] font-medium outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:outline-2 focus-visible:after:-outline-offset-4 focus-visible:after:outline-white";
 
-function Card({ tone, drawing, title, children }: { tone: Tone; drawing: keyof typeof DRAWINGS; title: string; children: ReactNode }) {
+interface Purpose {
+  tone: keyof typeof TONES;
+  drawing: keyof typeof DRAWINGS;
+  title: string;
+  label: string;
+  /** Une page à ouvrir, ou un geste à faire sur place. */
+  to: string | (() => void);
+}
+
+function Card({ card, copy = false }: { card: Purpose; copy?: boolean }) {
+  const tone = TONES[card.tone];
+  const label = (
+    <>
+      {card.label}
+      <ChevronRight className="mb-0.5 ml-0.5 inline size-4" aria-hidden />
+    </>
+  );
   return (
     <li
-      // Au clavier, la carte atteinte vient au centre : sinon seul son bord se verrait.
+      inert={copy}
+      aria-hidden={copy || undefined}
+      // Au clavier, la carte atteinte vient à l'écran.
       onFocus={(event) => {
-        if (event.target.matches(":focus-visible")) event.currentTarget.scrollIntoView({ inline: "center", block: "nearest" });
+        if (event.target.matches(":focus-visible")) event.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: "instant" });
       }}
-      className={cn(
-        "relative isolate flex w-[88%] shrink-0 snap-center items-center gap-3 overflow-hidden rounded-2xl p-4 text-white max-[359px]:w-[94%] sm:w-auto sm:pr-6",
-        TONES[tone].card,
-      )}
+      className={cn("relative isolate flex w-full shrink-0 snap-center items-center gap-3 overflow-hidden px-4 pt-4 pb-8 sm:px-5", tone.card)}
     >
       <svg viewBox="0 0 358 112" preserveAspectRatio="xMaxYMid slice" className="absolute inset-0 -z-10 size-full" aria-hidden>
         <circle cx="330" cy="10" r="96" className="fill-white/10" />
         <circle cx="300" cy="120" r="64" className="fill-white/10" />
       </svg>
       <div className="min-w-0 flex-1">
-        <h3 className="text-[1.0625rem] leading-snug font-bold">{title}</h3>
-        {children}
+        <h3 className="text-[1.0625rem] leading-snug font-bold">{card.title}</h3>
+        {typeof card.to === "string" ? (
+          <Link href={card.to} className={action}>
+            {label}
+          </Link>
+        ) : (
+          <button type="button" onClick={card.to} className={action}>
+            {label}
+          </button>
+        )}
       </div>
       <svg viewBox="0 0 64 80" className="h-20 w-16 shrink-0" aria-hidden>
-        {DRAWINGS[drawing](TONES[tone].accent)}
+        {DRAWINGS[card.drawing](tone.accent)}
       </svg>
     </li>
   );
 }
 
-function Arrow() {
-  return <ChevronRight className="mb-0.5 ml-0.5 inline size-4" aria-hidden />;
-}
+/** Le temps de lire une carte sans se presser. */
+const DELAY = 5000;
 
 /**
- * À quoi sert FLOUSS, en quatre cartes toujours présentes sur l'accueil.
- * À faire glisser sur téléphone, où le bord de la suivante dépasse ; toutes visibles sur un écran plus large.
+ * À quoi sert FLOUSS : une seule carte sur l'accueil, où quatre se succèdent toutes seules.
+ * Le doigt peut aussi les faire glisser. Rien n'avance sous un doigt, une souris ou le clavier, ni si le
+ * téléphone demande moins d'animations.
  */
-export function PurposeCards({ className }: { className?: string }) {
+export function PurposeCards() {
   const { savingsGoals, budgets } = useAppData();
   const { openNew } = useTransactionSheet();
+  const cards: Purpose[] = [
+    {
+      tone: "red",
+      drawing: "savings",
+      title: "Et si tu mettais un peu de côté ?",
+      label: savingsGoals.length ? "Voir mon épargne" : "Créer mon épargne",
+      to: "/epargne",
+    },
+    { tone: "ink", drawing: "analytics", title: "Vois où part ton argent", label: "Voir mes analyses", to: "/analyses" },
+    {
+      tone: "red",
+      drawing: "budget",
+      title: "Fixe un budget à ne pas dépasser",
+      label: budgets.length ? "Voir mes budgets" : "Créer un budget",
+      to: "/budgets",
+    },
+    { tone: "ink", drawing: "note", title: "Note tout, même sans connexion", label: "Ajouter une dépense", to: () => openNew() },
+  ];
+  const count = cards.length;
+
+  const frame = useRef<HTMLElement>(null);
+  const track = useRef<HTMLUListElement>(null);
+  const touched = useRef(false);
+  const settling = useRef<number>(undefined);
+  const [index, setIndex] = useState(0);
+  const [stopped, setStopped] = useState(false);
+
+  const show = (card: number) => track.current?.scrollTo({ left: card * track.current.clientWidth });
+
+  /** Après la quatrième vient une copie de la première : une fois posée, on reprend au début sans que rien ne bouge. */
+  const settle = () => {
+    window.clearTimeout(settling.current);
+    settling.current = window.setTimeout(() => {
+      const list = track.current;
+      if (list && !touched.current && Math.round(list.scrollLeft / list.clientWidth) === count) list.scrollTo({ left: 0, behavior: "instant" });
+    }, 120);
+  };
+  useEffect(() => () => window.clearTimeout(settling.current), []);
+
+  // Repart de zéro à chaque carte : celle qu'on vient d'amener au doigt reste aussi longtemps que les autres.
+  useEffect(() => {
+    if (stopped) return;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mouse = window.matchMedia("(hover: hover)");
+    const timer = window.setInterval(() => {
+      const list = track.current;
+      if (!list || calm.matches || document.hidden || touched.current) return;
+      if (frame.current?.querySelector(":focus-visible") || (mouse.matches && frame.current?.matches(":hover"))) return;
+      list.scrollTo({ left: (index + 1) * list.clientWidth });
+    }, DELAY);
+    return () => window.clearInterval(timer);
+  }, [index, stopped]);
+
+  const release = () => {
+    touched.current = false;
+    settle();
+  };
+
   return (
-    <section aria-labelledby="utilite" className={className}>
+    <section ref={frame} aria-labelledby="utilite" className="relative overflow-hidden rounded-2xl text-white">
       <h2 id="utilite" className="sr-only">
         À quoi sert FLOUSS
       </h2>
-      <ul className="scrollbar-none relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0">
-        <Card tone="red" drawing="savings" title="Et si tu mettais un peu de côté ?">
-          <Link href="/epargne" className={action}>
-            {savingsGoals.length ? "Voir mon épargne" : "Créer mon épargne"}
-            <Arrow />
-          </Link>
-        </Card>
-        <Card tone="ink" drawing="analytics" title="Vois où part ton argent">
-          <Link href="/analyses" className={action}>
-            Voir mes analyses
-            <Arrow />
-          </Link>
-        </Card>
-        <Card tone="red" drawing="budget" title="Fixe un budget à ne pas dépasser">
-          <Link href="/budgets" className={action}>
-            {budgets.length ? "Voir mes budgets" : "Créer un budget"}
-            <Arrow />
-          </Link>
-        </Card>
-        <Card tone="ink" drawing="note" title="Note tout, même sans connexion">
-          <button type="button" onClick={() => openNew()} className={action}>
-            Ajouter une dépense
-            <Arrow />
-          </button>
-        </Card>
+      <ul
+        ref={track}
+        onScroll={(event) => {
+          const { scrollLeft, clientWidth } = event.currentTarget;
+          if (clientWidth) setIndex(Math.round(scrollLeft / clientWidth) % count);
+          settle();
+        }}
+        onTouchStart={() => {
+          touched.current = true;
+        }}
+        onTouchEnd={release}
+        onTouchCancel={release}
+        className="scrollbar-none relative flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth motion-reduce:scroll-auto"
+      >
+        {cards.map((card) => (
+          <Card key={card.title} card={card} />
+        ))}
+        <Card card={cards[0]} copy />
       </ul>
+      {/* Pour l'œil et la souris : au clavier, chaque carte s'atteint directement. */}
+      <div aria-hidden className="absolute bottom-1 left-3 flex sm:left-4">
+        {cards.map((card, position) => (
+          <button key={card.title} type="button" tabIndex={-1} onClick={() => show(position)} className="grid h-6 min-w-6 place-items-center">
+            <span className={cn("h-1.5 rounded-full bg-white transition-[width,opacity]", position === index ? "w-4" : "w-1.5 opacity-50")} />
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => setStopped(!stopped)}
+        className="sr-only rounded-full bg-white text-sm font-semibold text-ink outline-none focus-visible:not-sr-only focus-visible:absolute focus-visible:right-2 focus-visible:bottom-2 focus-visible:px-3 focus-visible:py-1.5"
+      >
+        {stopped ? "Reprendre le défilement" : "Arrêter le défilement"}
+      </button>
     </section>
   );
 }

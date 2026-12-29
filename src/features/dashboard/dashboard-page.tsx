@@ -129,8 +129,8 @@ function Dashboard() {
           </ul>
         </section>
         <Notices />
+        <PurposeCards />
       </div>
-      <PurposeCards className="min-w-0 lg:col-span-2" />
     </div>
   );
 }
