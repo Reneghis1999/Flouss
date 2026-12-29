@@ -113,7 +113,6 @@ export interface Settings {
   welcomedAt: number | null;
   installDismissedAt: number | null;
   backupReminderDismissedAt: number | null;
-  savingsHintDismissedAt: number | null;
 }
 
 export interface Conversation {

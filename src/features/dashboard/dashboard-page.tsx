@@ -21,6 +21,7 @@ import { buildDashboard, getPeriod } from "@/services/finance";
 import { formatWeekday } from "@/utils/dates";
 import { Accounts, type HomePeriod } from "./accounts";
 import { Notices } from "./notices";
+import { PurposeCards } from "./purpose-cards";
 import { Shortcuts } from "./shortcuts";
 
 /** Sur téléphone, l'accueil tient sur un écran. La barre latérale laisse plus de place à l'ordinateur. */
@@ -100,6 +101,7 @@ function Dashboard() {
           Un café, un zem, une recharge : même 100 francs comptent. Il suffit d&apos;un montant.
         </EmptyState>
         <Notices />
+        <PurposeCards />
       </div>
     );
   }
@@ -128,6 +130,7 @@ function Dashboard() {
         </section>
         <Notices />
       </div>
+      <PurposeCards className="min-w-0 lg:col-span-2" />
     </div>
   );
 }
