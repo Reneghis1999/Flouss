@@ -22,6 +22,10 @@ const PERIODS = [
 export type HomePeriod = (typeof PERIODS)[number]["value"];
 
 const cell = "focus-ring min-w-0 rounded-xl px-2 py-1.5 text-center transition-colors hover:bg-foreground/5";
+/** Nettement plus petits que le montant du haut : lui seul doit sauter aux yeux. */
+const cellLabel = "text-xs text-muted-foreground lg:text-sm";
+const cellValue = "mt-0.5 font-semibold tracking-tight";
+const CELL_FIT = "0.9375rem";
 
 /** Un montant au centre, son œil à droite, une ligne d'explication et deux chiffres. */
 function Slide({
@@ -57,7 +61,7 @@ function Slide({
         <HideAmountsButton />
       </div>
       <p className="mt-0.5 text-[0.8125rem] leading-snug text-muted-foreground">{note}</p>
-      <div className="mx-auto mt-2 grid w-full max-w-sm grid-cols-2 gap-x-3 bg-[linear-gradient(var(--input),var(--input))] bg-[length:1px_60%] bg-center bg-no-repeat">{children}</div>
+      <div className="mx-auto mt-4 grid w-full max-w-72 grid-cols-2 gap-x-6 lg:max-w-sm">{children}</div>
     </section>
   );
 }
@@ -76,13 +80,13 @@ function Flow({ type, value, preset }: { type: TransactionType; value: number; p
       }}
       className={cell}
     >
-      <span className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
-        <span aria-hidden className={cn("grid size-5 shrink-0 place-items-center rounded-full text-white", income ? "bg-income" : "bg-primary")}>
-          <Icon className="size-3.5" strokeWidth={3} />
+      <span className={cn("flex items-center justify-center gap-1.5", cellLabel)}>
+        <span aria-hidden className={cn("grid size-4 shrink-0 place-items-center rounded-full text-white", income ? "bg-income" : "bg-primary")}>
+          <Icon className="size-3" strokeWidth={3} />
         </span>
         {income ? "Revenus" : "Dépenses"}
       </span>
-      <AnimatedAmount value={value} signed fit="1.0625rem" className="mt-0.5 font-bold tracking-tight" />
+      <AnimatedAmount value={value} signed fit={CELL_FIT} className={cellValue} />
       <span className="sr-only">Voir dans l&apos;historique</span>
     </button>
   );
@@ -149,12 +153,12 @@ function SavingsSlide() {
       }
     >
       <Link href="/epargne" className={cell}>
-        <span className="block text-sm text-muted-foreground">Ce mois-ci</span>
-        <AnimatedAmount value={month} signed fit="1.0625rem" className="mt-0.5 font-bold tracking-tight" />
+        <span className={cn("block", cellLabel)}>Ce mois-ci</span>
+        <AnimatedAmount value={month} signed fit={CELL_FIT} className={cellValue} />
       </Link>
       <Link href="/epargne" className={cell}>
-        <span className="block truncate text-sm text-muted-foreground">{next?.goal.name ?? "Objectifs"}</span>
-        <span className="mt-0.5 block text-[1.0625rem] font-bold tracking-tight">
+        <span className={cn("block truncate", cellLabel)}>{next?.goal.name ?? "Objectifs"}</span>
+        <span className={cn("block text-[0.9375rem]", cellValue)}>
           {next ? <GoalShare progress={next} /> : goals.length || "À créer"}
         </span>
       </Link>
