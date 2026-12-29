@@ -51,6 +51,7 @@ import { CategoryRanking } from "./category-ranking";
 import { ExpenseReport } from "./expense-report";
 import { FlowSummary } from "./flow-summary";
 import { InsightsPanel } from "./insights-panel";
+import { ShareStatement } from "./share-statement";
 import { PREVIOUS } from "./variation-text";
 
 /** « 28/12 » */
@@ -288,7 +289,9 @@ function Analytics() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-x-8">
         <div className="space-y-6">
           <FlowSummary flows={flows} />
-          {flows.count === 0 && (
+          {flows.count > 0 ? (
+            <ShareStatement period={period} />
+          ) : (
             <p className="rounded-2xl border bg-card p-5 text-muted-foreground">Aucune transaction notée sur cette période.</p>
           )}
           {isCurrent && <InsightsPanel />}

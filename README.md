@@ -31,10 +31,11 @@ FLOUSS est une application web installable (PWA) de suivi des revenus et des dé
 | **Solde théorique** | Revenus moins dépenses, pour aujourd'hui, la semaine, le mois ou l'année. |
 | **Historique** | Revenus et dépenses ensemble ou séparés. Recherche par mot, montant ou mode, filtres par période, catégorie et montant. Modification, suppression et annulation. |
 | **Analyses** | Revenus face aux dépenses, évolution du solde, répartitions, moyennes, plus gros montants et observations, du jour à l'année. |
+| **Bilan PDF** | La période affichée dans Analyses, dans un fichier à garder, à imprimer ou à envoyer : totaux, catégories, budgets, épargne et, au choix, la liste des transactions. |
 | **Épargne** | Mettre de côté et retirer, avec ou sans objectif : somme visée, chemin parcouru et historique. |
 | **Budgets** | Une limite par mois et par catégorie : prévu, dépensé, restant et part consommée. |
 | **Calendrier** | Chaque jour porte un point, proportionnel à la somme dépensée ; un anneau vert signale une entrée d'argent. |
-| **Hors connexion** | Ajout, modification, historique et analyses fonctionnent sans réseau. |
+| **Hors connexion** | Ajout, modification, historique, analyses et bilan PDF fonctionnent sans réseau. |
 | **Sauvegarde** | Export et import JSON, export CSV pour tableur. |
 
 ### Le solde théorique
@@ -54,6 +55,10 @@ Mettre de côté n'est ni une dépense ni un revenu : l'argent t'appartient touj
 <br><br>
 
 <img src="docs/captures/mobile-suite.png" alt="Saisie d'un revenu, historique, budgets et calendrier sur téléphone" width="100%">
+
+<br><br>
+
+<img src="docs/captures/bilan.png" alt="Panneau « Partager mon bilan » et les deux premières pages du fichier PDF" width="100%">
 
 <sub>Les revenus, dépenses et montants d'épargne visibles sur ces captures sont des données de démonstration. L'application démarre vide.</sub>
 
@@ -85,6 +90,7 @@ L'application s'ouvre sur http://localhost:3000. Le service worker n'est actif q
 | `npm run typecheck` | Vérification TypeScript stricte (application, puis service worker) |
 | `npm run lint` | ESLint |
 | `npm run icons` | Régénère les icônes et les écrans de lancement à partir du logo |
+| `python scripts/generate-pdf-fonts.py` | Régénère la police réduite du bilan PDF (demande `fonttools`) |
 
 ## FLOUSS AI
 
@@ -170,6 +176,8 @@ Dans Paramètres :
 - **Importer une sauvegarde** vérifie tout le fichier avant d'écrire, puis propose d'ajouter ou de remplacer. Les sauvegardes faites avant l'arrivée des revenus restent lisibles.
 - **Exporter pour tableur** crée un fichier CSV lisible par Excel : date, type, montant, catégorie, description et mode.
 
+Le **bilan PDF** (Analyses, « Partager mon bilan ») se crée lui aussi sur l'appareil : rien ne passe par un serveur. C'est une photo de la période, à lire ou à envoyer. Il ne remplace pas une sauvegarde : FLOUSS ne peut pas en relire les données.
+
 ## Hors connexion et mises à jour
 
 À la première visite, le service worker enregistre l'application entière. Elle s'ouvre ensuite depuis l'appareil, avec ou sans réseau. Une nouvelle version se télécharge en arrière-plan et n'est appliquée que lorsque l'utilisateur l'accepte. Les appels à `/api` ne sont jamais mis en cache.
@@ -183,7 +191,7 @@ src/
   app/          Routes Next.js : une page par écran, /api/ai, manifeste, service worker
   features/     Écrans et logique d'interface, un dossier par fonctionnalité
   components/   ui (shadcn/ui), common, charts, layout, brand
-  services/     Règles métier : transactions, budgets, épargne, catégories, réglages, sauvegarde
+  services/     Règles métier : transactions, budgets, épargne, catégories, réglages, sauvegarde, bilan PDF
     finance/    Tous les calculs : périodes, totaux, solde, budgets, épargne, filtres, observations
   database/     Schéma IndexedDB (Dexie), données initiales, messages d'erreur
   ai/           Protocole, outils exécutés sur l'appareil, vérification des montants
