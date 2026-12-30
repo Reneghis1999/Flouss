@@ -3,6 +3,7 @@
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import { InstallInvite } from "@/features/install/install-invite";
 import { TransactionSheetProvider } from "@/features/transactions/transaction-sheet";
 import { AppDataProvider } from "@/hooks/use-app-data";
 import { ServiceWorkerManager } from "@/pwa/service-worker-manager";
@@ -31,6 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </main>
           </div>
           <BottomNav />
+          <InstallInvite />
           <Toaster />
         </TransactionSheetProvider>
       </AppDataProvider>

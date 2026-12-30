@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS: Settings = {
   aiConsentAt: null,
   welcomedAt: null,
   installDismissedAt: null,
+  installedAt: null,
   backupReminderDismissedAt: null,
 };
 

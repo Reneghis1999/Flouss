@@ -203,11 +203,11 @@ function AppSection() {
       </div>
       <div className="mt-4 border-t pt-4">
         {install === "installed" && <p className="text-muted-foreground">FLOUSS est installée sur cet appareil.</p>}
-        {(install === "available" || install === "ios") && (
+        {install !== "installed" && install !== "unsupported" && (
           <Button
             variant="secondary"
             size="lg"
-            onClick={() => (install === "ios" ? setHelpOpen(true) : void promptInstall())}
+            onClick={() => (install === "available" ? void promptInstall() : setHelpOpen(true))}
           >
             Installer sur cet appareil
           </Button>

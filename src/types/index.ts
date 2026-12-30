@@ -112,6 +112,8 @@ export interface Settings {
   aiConsentAt: number | null;
   welcomedAt: number | null;
   installDismissedAt: number | null;
+  /** Vue ouverte comme une application sur cet appareil. Sur iPhone, l'onglet Safari ne peut pas le savoir. */
+  installedAt: number | null;
   backupReminderDismissedAt: number | null;
 }
 

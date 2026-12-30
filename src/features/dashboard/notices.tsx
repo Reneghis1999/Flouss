@@ -5,9 +5,8 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { attempt } from "@/components/common/notify";
 import { Button } from "@/components/ui/button";
-import { InstallHelp } from "@/features/settings/install-help";
 import { useAppData } from "@/hooks/use-app-data";
-import { promptInstall, useInstallState } from "@/pwa/install";
+import { isPhone, promptInstall, useInstallState } from "@/pwa/install";
 import { saveSettings } from "@/services/settings";
 import type { Settings } from "@/types";
 
@@ -50,31 +49,8 @@ function Notice({
 export function Notices() {
   const { settings, transactions } = useAppData();
   const install = useInstallState();
-  const [helpOpen, setHelpOpen] = useState(false);
   // L'heure d'ouverture suffit : inutile de réévaluer un rappel à chaque affichage.
   const [now] = useState(() => Date.now());
-
-  // Sur iPhone, l'application installée repart de zéro : mieux vaut l'installer avant d'y noter quoi que ce soit.
-  if (settings.installDismissedAt === null && install === "ios") {
-    return (
-      <>
-        <Notice
-          icon={Smartphone}
-          title={transactions.length ? "Installe FLOUSS sur ton écran d'accueil" : "Installe FLOUSS avant de commencer"}
-          dismissKey="installDismissedAt"
-          action={
-            <Button variant="secondary" className="bg-background" onClick={() => setHelpOpen(true)}>
-              Voir comment faire
-            </Button>
-          }
-        >
-          Dans Safari, l&apos;iPhone peut effacer tes données après 7 jours sans visite. L&apos;application installée garde
-          les siennes à part.
-        </Notice>
-        <InstallHelp open={helpOpen} onOpenChange={setHelpOpen} />
-      </>
-    );
-  }
 
   if (settings.welcomedAt === null) {
     return (
@@ -89,11 +65,12 @@ export function Notices() {
     );
   }
 
-  if (settings.installDismissedAt === null && transactions.length >= 3 && install === "available") {
+  // Sur téléphone, une fenêtre s'en charge à l'ouverture (`InstallInvite`).
+  if (settings.installDismissedAt === null && transactions.length >= 3 && install === "available" && !isPhone()) {
     return (
       <Notice
         icon={Smartphone}
-        title="Installe FLOUSS sur ton écran d'accueil"
+        title="Installe FLOUSS sur ton ordinateur"
         dismissKey="installDismissedAt"
         action={
           <Button variant="secondary" className="bg-background" onClick={() => void promptInstall()}>

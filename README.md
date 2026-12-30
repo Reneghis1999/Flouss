@@ -168,7 +168,7 @@ Les données sont liées à **l'adresse exacte** et au navigateur. Si elles semb
 
 - **L'adresse** : `localhost:3000`, `localhost:3001` et chaque nouvelle adresse de préversion ont chacune leurs propres données. Utilise toujours la même.
 - **Le navigateur** : Chrome et Safari ne partagent rien. En navigation privée, tout est effacé à la fermeture.
-- **L'iPhone** : l'application installée et l'onglet Safari gardent des données séparées, et Safari peut effacer celles d'un site après 7 jours sans visite. Installe FLOUSS avant d'y noter tes dépenses ; l'accueil le rappelle.
+- **L'iPhone** : l'application installée et l'onglet Safari gardent des données séparées, et Safari peut effacer celles d'un site après 7 jours sans visite. Installe FLOUSS avant d'y noter tes dépenses ; une fenêtre le rappelle à l'ouverture.
 
 Dans Paramètres :
 
@@ -181,6 +181,8 @@ Le **bilan PDF** (Analyses, « Partager mon bilan ») se crée lui aussi sur l'a
 ## Hors connexion et mises à jour
 
 À la première visite, le service worker enregistre l'application entière. Elle s'ouvre ensuite depuis l'appareil, avec ou sans réseau. Une nouvelle version se télécharge en arrière-plan et n'est appliquée que lorsque l'utilisateur l'accepte. Les appels à `/api` ne sont jamais mis en cache.
+
+Sur téléphone, une fenêtre propose l'installation à l'ouverture, une fois par jour tant que l'application n'est pas installée. Sur Android, elle a un bouton « Installer » dès que le navigateur le permet (Chrome attend souvent un premier toucher et 30 secondes de visite) ; sinon elle montre le chemin dans le menu.
 
 Pour installer l'application sur iPhone : Safari, bouton Partager, « Sur l'écran d'accueil ». iOS ne permet pas de proposer l'installation par un bouton.
 
