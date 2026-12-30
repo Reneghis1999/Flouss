@@ -7,7 +7,7 @@
  * Design system FLOUSS : l'encre et la pièce.
  * Blanc   #FFFFFF : le fond, partout.
  * Encre   #20242C : le texte, les montants, les choix sélectionnés, et la carte du chiffre principal de chaque écran (`Hero`).
- * Rouge   #E63946 : la pièce de la marque, l'action principale et les alertes. Jamais un montant ordinaire :
+ * Rouge   #E63946 : la pièce de la marque, l'action principale, les invitations de l'accueil et les alertes. Jamais un montant ordinaire :
  *                   s'il est rouge, c'est qu'il faut le regarder. Dans les graphiques, il dessine l'argent dépensé.
  * Vert    #0B8A5A : l'argent reçu, et rien d'autre. Toujours accompagné d'un signe ou d'un mot.
  * Gris    #F4F5F7 : les champs, les pastilles, les raccourcis et les boutons secondaires.

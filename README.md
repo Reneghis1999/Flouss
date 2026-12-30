@@ -25,7 +25,7 @@ FLOUSS est une application web installable (PWA) de suivi des revenus et des dé
 
 | Fonction | Ce qu'elle permet |
 | --- | --- |
-| **Accueil** | L'essentiel sur un écran : le solde et la part déjà dépensée, l'épargne d'un glissement du doigt (à côté sur ordinateur), huit raccourcis et les dernières transactions. Une pastille signale les budgets dépassés. En bas, une carte où quatre messages défilent dit à quoi sert FLOUSS et mène à la bonne page. |
+| **Accueil** | L'essentiel sur un écran : le solde et la part déjà dépensée, l'épargne d'un glissement du doigt (à côté sur ordinateur), huit raccourcis et les dernières transactions. Une pastille signale les budgets dépassés. En bas, quatre cartes défilent une à une, avec un bouton pause : elles disent à quoi sert FLOUSS et mènent à la bonne page. |
 | **Dépenses** | Un montant suffit. La catégorie se choisit d'un geste ; date, description et mode de paiement sont facultatifs. |
 | **Revenus** | Un montant et une source : salaire, freelance, client, aide familiale… Une page dédiée montre le total, les sources et l'historique des entrées. |
 | **Solde théorique** | Revenus moins dépenses, pour aujourd'hui, la semaine, le mois ou l'année. |
@@ -226,7 +226,7 @@ Les jetons sont dans `src/app/globals.css`.
 
 | Couleur | Rôle |
 | --- | --- |
-| Rouge `#E63946` | L'action principale, la pièce et les alertes. Dans les graphiques et le bilan PDF, l'argent dépensé |
+| Rouge `#E63946` | L'action principale, les invitations de l'accueil, la pièce et les alertes. Dans les graphiques et le bilan PDF, l'argent dépensé |
 | Vert `#0B8A5A` | L'argent reçu, et rien d'autre |
 | Blanc `#FFFFFF` | Le fond, partout. Les cartes s'en détachent par un filet |
 | Encre `#20242C` | Le texte, les montants, les choix sélectionnés et la carte du chiffre principal |
