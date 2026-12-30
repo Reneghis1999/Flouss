@@ -94,12 +94,14 @@ function DisplaySection() {
 
 function SectionLink({ href, icon: Icon, label, count }: { href: string; icon: LucideIcon; label: string; count: number }) {
   return (
-    <Link href={href} className="focus-ring -mx-2 flex min-h-14 items-center gap-3 rounded-xl border-t px-2 hover:bg-accent">
-      <Icon className="size-5 text-muted-foreground" aria-hidden />
-      <span className="flex-1 font-medium">{label}</span>
-      <span className="text-muted-foreground">{count}</span>
-      <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
-    </Link>
+    <div className="border-t py-1 last:pb-0">
+      <Link href={href} className="focus-ring -mx-2 flex min-h-12 items-center gap-3 rounded-xl px-2 transition-colors hover:bg-accent">
+        <Icon className="size-5 text-muted-foreground" aria-hidden />
+        <span className="flex-1 font-medium">{label}</span>
+        <span className="text-muted-foreground">{count}</span>
+        <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
+      </Link>
+    </div>
   );
 }
 

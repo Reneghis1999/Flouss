@@ -62,7 +62,7 @@ export function ExpenseReport({ overview }: { overview: PeriodOverview }) {
             >
               <span aria-hidden className="mt-[0.7rem] size-2 rounded-full bg-primary" />
               <p className="leading-snug text-muted-foreground">
-                <span className="text-xl font-semibold tracking-tight text-foreground">{line.value}</span> {line.text}
+                <span className="font-display text-[1.375rem] font-bold text-foreground">{line.value}</span> {line.text}
               </p>
             </motion.li>
           ))}

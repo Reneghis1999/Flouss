@@ -15,7 +15,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <LogoMark />
-      <span className="text-xl font-bold tracking-tight">{APP_NAME}</span>
+      <span className="font-display text-2xl leading-none font-bold">{APP_NAME}</span>
     </span>
   );
 }

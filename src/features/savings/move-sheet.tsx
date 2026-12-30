@@ -115,7 +115,7 @@ export function MoveSheet({
               enterKeyHint="done"
               aria-invalid={Boolean(error)}
               aria-describedby={error ? `${id}-error` : undefined}
-              className="w-full min-w-0 bg-transparent text-5xl font-bold tracking-tight outline-none placeholder:text-input"
+              className="w-full min-w-0 bg-transparent font-display text-[3.25rem] leading-tight font-bold tracking-tight outline-none placeholder:text-input"
             />
             <span className="text-xl font-semibold text-muted-foreground">
               {currencyLabel({ currency: settings.currency, notation: "short" })}

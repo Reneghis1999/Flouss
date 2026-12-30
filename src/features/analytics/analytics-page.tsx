@@ -292,7 +292,7 @@ function Analytics() {
           {flows.count > 0 ? (
             <ShareStatement period={period} />
           ) : (
-            <p className="rounded-2xl border bg-card p-5 text-muted-foreground">Aucune transaction notée sur cette période.</p>
+            <p className="rounded-2xl bg-secondary p-5 text-muted-foreground">Aucune transaction notée sur cette période.</p>
           )}
           {isCurrent && <InsightsPanel />}
           <FlowComparison ledger={ledger} period={period} />
@@ -324,11 +324,11 @@ function Analytics() {
           )}
           {period.kind === "day" && flows.count > 0 && (
             <section>
-              <h2 className="mb-1 text-[1.0625rem] font-bold tracking-tight">Transactions du jour</h2>
+              <h2 className="mb-1 section-title">Transactions du jour</h2>
               <ul className="-mx-2">
                 {sortTransactions<Transaction>([...periodIncomes, ...overview.expenses]).map((transaction) => (
                   <li key={transaction.id}>
-                    <TransactionRow transaction={transaction} showType />
+                    <TransactionRow transaction={transaction} />
                   </li>
                 ))}
               </ul>

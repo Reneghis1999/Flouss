@@ -96,7 +96,7 @@ export function BudgetSheet({ category, open, onClose }: { category: Category; o
             enterKeyHint="done"
             aria-invalid={error}
             aria-describedby={error ? `${id}-error` : undefined}
-            className="w-full min-w-0 bg-transparent text-4xl font-bold tracking-tight outline-none placeholder:text-input"
+            className="w-full min-w-0 bg-transparent font-display text-[2.75rem] leading-tight font-bold tracking-tight outline-none placeholder:text-input"
           />
           <span className="text-xl font-semibold text-muted-foreground">
             {currencyLabel({ currency: settings.currency, notation: "short" })}

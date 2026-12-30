@@ -83,7 +83,7 @@ function StatementPanel({ period, onDone }: { period: Period; onDone: () => void
   return (
     <div className="flex flex-col gap-5 pb-[env(safe-area-inset-bottom)]">
       <div className="flex items-center gap-4 rounded-2xl border p-4">
-        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-tint text-brand-text">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-secondary">
           <FileText className="size-6" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">

@@ -29,9 +29,9 @@ function DayDetail({ day }: { day: ISODate }) {
   const { income, expense } = flowsIn({ incomes, expenses }, range);
   return (
     <section aria-labelledby="jour-choisi" aria-live="polite">
-      <header className="flex items-end justify-between gap-3 border-b pb-3">
+      <header className="flex items-end justify-between gap-3 border-t pt-6 pb-2 lg:border-t-0 lg:pt-0">
         <div>
-          <h2 id="jour-choisi" className="text-lg font-semibold tracking-tight">
+          <h2 id="jour-choisi" className="section-title">
             {formatRelativeDay(day, today)}
           </h2>
           <p className="flex flex-wrap gap-x-3 text-muted-foreground">
@@ -49,7 +49,7 @@ function DayDetail({ day }: { day: ISODate }) {
       <ul className="-mx-2 pt-1">
         {own.map((transaction) => (
           <li key={transaction.id}>
-            <TransactionRow transaction={transaction} showType />
+            <TransactionRow transaction={transaction} />
           </li>
         ))}
       </ul>
@@ -139,7 +139,7 @@ function Calendar() {
                     <circle cx={DOT_BOX / 2} cy={DOT_BOX / 2} r={DOT_BOX / 2 - 1.5} className="fill-none stroke-chart-income" strokeWidth={3} />
                   )}
                 </svg>
-                <span aria-hidden className="h-4 text-[0.6875rem] leading-4 whitespace-nowrap text-muted-foreground tabular-nums sm:text-xs">
+                <span aria-hidden className="h-4 text-xs leading-4 tracking-tight whitespace-nowrap text-muted-foreground tabular-nums sm:tracking-normal">
                   {total ? money.compact(total) : ""}
                 </span>
               </button>

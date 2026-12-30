@@ -22,13 +22,13 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-accent",
         ghost:
           "hover:bg-accent hover:text-accent-foreground",
-        link: "text-brand-text underline-offset-4 hover:underline",
+        link: "text-foreground underline-offset-4 hover:underline",
       },
       // Au moins 44 px de haut : la taille d'une cible confortable au pouce.
       size: {
         default: "h-11 px-5 has-[>svg]:px-4",
         lg: "h-12 px-6 text-base has-[>svg]:px-5",
-        xl: "h-14 px-6 text-[1.1875rem] font-bold",
+        xl: "h-14 px-6 font-display text-xl font-bold",
         icon: "size-11",
       },
     },

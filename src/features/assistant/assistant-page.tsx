@@ -155,7 +155,7 @@ function Assistant() {
           </ol>
         ) : (
           <div className="space-y-6">
-            <h2 className="pt-2 text-2xl leading-snug font-bold tracking-tight">
+            <h2 className="pt-2 font-display text-[1.75rem] leading-tight font-bold">
               Pose une question sur ton argent, FLOUSS AI la calcule sur tes vraies dépenses.
             </h2>
             {notice}

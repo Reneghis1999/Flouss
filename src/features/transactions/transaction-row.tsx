@@ -9,18 +9,18 @@ import type { Transaction } from "@/types";
 import { formatDayShort, formatRelativeDay } from "@/utils/dates";
 import { useTransactionSheet } from "./transaction-sheet";
 
-/** Une transaction dans une liste. La toucher ouvre sa modification. */
+/**
+ * Une transaction dans une liste. La toucher ouvre sa modification.
+ * Le signe dit si l'argent entre ou sort ; le vert signale une entrée. Une dépense ordinaire n'a rien d'une alerte : elle reste à l'encre.
+ */
 export function TransactionRow({
   transaction,
   showDate = false,
-  showType = false,
   compact = false,
 }: {
   transaction: Transaction;
   showDate?: boolean;
-  /** Dans une liste qui mélange revenus et dépenses : le type s'écrit aussi en toutes lettres. */
-  showType?: boolean;
-  /** Une seule ligne de détail, la date : l'icône dit la catégorie, le signe et la couleur disent le type. */
+  /** Une seule ligne de détail, la date : l'icône dit la catégorie. */
   compact?: boolean;
 }) {
   const { categoryMap, money, today } = useAppData();
@@ -51,10 +51,8 @@ export function TransactionRow({
         )}
       </span>
       <span className="shrink-0 text-right">
-        <span className={cn("block font-semibold tabular-nums", income ? "text-income-text" : "text-brand-text")}>
-          {money.signed(income ? amount : -amount)}
-        </span>
-        <span className={cn(showType ? "block text-sm text-muted-foreground" : "sr-only")}>{TYPE_LABELS[type]}</span>
+        <span className={cn("block font-semibold tabular-nums", income && "text-income-text")}>{money.signed(income ? amount : -amount)}</span>
+        <span className="sr-only">{TYPE_LABELS[type]}</span>
       </span>
       <span className="sr-only">Modifier</span>
     </button>
