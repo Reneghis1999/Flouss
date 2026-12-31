@@ -72,8 +72,8 @@ export function useDictation(onDone: (result: { text: string } | { problem: Dict
       window.clearTimeout(timer);
       recognition.onstart = recognition.onresult = recognition.onerror = recognition.onend = null;
       recognition.abort();
-      if (silent) return;
       setListening(false);
+      if (silent) return;
       done.current(heard ? { text: heard } : { problem });
     };
     const finishIn = (delay: number) => {
@@ -105,5 +105,5 @@ export function useDictation(onDone: (result: { text: string } | { problem: Dict
     }
   }, []);
 
-  return { listening, text, start, stop: useCallback(() => stopRef.current?.(), []) };
+  return { listening, text, start, stop: useCallback(() => stopRef.current?.(), []), cancel: useCallback(() => stopRef.current?.(true), []) };
 }
