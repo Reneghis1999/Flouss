@@ -230,7 +230,7 @@
   }
 }
 
-/* Le bonhomme de FLOUSS AI cligne des yeux et salue ; quand il réfléchit, son regard va et vient. */
+/* Le personnage de FLOUSS AI cligne des yeux et salue ; quand il réfléchit, son regard va et vient. */
 @keyframes avatar-blink {
   0%,
   94%,
@@ -244,10 +244,10 @@
 @keyframes avatar-look {
   0%,
   100% {
-    transform: translateX(-4px);
+    transform: translateX(-1.5px);
   }
   50% {
-    transform: translateX(4px);
+    transform: translateX(1.5px);
   }
 }
 @keyframes avatar-pulse {
@@ -284,7 +284,7 @@
   animation: avatar-pulse 1.4s ease-in-out infinite;
 }
 .avatar-wave {
-  transform-origin: 65px 91px;
+  transform-origin: 77px 91px;
   animation: avatar-wave 5s ease-in-out infinite;
 }
 

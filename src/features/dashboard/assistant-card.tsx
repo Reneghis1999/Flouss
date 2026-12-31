@@ -4,7 +4,7 @@ import { AssistantFigure } from "@/components/brand/assistant-avatar";
 import { AI_ENABLED, AI_NAME } from "@/lib/app";
 import { cn } from "@/lib/utils";
 
-/** Le bonhomme de FLOUSS AI et sa bulle : on le touche pour lui parler. */
+/** Le personnage de FLOUSS AI et sa bulle : on le touche pour lui parler. */
 export function AssistantCard({ className }: { className?: string }) {
   if (!AI_ENABLED) return null;
   return (
