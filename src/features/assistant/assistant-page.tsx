@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAppData } from "@/hooks/use-app-data";
 import { useKeyboardInset } from "@/hooks/use-keyboard-inset";
 import { AI_NAME, AI_SIGNATURE } from "@/lib/app";
-import { saveSettings } from "@/services/settings";
+import { hasAIConsent, saveSettings } from "@/services/settings";
 import { Composer } from "./composer";
 import { ConversationsSheet } from "./conversations-sheet";
 import { AssistantBubble, FailureBubble, PendingBubble, UserBubble } from "./messages";
@@ -60,6 +60,10 @@ function Consent({ provider }: { provider: string }) {
           Ta question, les derniers messages de la conversation et les chiffres nécessaires pour répondre (totaux, dépenses
           citées) sont envoyés à {provider}, qui fournit l&apos;IA.
         </li>
+        <li>
+          Quand l&apos;appareil ne comprend pas seul une note vocale, sa phrase écrite et les noms de tes catégories sont aussi
+          envoyés. Le son, jamais.
+        </li>
         <li>Les calculs sont faits sur ton appareil. Ton historique complet n&apos;est jamais transmis.</li>
         <li>Tes conversations sont enregistrées sur cet appareil, pas sur nos serveurs.</li>
       </ul>
@@ -105,7 +109,7 @@ function Assistant() {
   const [listOpen, setListOpen] = useState(false);
   const keyboard = useKeyboardInset(true);
 
-  const consented = settings.aiConsentAt !== null;
+  const consented = hasAIConsent(settings);
   const usable = availability.state === "ready" && consented;
   const unavailable = availability.state === "offline" || availability.state === "not-configured";
   const notice = unavailable && <Unavailable offline={availability.state === "offline"} onRetry={checkAgain} />;

@@ -69,7 +69,7 @@ const ERRORS: Record<ChatErrorCode | "offline", string> = {
   offline: "La connexion s'est interrompue. Tes dépenses sont intactes ; réessaie quand le réseau revient.",
   not_configured: "FLOUSS AI n'est pas encore activé sur ce serveur.",
   bad_request: "Cette question n'a pas pu être traitée. Reformule-la ou commence une nouvelle conversation.",
-  rate_limited: "Beaucoup de questions en peu de temps. Patiente une minute puis réessaie.",
+  rate_limited: "La limite de questions est atteinte. Réessaie dans une minute, ou demain si le message revient.",
   auth: "La clé du fournisseur d'IA est refusée. Elle doit être corrigée dans la configuration du serveur.",
   billing: "Le compte du fournisseur d'IA n'a plus de crédit.",
   overloaded: "Le service d'IA est saturé en ce moment. Réessaie dans un instant.",

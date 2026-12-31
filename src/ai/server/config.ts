@@ -1,8 +1,12 @@
 import type { AIStatus } from "../types";
 
-export type ProviderId = "anthropic" | "openai";
+export type ProviderId = "groq" | "anthropic" | "openai";
 
-const PROVIDER_LABELS: Record<ProviderId, string> = { anthropic: "Anthropic (Claude)", openai: "OpenAI" };
+const PROVIDER_LABELS: Record<ProviderId, string> = { groq: "Groq", anthropic: "Anthropic (Claude)", openai: "OpenAI" };
+
+/** Groq a une offre gratuite : c'est le fournisseur par défaut, une clé suffit. */
+const DEFAULT_PROVIDER: ProviderId = "groq";
+const DEFAULT_MODELS: Partial<Record<ProviderId, string>> = { groq: "openai/gpt-oss-120b" };
 
 export interface AIConfig {
   provider: ProviderId;
@@ -11,12 +15,15 @@ export interface AIConfig {
   baseURL?: string;
 }
 
+const isProvider = (id: string): id is ProviderId => Object.hasOwn(PROVIDER_LABELS, id);
+
 /** Lit la configuration à chaque requête, côté serveur uniquement. `null` si elle est incomplète. */
 export function readAIConfig(env: Record<string, string | undefined> = process.env): AIConfig | null {
-  const provider = env.AI_PROVIDER?.trim().toLowerCase();
+  const provider = env.AI_PROVIDER?.trim().toLowerCase() || DEFAULT_PROVIDER;
   const apiKey = env.AI_API_KEY?.trim();
-  const model = env.AI_MODEL?.trim();
-  if ((provider !== "anthropic" && provider !== "openai") || !apiKey || !model) return null;
+  if (!isProvider(provider) || !apiKey) return null;
+  const model = env.AI_MODEL?.trim() || DEFAULT_MODELS[provider];
+  if (!model) return null;
   return { provider, apiKey, model, baseURL: env.AI_BASE_URL?.trim() || undefined };
 }
 

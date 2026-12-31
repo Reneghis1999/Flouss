@@ -10,7 +10,58 @@ import { ProviderError, codeFromStatus } from "./provider";
  * des passerelles et serveurs compatibles (via AI_BASE_URL), sans dépendance supplémentaire.
  */
 
-const DEFAULT_BASE_URL = "https://api.openai.com/v1";
+const BASE_URLS = { openai: "https://api.openai.com/v1", groq: "https://api.groq.com/openai/v1", anthropic: undefined };
+
+/** L'offre gratuite de Groq compte les mots par minute : une courte attente suffit souvent. */
+const MAX_WAIT_SECONDS = 20;
+
+function wait(seconds: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const stop = () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", stop);
+      resolve();
+    }, seconds * 1000);
+    if (signal.aborted) stop();
+    else signal.addEventListener("abort", stop, { once: true });
+  });
+}
+
+/** Envoie une demande. Quand le fournisseur annonce une attente courte, réessaie une seule fois. */
+export async function postCompletion(
+  config: AIConfig,
+  body: Record<string, unknown>,
+  signal: AbortSignal,
+  maxWait = MAX_WAIT_SECONDS,
+): Promise<Response> {
+  const send = () =>
+    fetch(`${(config.baseURL ?? BASE_URLS[config.provider] ?? "").replace(/\/$/, "")}/chat/completions`, {
+      method: "POST",
+      signal,
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
+      body: JSON.stringify(body),
+    });
+  let response: Response;
+  try {
+    response = await send();
+    const delay = Number(response.headers.get("retry-after") ?? NaN);
+    if (response.status === 429 && delay <= maxWait) {
+      await response.body?.cancel();
+      await wait(delay, signal);
+      response = await send();
+    }
+  } catch (error) {
+    if (signal.aborted) throw error;
+    throw new ProviderError("overloaded", String(error));
+  }
+  if (!response.ok || !response.body) {
+    throw new ProviderError(codeFromStatus(response.status), (await response.text().catch(() => "")).slice(0, 500));
+  }
+  return response;
+}
 
 function toOpenAIMessages(message: ChatMessage): Record<string, unknown>[] {
   switch (message.role) {
@@ -61,34 +112,26 @@ export async function* streamOpenAI(
   request: ChatRequest,
   signal: AbortSignal,
 ): AsyncGenerator<ChatEvent> {
-  let response: Response;
-  try {
-    response = await fetch(`${(config.baseURL ?? DEFAULT_BASE_URL).replace(/\/$/, "")}/chat/completions`, {
-      method: "POST",
-      signal,
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
-      body: JSON.stringify({
-        model: config.model,
-        stream: true,
-        messages: [
-          { role: "system", content: `${SYSTEM_PROMPT}\n\n${buildContextPrompt(request.context)}` },
-          ...request.messages.flatMap(toOpenAIMessages),
-        ],
-        tools: getToolSpecs().map((tool) => ({ type: "function", function: tool })),
-      }),
-    });
-  } catch (error) {
-    if (signal.aborted) throw error;
-    throw new ProviderError("overloaded", String(error));
-  }
-  if (!response.ok || !response.body) {
-    throw new ProviderError(codeFromStatus(response.status), (await response.text().catch(() => "")).slice(0, 500));
-  }
+  const response = await postCompletion(
+    config,
+    {
+      model: config.model,
+      stream: true,
+      messages: [
+        { role: "system", content: `${SYSTEM_PROMPT}\n\n${buildContextPrompt(request.context)}` },
+        ...request.messages.flatMap(toOpenAIMessages),
+      ],
+      tools: getToolSpecs().map((tool) => ({ type: "function", function: tool })),
+      // Choisir un outil et rédiger quelques phrases : un effort faible garde le chat réactif et ménage le quota.
+      ...(config.provider === "groq" && config.model.startsWith("openai/gpt-oss-") && { reasoning_effort: "low" }),
+    },
+    signal,
+  );
 
   const calls: { id: string; name: string; arguments: string }[] = [];
   let finishReason: string | null = null;
   let refused = false;
-  for await (const line of readLines(response.body)) {
+  for await (const line of readLines(response.body!)) {
     if (!line.startsWith("data:")) continue;
     const data = line.slice(5).trim();
     if (data === "[DONE]") break;

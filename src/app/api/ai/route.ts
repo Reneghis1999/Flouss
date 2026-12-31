@@ -1,17 +1,11 @@
 import { getAIStatus, readAIConfig } from "@/ai/server/config";
+import { fail, openRequest } from "@/ai/server/guard";
 import { PROVIDERS, ProviderError } from "@/ai/server/provider";
-import { createRateLimiter } from "@/ai/server/rate-limit";
-import { chatRequestSchema, type ChatErrorCode, type ChatEvent } from "@/ai/types";
+import { chatRequestSchema, type ChatEvent } from "@/ai/types";
 import { AI_ENABLED } from "@/lib/app";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120;
-
-const MAX_BODY_BYTES = 300_000;
-// Une question peut demander plusieurs allers-retours : 40 requêtes ≈ 15 questions par minute.
-const allow = createRateLimiter(40, 60_000);
-
-const fail = (code: ChatErrorCode, status: number) => Response.json({ type: "error", code } satisfies ChatEvent, { status });
 
 /** L'assistant est-il configuré, et chez quel fournisseur ? Aucune valeur secrète n'est renvoyée. */
 export function GET() {
@@ -19,24 +13,9 @@ export function GET() {
 }
 
 export async function POST(request: Request) {
-  const config = AI_ENABLED ? readAIConfig() : null;
-  if (!config) return fail("not_configured", 503);
-
-  // La route dépense de l'argent : seules les pages de l'application peuvent l'appeler depuis un navigateur.
-  const site = request.headers.get("sec-fetch-site");
-  if (site && site !== "same-origin") return fail("bad_request", 403);
-
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
-  if (!allow(ip)) return fail("rate_limited", 429);
-
-  const body = await request.text();
-  if (body.length > MAX_BODY_BYTES) return fail("bad_request", 413);
-  let payload: unknown;
-  try {
-    payload = JSON.parse(body);
-  } catch {
-    return fail("bad_request", 400);
-  }
+  const opened = await openRequest(request);
+  if (opened instanceof Response) return opened;
+  const { config, payload } = opened;
   const parsed = chatRequestSchema.safeParse(payload);
   if (!parsed.success) return fail("bad_request", 400);
 
