@@ -250,11 +250,6 @@
     transform: translateX(1.5px);
   }
 }
-@keyframes avatar-pulse {
-  50% {
-    transform: scale(0.6) rotate(45deg);
-  }
-}
 @keyframes avatar-wave {
   0%,
   24%,
@@ -269,8 +264,7 @@
     transform: rotate(6deg);
   }
 }
-.avatar-eyes,
-.avatar-spark {
+.avatar-eyes {
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -279,9 +273,6 @@
 }
 .avatar-eyes.avatar-thinking {
   animation: avatar-look 1.4s ease-in-out infinite;
-}
-.avatar-spark.avatar-thinking {
-  animation: avatar-pulse 1.4s ease-in-out infinite;
 }
 .avatar-wave {
   transform-origin: 77px 91px;
