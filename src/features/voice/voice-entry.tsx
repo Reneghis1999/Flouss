@@ -2,13 +2,15 @@
 
 import { Square } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { understandWithAI } from "@/ai/voice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { TransactionFormState } from "@/features/transactions/use-transaction-form";
 import { useAppData } from "@/hooks/use-app-data";
 import { cn } from "@/lib/utils";
-import { understand } from "@/services/voice";
-import type { TransactionType } from "@/types";
+import { AI_ENABLED } from "@/lib/app";
+import { hasAIConsent } from "@/services/settings";
+import { understand, type VoiceEntry as Entry } from "@/services/voice";
 import { useDictation, type DictationProblem } from "./use-dictation";
 import { VoiceMic } from "./voice-mic";
 
@@ -40,7 +42,7 @@ function Waveform({ moving }: { moving: boolean }) {
 
 /** Une phrase dictée remplit le formulaire. Rien n'est enregistré tant que l'utilisateur n'a pas validé. */
 export function VoiceEntry({ form, autoStart = false }: { form: TransactionFormState; autoStart?: boolean }) {
-  const { categoryMap, today, money } = useAppData();
+  const { categoryMap, today, money, settings } = useAppData();
   const id = useId();
   const [heard, setHeard] = useState("");
   /** Saisie de secours. `null` : fermée. */
@@ -49,8 +51,23 @@ export function VoiceEntry({ form, autoStart = false }: { form: TransactionFormS
   /** Montant entendu sans savoir s'il est entré ou sorti. */
   const [asking, setAsking] = useState<number | null>(null);
 
-  function apply(text: string, type?: TransactionType) {
-    const entry = understand(text, { categories: [...categoryMap.values()], today }, type);
+  const [thinking, setThinking] = useState(false);
+  /** Numéro de la phrase en cours : une réponse de l'IA arrivée trop tard est ignorée. */
+  const turn = useRef(0);
+  useEffect(() => () => void turn.current++, []);
+
+  const options = { categories: [...categoryMap.values()], today };
+
+  async function read(text: string) {
+    const current = ++turn.current;
+    setThinking(true);
+    const entry = await understandWithAI(text, options, AI_ENABLED && navigator.onLine && hasAIConsent(settings));
+    if (turn.current !== current) return;
+    setThinking(false);
+    apply(text, entry);
+  }
+
+  function apply(text: string, entry: Entry | null) {
     if (!entry) {
       setHeard("");
       setTyped(text);
@@ -68,7 +85,7 @@ export function VoiceEntry({ form, autoStart = false }: { form: TransactionFormS
   }
 
   const dictation = useDictation((result) => {
-    if ("text" in result) apply(result.text);
+    if ("text" in result) void read(result.text);
     else {
       setTyped("");
       setMessage(`${PROBLEMS[result.problem]} ${KEYBOARD_HINT}`);
@@ -87,15 +104,20 @@ export function VoiceEntry({ form, autoStart = false }: { form: TransactionFormS
 
   // Toucher le formulaire, c'est choisir la saisie à la main : la dictée ne doit plus rien y changer.
   useEffect(() => {
-    if (!listening) return;
+    if (!listening && !thinking) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!box.current?.contains(event.target as Node)) cancel();
+      if (box.current?.contains(event.target as Node)) return;
+      cancel();
+      turn.current++;
+      setThinking(false);
     };
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [listening, cancel]);
+  }, [listening, thinking, cancel]);
 
   function listen() {
+    turn.current++;
+    setThinking(false);
     form.blurAmount();
     setHeard("");
     setTyped(null);
@@ -135,6 +157,7 @@ export function VoiceEntry({ form, autoStart = false }: { form: TransactionFormS
             </p>
           </>
         )}
+        {thinking && <p className="text-sm text-muted-foreground">Je lis ta phrase…</p>}
         {heard && !dictation.listening && (
           <p className="text-sm text-muted-foreground">
             Entendu : « {heard} ». {asking === null && "Vérifie, puis enregistre."}
@@ -149,10 +172,10 @@ export function VoiceEntry({ form, autoStart = false }: { form: TransactionFormS
             {money.format(asking)} : argent reçu ou dépensé ?
           </p>
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <Button type="button" variant="secondary" onClick={() => apply(heard, "income")}>
+            <Button type="button" variant="secondary" onClick={() => apply(heard, understand(heard, options, "income"))}>
               Reçu
             </Button>
-            <Button type="button" variant="secondary" onClick={() => apply(heard, "expense")}>
+            <Button type="button" variant="secondary" onClick={() => apply(heard, understand(heard, options, "expense"))}>
               Dépensé
             </Button>
           </div>
@@ -177,10 +200,10 @@ export function VoiceEntry({ form, autoStart = false }: { form: TransactionFormS
               if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
               // Entrée comprend la phrase ; elle n'enregistre pas le formulaire.
               event.preventDefault();
-              if (typed.trim()) apply(typed.trim());
+              if (typed.trim()) void read(typed.trim());
             }}
           />
-          <Button type="button" variant="secondary" disabled={!typed.trim()} onClick={() => apply(typed.trim())} className="h-auto">
+          <Button type="button" variant="secondary" disabled={!typed.trim() || thinking} onClick={() => void read(typed.trim())} className="h-auto">
             Remplir
           </Button>
         </div>

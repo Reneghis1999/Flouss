@@ -7,8 +7,8 @@ export const APP_DESCRIPTION =
 export const APP_VERSION: string = packageJson.version;
 
 /**
- * FLOUSS AI est masqué pour le moment : absent des menus et des réglages, page et route fermées.
- * Le code et les conversations restent. Pour le rouvrir : NEXT_PUBLIC_FLOUSS_AI=on à la compilation.
+ * FLOUSS AI s'affiche quand une clé d'IA existe à la compilation (voir `next.config.ts`).
+ * Sans clé, il est absent des menus et des réglages, page et route fermées.
  */
 export const AI_ENABLED = process.env.NEXT_PUBLIC_FLOUSS_AI === "on";
 export const AI_NAME = "FLOUSS AI";

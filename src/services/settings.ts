@@ -14,6 +14,10 @@ export const DEFAULT_SETTINGS: Settings = {
   backupReminderDismissedAt: null,
 };
 
+/** L'accord porte sur ce qui est envoyé et à qui. Un accord donné avant l'arrivée de Gemini et des notes vocales est redemandé. */
+const AI_TERMS_DATE = Date.UTC(2026, 11, 31);
+export const hasAIConsent = ({ aiConsentAt }: Pick<Settings, "aiConsentAt">) => aiConsentAt !== null && aiConsentAt >= AI_TERMS_DATE;
+
 export async function readSettings(): Promise<Settings> {
   const rows = await db.settings.toArray();
   return { ...DEFAULT_SETTINGS, ...Object.fromEntries(rows.map((r) => [r.key, r.value])) } as Settings;

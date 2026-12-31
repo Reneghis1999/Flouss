@@ -94,6 +94,26 @@ export const chatRequestSchema = z.object({
 });
 export type ChatRequest = z.infer<typeof chatRequestSchema>;
 
+// ─── Note vocale ─────────────────────────────────────────────────────────────
+
+export const voiceRequestSchema = z.object({
+  text: z.string().trim().min(1).max(300),
+  today: z.iso.date(),
+  weekday: z.string().max(20),
+  categories: z.array(z.object({ name: z.string().max(100), type: z.enum(["expense", "income"]) })).max(200),
+});
+export type VoiceRequest = z.infer<typeof voiceRequestSchema>;
+
+/** Ce que le modèle a compris. `null` ou « inconnu » : la phrase ne le dit pas. */
+export const voiceGuessSchema = z.object({
+  montant: z.number().int().positive().nullable(),
+  sens: z.enum(["revenu", "depense", "inconnu"]),
+  categorie: z.string().nullable(),
+  description: z.string().nullable(),
+  date: z.string().nullable(),
+});
+export type VoiceGuess = z.infer<typeof voiceGuessSchema>;
+
 export type ChatErrorCode =
   | "not_configured"
   | "bad_request"
@@ -115,4 +135,6 @@ export interface AIStatus {
   configured: boolean;
   /** Nom lisible du fournisseur, montré dans l'information de confidentialité. */
   provider: string | null;
+  /** Le fournisseur peut réutiliser ce qu'il reçoit et le faire lire par des personnes. */
+  reusesData: boolean;
 }

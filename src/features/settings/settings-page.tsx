@@ -24,7 +24,7 @@ import { setThemePreference } from "@/lib/theme";
 import { promptInstall, useInstallState } from "@/pwa/install";
 import { resetAllData } from "@/services/backup";
 import { deleteAllConversations } from "@/services/conversations";
-import { saveSettings } from "@/services/settings";
+import { hasAIConsent, saveSettings } from "@/services/settings";
 import { CURRENCIES, PAYMENT_METHODS, type Currency, type PaymentMethod, type Settings } from "@/types";
 import { formatMoney } from "@/utils/money";
 import { plural } from "@/utils/text";
@@ -141,7 +141,7 @@ function AISettings() {
         <Row label="Autoriser FLOUSS AI" hint="Sans cet accord, aucune donnée ne quitte l'appareil." htmlFor={id}>
           <Switch
             id={id}
-            checked={settings.aiConsentAt !== null}
+            checked={hasAIConsent(settings)}
             onCheckedChange={(allowed) => save({ aiConsentAt: allowed ? Date.now() : null })}
           />
         </Row>
@@ -178,7 +178,9 @@ function PrivacySection() {
         {AI_ENABLED && (
           <li>
             Seul FLOUSS AI utilise Internet : ta question, les derniers messages et les chiffres nécessaires pour répondre
-            partent chez un fournisseur d&apos;IA. L&apos;historique complet n&apos;est jamais envoyé.
+            partent chez un fournisseur d&apos;IA. La phrase d&apos;une note vocale et les noms de tes catégories aussi, quand
+            l&apos;appareil ne la comprend pas seul. Avec l&apos;offre gratuite de Gemini, Google peut réutiliser ces textes et
+            les faire lire par des personnes. L&apos;historique complet n&apos;est jamais envoyé.
           </li>
         )}
       </ul>

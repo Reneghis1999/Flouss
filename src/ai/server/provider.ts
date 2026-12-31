@@ -18,6 +18,7 @@ export type ProviderStream = (config: AIConfig, request: ChatRequest, signal: Ab
 export const PROVIDERS: Record<AIConfig["provider"], ProviderStream> = {
   anthropic: streamAnthropic,
   openai: streamOpenAI,
+  gemini: streamOpenAI,
 };
 
 export function codeFromStatus(status: number | undefined): ChatErrorCode {

@@ -96,32 +96,34 @@ L'application s'ouvre sur http://localhost:3000. Le service worker n'est actif q
 ## FLOUSS AI
 
 > [!NOTE]
-> L'assistant est **masqué dans cette version** : ni menu, ni page, ni appel à un fournisseur. Son code et les conversations déjà enregistrées sont conservés. Pour le réactiver, construis l'application avec `NEXT_PUBLIC_FLOUSS_AI=on`. Il ne connaît pour l'instant que les dépenses, pas les revenus.
+> L'assistant apparaît dès qu'une clé est configurée au moment de la construction. Sans clé : ni menu, ni page, ni appel à un fournisseur. Il ne connaît pour l'instant que les dépenses, pas les revenus.
 
-L'assistant utilise Claude (Anthropic) ou OpenAI, avec **ta propre clé API**. Sans clé, tout le reste de l'application fonctionne.
+Par défaut, l'assistant utilise l'offre gratuite de Gemini (Google), modèle `gemini-3.5-flash-lite`. Claude (Anthropic) et OpenAI restent possibles, mais payants. Sans clé, tout le reste de l'application fonctionne.
 
-### Configurer la clé Claude
+### Configurer la clé gratuite
 
-1. Crée un compte sur la [console Claude](https://platform.claude.com) et ajoute du crédit. Cette facturation est distincte d'un abonnement claude.ai.
-2. Fixe une limite de dépense dans la console, puis [crée une clé API](https://platform.claude.com/keys/api-keys) réservée à FLOUSS.
-3. Enregistre-la **sur le serveur**, jamais dans le code :
+1. Ouvre [Google AI Studio](https://aistudio.google.com/apikey) avec un compte Google et crée une clé, sans activer la facturation.
+2. Enregistre la clé **sur le serveur**, jamais dans le code :
    - en local, copie `.env.example` vers `.env.local` et complète `AI_API_KEY` ;
-   - en ligne, ajoute les variables chez l'hébergeur (voir [Mise en ligne](#mise-en-ligne)).
-4. Redémarre l'application et ouvre FLOUSS AI.
+   - en ligne, ajoute `AI_API_KEY` chez l'hébergeur (voir [Mise en ligne](#mise-en-ligne)).
+3. Reconstruis l'application et ouvre FLOUSS AI.
 
-| Variable | Valeur pour Claude | Rôle |
+| Variable | Par défaut | Rôle |
 | --- | --- | --- |
-| `NEXT_PUBLIC_FLOUSS_AI` | `on` | Affiche l'assistant (à la construction, pas un secret) |
-| `AI_PROVIDER` | `anthropic` | Fournisseur : `anthropic` ou `openai` |
-| `AI_API_KEY` | ta clé | Clé API du fournisseur |
-| `AI_MODEL` | `claude-opus-5-6` | Identifiant du modèle |
+| `AI_API_KEY` | vide | Clé du fournisseur. La seule nécessaire avec Gemini |
+| `AI_PROVIDER` | `gemini` | `gemini`, `anthropic` ou `openai` |
+| `AI_MODEL` | `gemini-3.5-flash-lite` | Modèle. À préciser pour `anthropic` ou `openai` |
 | `AI_BASE_URL` | vide | Facultatif : API compatible, passerelle ou proxy |
+| `NEXT_PUBLIC_FLOUSS_AI` | selon la clé | `off` masque l'assistant même avec une clé |
 
-`claude-sonnet-5-6` et `claude-haiku-5-5` coûtent moins cher : change `AI_MODEL` pour les essayer. Les prix à jour sont dans la [documentation Claude](https://platform.claude.com/docs/en/about-claude/pricing). Claude Opus 5.6 demande que les échanges soient conservés 30 jours par Anthropic.
+L'offre gratuite a des limites **partagées par tous les utilisateurs de l'application** : environ 500 demandes par jour fin 2026, d'après des relevés d'utilisateurs, alors qu'une question en consomme en général deux. Le chiffre exact s'affiche dans [AI Studio](https://aistudio.google.com/rate-limit). Au-delà, le chat demande de patienter et les notes vocales reviennent aux règles de l'appareil.
+
+> [!IMPORTANT]
+> D'après les [conditions de Gemini](https://ai.google.dev/gemini-api/terms), Google peut réutiliser ce que reçoit l'offre gratuite et le faire lire par des personnes. L'application le dit avant de demander l'accord. L'API est interdite aux moins de 18 ans, et une offre payante est exigée pour des utilisateurs situés dans l'Espace économique européen, en Suisse ou au Royaume-Uni.
 
 ### Protéger la clé
 
-- Seule la route serveur `/api/ai` lit la clé. Le navigateur ne la reçoit jamais.
+- Seules les routes serveur `/api/ai` lisent la clé. Le navigateur ne la reçoit jamais.
 - Ne préfixe jamais `AI_API_KEY` par `NEXT_PUBLIC_` : elle serait publiée avec l'application.
 - `.env.local` est ignoré par Git. Seul `.env.example`, sans clé, est versionné.
 - Si une clé a fuité, supprime-la dans la console et crée-en une autre. L'effacer d'un commit ne suffit pas.
@@ -147,6 +149,7 @@ sequenceDiagram
 - **Contexte minimal** : date, devise, date de la première dépense, noms des catégories et derniers messages. L'historique des dépenses n'est jamais envoyé en bloc. Un résultat peut citer quelques dépenses, comme les plus grosses.
 - **Montants fiables** : les calculs utilisent le même code que les écrans (`src/services/finance`). Les cartes de chiffres ne viennent jamais du texte du modèle, et un montant qui ne correspond à aucun calcul est signalé.
 - **Confidentialité** : rien n'est envoyé avant l'accord de l'utilisateur. Le serveur FLOUSS ne conserve aucune conversation ; elles restent sur l'appareil et s'effacent dans les paramètres.
+- **Notes vocales** : l'appareil lit d'abord la phrase avec ses propres règles. S'il lui manque le montant, le sens ou la catégorie, et si l'utilisateur a donné son accord, la phrase et les noms de catégories partent vers le modèle (Gemini uniquement, `/api/ai/voice`). L'IA remplit les trous sans changer un montant déjà lu. Le son n'est jamais envoyé.
 - **Relais** : avec les modèles Claude récents et sans `AI_BASE_URL`, une question refusée à tort par les filtres du fournisseur est relayée vers un autre modèle Claude (`fallbacks`, dans `src/ai/server/anthropic.ts`).
 
 ## Mise en ligne
@@ -156,10 +159,10 @@ N'importe quel hébergement Next.js convient. HTTPS est obligatoire pour l'insta
 1. Importe le dépôt GitHub dans un nouveau projet.
 2. Déploie : aucune variable n'est nécessaire.
 
-Pour ouvrir FLOUSS AI, ajoute dans **Settings → Environment Variables** `NEXT_PUBLIC_FLOUSS_AI`, `AI_PROVIDER`, `AI_API_KEY` (type **Secret**) et `AI_MODEL`, puis redéploie.
+Pour ouvrir FLOUSS AI, ajoute dans **Settings → Environment Variables** `AI_API_KEY` (type **Secret**), puis redéploie.
 
 > [!WARNING]
-> Une fois l'assistant ouvert, la route `/api/ai` n'a pas d'authentification. Elle refuse les requêtes venant d'autres sites et limite le débit par adresse IP, mais le compteur est propre à chaque instance du serveur. Une personne déterminée pourrait donc consommer ton crédit. Garde une limite de dépense chez le fournisseur, et ajoute une authentification avant d'ouvrir l'application au public.
+> Une fois l'assistant ouvert, la route `/api/ai` n'a pas d'authentification. Elle refuse les requêtes venant d'autres sites et limite le débit par adresse IP, mais le compteur est propre à chaque instance du serveur. Une personne déterminée pourrait donc épuiser ton quota gratuit, ou ton crédit chez un fournisseur payant. Dans ce cas, fixe une limite de dépense chez lui, et ajoute une authentification avant d'ouvrir l'application au public.
 
 ## Données et sauvegarde
 

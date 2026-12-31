@@ -16,6 +16,9 @@ const nextConfig: NextConfig = {
   // `npm run dev` ouvert depuis un téléphone du même Wi-Fi : sans cela, Next.js bloque ses scripts et l'écran reste inerte.
   allowedDevOrigins: ["127.0.0.1", "192.168.*.*", "10.*.*.*", ...Array.from({ length: 16 }, (_, i) => `172.${i + 16}.*.*`)],
   reactStrictMode: true,
+  // FLOUSS AI apparaît dès qu'une clé est configurée. Seul ce oui/non est publié, jamais la clé.
+  // NEXT_PUBLIC_FLOUSS_AI=on ou off force le choix.
+  env: { NEXT_PUBLIC_FLOUSS_AI: process.env.NEXT_PUBLIC_FLOUSS_AI || (process.env.AI_API_KEY?.trim() ? "on" : "off") },
   turbopack: {
     rules: {
       "*.css": {
