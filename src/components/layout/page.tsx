@@ -11,7 +11,7 @@ interface PageProps {
   actions?: ReactNode;
   /** Page ouverte depuis un raccourci, absente de la barre du bas : retour à l'accueil sur téléphone. */
   back?: boolean;
-  /** Le bonhomme de FLOUSS AI, en haut à droite sur téléphone. Absent des formulaires, qui demandent un seul geste. */
+  /** Le personnage de FLOUSS AI, en haut à droite sur téléphone. Absent des formulaires, qui demandent un seul geste. */
   assistant?: boolean;
   children: ReactNode;
   className?: string;
