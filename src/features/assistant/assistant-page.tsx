@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, History, PlugZap, ShieldCheck, SquarePen, WifiOff } from "lucide-react";
+import { History, PlugZap, ShieldCheck, SquarePen, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AssistantFigure, AssistantHead } from "@/components/brand/assistant-avatar";
@@ -18,35 +18,6 @@ import { ConversationsSheet } from "./conversations-sheet";
 import { AssistantBubble, FailureBubble, PendingBubble, UserBubble } from "./messages";
 import { useAIAvailability } from "./use-ai-status";
 import { useChat } from "./use-chat";
-
-const SUGGESTIONS = [
-  "Fais-moi le bilan de ce mois.",
-  "Quel est mon solde ce mois-ci ?",
-  "Où est passé mon argent ?",
-  "D'où viennent mes revenus ?",
-  "Où en sont mes budgets et mon épargne ?",
-  "Analyse mes habitudes.",
-];
-
-function Suggestions({ onPick, disabled }: { onPick: (text: string) => void; disabled: boolean }) {
-  return (
-    <ul className="divide-y">
-      {SUGGESTIONS.map((text) => (
-        <li key={text}>
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => onPick(text)}
-            className="focus-ring group flex min-h-13 w-full items-center justify-between gap-3 rounded-lg px-1 py-3 text-left font-medium transition-colors hover:text-brand-text disabled:pointer-events-none disabled:opacity-45"
-          >
-            {text}
-            <ArrowUpRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 /** Demandé une fois, avant la première question : rien ne part vers l'IA sans cet accord. */
 function Consent({ provider, reusesData }: { provider: string; reusesData: boolean }) {
@@ -169,17 +140,16 @@ function Assistant() {
         ) : (
           <div className="space-y-6">
             <AssistantFigure className="mx-auto mb-2 h-36" />
-            <h2 className="text-2xl leading-snug font-bold tracking-tight">
-              Pose une question sur ton argent, FLOUSS AI répond avec tes vrais chiffres.
+            <h2 className="text-center text-2xl leading-snug font-bold tracking-tight text-balance">
+              Demande-moi ce que tu veux sur ton argent, je réponds avec tes vrais chiffres.
             </h2>
             {notice}
             {availability.state === "ready" && !consented && <Consent provider={availability.provider} reusesData={availability.reusesData} />}
             {empty && (
               <p className="rounded-2xl border bg-card p-5 text-muted-foreground">
-                Tu n&apos;as encore rien noté : il n&apos;y a rien à analyser pour l&apos;instant.
+                Tu n&apos;as encore rien noté : je n&apos;ai pas encore de chiffres à te donner.
               </p>
             )}
-            <Suggestions onPick={(text) => void chat.send(text)} disabled={!usable || empty} />
           </div>
         )}
       </div>
@@ -189,13 +159,13 @@ function Assistant() {
         style={{ bottom: keyboard || "var(--composer-bottom)" }}
       >
         <Composer
-          disabled={!usable || empty}
+          disabled={!usable}
           busy={pending !== null}
           placeholder={
             unavailable
               ? "Indisponible pour le moment"
               : consented
-                ? "Combien j'ai dépensé en transport ?"
+                ? "Écris ou dis ta question"
                 : "Lis d'abord l'information"
           }
           onSend={(text) => void chat.send(text)}
