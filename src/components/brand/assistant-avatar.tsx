@@ -6,9 +6,6 @@ const INK = BRAND.charcoal;
 const SKIN = "#9C6240";
 const SHADE = "#7A4A2F";
 
-/** L'étincelle signale l'IA à côté d'un visage humain. */
-const SPARK = "M12 0c1.8 7.6 4.4 10.2 12 12-7.6 1.8-10.2 4.4-12 12-1.8-7.6-4.4-10.2-12-12 7.6-1.8 10.2-4.4 12-12Z";
-
 /**
  * Le personnage de FLOUSS AI : un jeune à l'écoute, casque rouge sur les oreilles et « F » sur le pull.
  * En médaillon dans les menus et la conversation, en entier là où il invite à lui parler.
@@ -51,21 +48,13 @@ export function AssistantHead({ className, thinking = false }: { className?: str
           <Head thinking={thinking} />
         </g>
       </svg>
-      <svg viewBox="0 0 24 24" className="absolute -top-[6%] -right-[8%] size-[36%] overflow-visible">
-        <path
-          d={SPARK}
-          strokeWidth="5"
-          strokeLinejoin="round"
-          className={cn("avatar-spark fill-primary stroke-background [paint-order:stroke]", thinking && "avatar-thinking")}
-        />
-      </svg>
     </span>
   );
 }
 
 export function AssistantFigure({ className }: { className?: string }) {
   return (
-    <svg viewBox="16 2 100 158" aria-hidden className={cn("h-24 w-auto shrink-0", className)}>
+    <svg viewBox="18 2 98 158" aria-hidden className={cn("h-24 w-auto shrink-0", className)}>
       <path d="M52 122v26M68 122v26" stroke="#5C6370" strokeWidth="12" strokeLinecap="round" />
       <path d="M41 158c0-6 4-9 9-9h8v9ZM79 158c0-6-4-9-9-9h-8v9Z" fill={RED} />
       <path d="M43 91c-9 4-13 12-14 23" strokeWidth="11" strokeLinecap="round" className="fill-none stroke-foreground" />
@@ -81,7 +70,6 @@ export function AssistantFigure({ className }: { className?: string }) {
         <circle cx="25" cy="24.5" r="6.5" fill={RED} />
       </g>
       <Head />
-      <path d={SPARK} transform="translate(95 14) scale(.75)" fill={RED} />
     </svg>
   );
 }
