@@ -3,7 +3,7 @@
 import { ArrowUpRight, History, PlugZap, ShieldCheck, SquarePen, WifiOff } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AssistantMark } from "@/components/brand/logo";
+import { AssistantFigure, AssistantHead } from "@/components/brand/assistant-avatar";
 import { DataReady } from "@/components/common/data-ready";
 import { attempt } from "@/components/common/notify";
 import { headerButton } from "@/components/layout/page";
@@ -136,7 +136,7 @@ function Assistant() {
   return (
     <>
       <header className="sticky top-0 z-20 -mx-4 flex items-center gap-3 bg-background/95 px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:pt-8">
-        <AssistantMark className="size-11" thinking={pending !== null} />
+        <AssistantHead className="size-11" thinking={pending !== null} />
         <div className="min-w-0 flex-1">
           <h1 className="text-lg leading-tight font-bold tracking-tight">{AI_NAME}</h1>
           <p className="text-[0.8125rem] leading-tight text-muted-foreground sm:text-sm">{AI_SIGNATURE}</p>
@@ -165,7 +165,8 @@ function Assistant() {
           </ol>
         ) : (
           <div className="space-y-6">
-            <h2 className="pt-2 text-2xl leading-snug font-bold tracking-tight">
+            <AssistantFigure className="mx-auto mb-2 h-36" />
+            <h2 className="text-2xl leading-snug font-bold tracking-tight">
               Pose une question sur ton argent, FLOUSS AI la calcule sur tes vraies dépenses.
             </h2>
             {notice}

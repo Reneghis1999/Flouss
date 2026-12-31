@@ -2,12 +2,9 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { NavIcon } from "@/components/layout/nav-icon";
-import { ASSISTANT } from "@/components/layout/nav-items";
 import { OverBudgetBadge } from "@/features/budgets/over-budget-badge";
 import { MoveSheet } from "@/features/savings/move-sheet";
 import { useTransactionSheet } from "@/features/transactions/transaction-sheet";
-import { AI_ENABLED } from "@/lib/app";
 
 /** Pictogrammes de FLOUSS : trait charbon, une pièce ou un aplat rouge. Le vert ne sert qu'au revenu. */
 function Pictogram({ children }: { children: ReactNode }) {
@@ -140,13 +137,6 @@ export function Shortcuts({ className }: { className?: string }) {
             <Face icon={PICTOGRAMS.backup}>Sauvegarde</Face>
           </Link>
         </li>
-        {AI_ENABLED && (
-          <li>
-            <Link href={ASSISTANT.href} className={item}>
-              <Face icon={<NavIcon item={ASSISTANT} className="size-7" />}>{ASSISTANT.label}</Face>
-            </Link>
-          </li>
-        )}
       </ul>
       {sheet.key > 0 && (
         <MoveSheet key={sheet.key} kind="deposit" goalId={null} open={sheet.open} onClose={() => setSheet(({ key }) => ({ key, open: false }))} />

@@ -15,7 +15,7 @@ import { AI_ENABLED } from "@/lib/app";
 export interface NavItem {
   href: string;
   label: string;
-  /** `null` : pictogramme de FLOUSS AI. */
+  /** `null` : le bonhomme de FLOUSS AI. */
   icon: LucideIcon | null;
 }
 
