@@ -55,7 +55,7 @@ function Slide({
       // Sur téléphone, le bord de la carte suivante dépasse : on voit qu'il y en a une autre.
       className={cn(
         "flex w-[calc(100%-1.75rem)] shrink-0 snap-start flex-col lg:w-auto lg:p-7",
-        "rounded-[1.75rem] p-5",
+        "rounded-[1.75rem] p-6",
         // La classe `dark` y bascule toutes les couleurs, quel que soit le thème choisi.
         ink ? "hero dark" : "bg-secondary",
         // Sur les très petits écrans, chaque pixel va au contenu.
@@ -71,7 +71,7 @@ function Slide({
       </div>
       <AnimatedAmount value={value} signed={signed} fit="3.25rem" className="mt-1 leading-none font-bold tracking-tight" />
       <p className="mt-2 text-[0.8125rem] leading-snug text-muted-foreground">{note}</p>
-      <div className="mt-auto -mb-1.5 grid grid-cols-2 gap-x-6 pt-2.5 max-[359px]:gap-x-3">{children}</div>
+      <div className="mt-auto -mb-1.5 grid grid-cols-2 gap-x-6 pt-6 max-[359px]:gap-x-3">{children}</div>
     </section>
   );
 }
@@ -219,7 +219,7 @@ export function Accounts(props: { flows: FlowOverview; kind: HomePeriod; onKindC
         <BalanceSlide {...props} />
         <SavingsSlide />
       </div>
-      <div role="group" aria-label="Montant affiché" className="flex justify-center lg:hidden">
+      <div role="group" aria-label="Montant affiché" className="mt-2 flex justify-center lg:hidden">
         {SLIDES.map((label, slide) => (
           <button
             key={label}

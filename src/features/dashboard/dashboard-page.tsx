@@ -10,6 +10,7 @@ import { SeeAll } from "@/components/common/panel";
 import { headerButton } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { OverBudgetBadge } from "@/features/budgets/over-budget-badge";
 import { AddIncomeButton } from "@/features/transactions/add-income-button";
 import { TransactionRow } from "@/features/transactions/transaction-row";
 import { useTransactionSheet } from "@/features/transactions/transaction-sheet";
@@ -25,7 +26,7 @@ import { Notices } from "./notices";
 import { PurposeCards } from "./purpose-cards";
 import { Shortcuts } from "./shortcuts";
 
-/** Sur téléphone, l'accueil tient sur un écran. La barre latérale laisse plus de place à l'ordinateur. */
+/** Sur téléphone, l'accueil reste court. La barre latérale laisse plus de place à l'ordinateur. */
 const LATEST_ON_MOBILE = 3;
 
 /** Grandes courbes claires derrière le solde, fondues dans le blanc. */
@@ -49,7 +50,7 @@ function Header() {
   const state = useAppDataState();
   const greeting = state.status === "ready" ? (state.data.transactions.length ? "Bon retour !" : "Bienvenue !") : "";
   return (
-    <header className="mb-1 flex min-h-11 items-center justify-between gap-3 lg:mb-7">
+    <header className="mb-5 flex min-h-11 items-center justify-between gap-3 lg:mb-7">
       <div className="flex items-center gap-3">
         <LogoMark className="lg:hidden" />
         <div>
@@ -67,8 +68,11 @@ function Header() {
         <Link href="/historique#recherche" aria-label="Rechercher une transaction" className={cn(headerButton, "text-foreground")}>
           <Search className="size-5" aria-hidden />
         </Link>
-        <Link href="/parametres" aria-label="Paramètres" className={cn(headerButton, "text-foreground")}>
+        <Link href="/parametres" className={cn(headerButton, "relative text-foreground")}>
           <Settings className="size-5" aria-hidden />
+          <span className="sr-only">Paramètres</span>
+          {/* Les budgets s'ouvrent depuis les paramètres : un dépassement se voit toujours d'ici. */}
+          {state.status === "ready" && <OverBudgetBadge className="absolute top-0 right-0 ring-2 ring-background" />}
         </Link>
       </div>
     </header>
@@ -86,7 +90,7 @@ function Dashboard() {
 
   if (!transactions.length) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-8">
         <EmptyState
           title="Note ta première dépense"
           action={
@@ -109,15 +113,15 @@ function Dashboard() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start lg:gap-10">
-      <div className="space-y-3">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-start lg:gap-10">
+      <div className="space-y-7">
         <Accounts flows={flows} kind={kind} onKindChange={setKind} />
         <Shortcuts className="lg:hidden" />
         <AssistantCard />
       </div>
-      <div className="space-y-5">
+      <div className="space-y-8">
         <section aria-labelledby="dernieres">
-          <header className="flex items-center justify-between">
+          <header className="mb-2 flex items-center justify-between">
             <h2 id="dernieres" className="text-[1.0625rem] font-bold tracking-tight">
               Dernières transactions
             </h2>

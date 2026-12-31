@@ -3,10 +3,10 @@ import { cn } from "@/lib/utils";
 
 export function Section({ id, title, description, children }: { id?: string; title: string; description?: string; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-6 rounded-2xl border bg-card p-5 sm:p-6">
+    <section id={id} className="scroll-mt-6 rounded-2xl border bg-card px-5 py-6 sm:p-7">
       <h2 className="text-[1.0625rem] font-bold tracking-tight">{title}</h2>
       {description && <p className="mt-1 text-muted-foreground">{description}</p>}
-      <div className="mt-4">{children}</div>
+      <div className="mt-5">{children}</div>
     </section>
   );
 }
@@ -29,7 +29,7 @@ export function Row({
   return (
     <div
       className={cn(
-        "flex min-h-14 items-center justify-between gap-x-4 gap-y-2 border-t py-3 first:border-t-0 first:pt-0 last:pb-0",
+        "flex min-h-14 items-center justify-between gap-x-4 gap-y-2 border-t py-4 first:border-t-0 first:pt-0 last:pb-0",
         stacked && "flex-wrap",
       )}
     >

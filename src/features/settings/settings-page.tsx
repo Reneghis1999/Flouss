@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronRight, Gauge, Shapes, type LucideIcon } from "lucide-react";
+import { CalendarDays, ChevronRight, Gauge, Shapes, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Logo } from "@/components/brand/logo";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { OverBudgetBadge } from "@/features/budgets/over-budget-badge";
 import { useAppData } from "@/hooks/use-app-data";
 import { useThemePreference } from "@/hooks/use-theme";
 import { AI_ENABLED, APP_SLOGAN, APP_VERSION } from "@/lib/app";
@@ -92,12 +93,12 @@ function DisplaySection() {
   );
 }
 
-function SectionLink({ href, icon: Icon, label, count }: { href: string; icon: LucideIcon; label: string; count: number }) {
+function SectionLink({ href, icon: Icon, label, count }: { href: string; icon: LucideIcon; label: string; count?: ReactNode }) {
   return (
     <Link href={href} className="focus-ring -mx-2 flex min-h-14 items-center gap-3 rounded-xl border-t px-2 hover:bg-accent">
       <Icon className="size-5 text-muted-foreground" aria-hidden />
       <span className="flex-1 font-medium">{label}</span>
-      <span className="text-muted-foreground">{count}</span>
+      <span className="flex items-center gap-2 text-muted-foreground">{count}</span>
       <ChevronRight className="size-5 text-muted-foreground" aria-hidden />
     </Link>
   );
@@ -124,7 +125,8 @@ function MoneySection() {
       </Row>
       <div className="mt-1">
         <SectionLink href="/categories" icon={Shapes} label="Gérer les catégories" count={categoryMap.size} />
-        <SectionLink href="/budgets" icon={Gauge} label="Gérer les budgets" count={budgets.length} />
+        <SectionLink href="/budgets" icon={Gauge} label="Gérer les budgets" count={<><OverBudgetBadge />{budgets.length}</>} />
+        <SectionLink href="/calendrier" icon={CalendarDays} label="Voir le calendrier" />
       </div>
     </Section>
   );
@@ -278,7 +280,7 @@ export function SettingsPage() {
           </div>
         }
       >
-        <div className="space-y-5">
+        <div className="space-y-7">
           <DisplaySection />
           <MoneySection />
           <BackupSection />

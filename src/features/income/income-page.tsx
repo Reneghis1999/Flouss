@@ -66,8 +66,8 @@ function Income() {
   const selectPreset = (next: DatePreset) => setFilters((f) => ({ ...f, preset: next, custom: next === "custom" ? f.custom : null }));
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-3">
+    <div className="space-y-8">
+      <div className="space-y-5">
         <DatePresets value={preset} custom={custom} onSelect={selectPreset} />
         {preset === "custom" && (
           <div className="max-w-md">
@@ -86,14 +86,14 @@ function Income() {
           <div aria-live="polite">
             <AnimatedAmount value={summary.total} fit="min(2.75rem, 13cqi)" className="leading-tight font-bold tracking-tight text-income-text" />
           </div>
-          <AddIncomeButton className="mt-4 w-full" />
-          <dl className="mt-4 divide-y">
+          <AddIncomeButton className="mt-5 w-full" />
+          <dl className="mt-5 divide-y">
             {[
               ["Nombre de revenus", formatInteger(summary.count)],
               ["Revenu moyen", summary.count ? money.format(summary.average) : "Aucun"],
               ["Plus gros revenu", summary.largest ? money.format(summary.largest.amount) : "Aucun"],
             ].map(([label, value]) => (
-              <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 last:pb-0">
+              <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-4 py-3.5 last:pb-0">
                 <dt className="text-muted-foreground">{label}</dt>
                 <dd className="font-semibold tabular-nums">{value}</dd>
               </div>
@@ -114,7 +114,7 @@ function Income() {
           {filters.query.trim() ? "Aucun revenu ne correspond à cette recherche." : "Aucun revenu noté sur cette période."}
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-x-10">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-x-10">
           <Panel className="self-start">
             <PanelHeader title="Principales sources" hint="Touche une source pour voir ses revenus." />
             <CategoryDonut categories={sources} total={summary.total} />
@@ -127,8 +127,8 @@ function Income() {
               Derniers revenus
             </h2>
             {months.map((month) => (
-              <section key={month.date} aria-labelledby={`mois-${month.date}`} className="pt-3">
-                <header className="flex items-baseline justify-between gap-3 border-b px-2 pb-2">
+              <section key={month.date} aria-labelledby={`mois-${month.date}`} className="pt-5">
+                <header className="flex items-baseline justify-between gap-3 border-b px-2 pb-3">
                   <h3 id={`mois-${month.date}`} className="font-medium text-muted-foreground">
                     {formatMonth(month.date)}
                   </h3>

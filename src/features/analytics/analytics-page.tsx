@@ -269,8 +269,8 @@ function Analytics() {
   const isCurrent = today >= period.start && today <= period.end;
   const historyFilters = { preset: "custom", custom: { start: period.start, end: period.end } } as const;
   return (
-    <div className="space-y-6">
-      <div className="space-y-3">
+    <div className="space-y-8">
+      <div className="space-y-4">
         <Segmented
           label="Durée analysée"
           value={selection.kind}
@@ -286,8 +286,8 @@ function Analytics() {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-x-8">
-        <div className="space-y-6">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-x-8">
+        <div className="space-y-8">
           <FlowSummary flows={flows} />
           {flows.count > 0 ? (
             <ShareStatement period={period} />
@@ -299,7 +299,7 @@ function Analytics() {
           {period.kind !== "day" && <BalanceEvolution ledger={ledger} period={period} today={today} />}
           {period.kind !== "day" && <Evolution overview={overview} expenses={expenses} today={today} />}
         </div>
-        <div className="space-y-6">
+        <div className="space-y-8">
           {overview.categories.length > 0 && (
             <Panel>
               <PanelHeader title="Où va ton argent" hint="Répartition des dépenses. Touche une catégorie pour les voir." />

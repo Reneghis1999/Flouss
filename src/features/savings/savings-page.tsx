@@ -32,7 +32,7 @@ function GoalRow({ progress, onOpen }: { progress: GoalProgress; onOpen: () => v
     <button
       type="button"
       onClick={onOpen}
-      className="focus-ring flex w-full items-start gap-3 rounded-xl px-2 py-3 text-left transition-colors hover:bg-accent"
+      className="focus-ring flex w-full items-start gap-3 rounded-xl px-2 py-4 text-left transition-colors hover:bg-accent"
     >
       <CategoryIcon category={goal} />
       {goal.target === null ? (
@@ -78,8 +78,8 @@ function Savings() {
   const opened = view?.type === "goal" ? report.goals.find(({ goal }) => goal.id === view.goalId) : undefined;
 
   return (
-    <div className="space-y-7">
-      <section aria-labelledby="total-epargne" className="rounded-2xl border bg-card p-5 sm:p-7">
+    <div className="space-y-10">
+      <section aria-labelledby="total-epargne" className="rounded-2xl border bg-card px-5 py-6 sm:p-7">
         <div className="flex items-center text-sm text-muted-foreground">
           <h2 id="total-epargne" className="font-medium">
             Total mis de côté
@@ -90,7 +90,7 @@ function Savings() {
         <p className="mt-0.5 text-muted-foreground">
           {month ? `${money.signed(month)} ce mois-ci` : report.total ? "Rien de plus ce mois-ci" : "Commence petit : même 500 francs comptent."}
         </p>
-        <div className="mt-5 flex flex-wrap gap-2.5">
+        <div className="mt-6 flex flex-wrap gap-2.5">
           <Button variant="brand" size="xl" className="flex-1" onClick={() => show({ type: "move", goalId: null, kind: "deposit" })}>
             Mettre de côté
           </Button>

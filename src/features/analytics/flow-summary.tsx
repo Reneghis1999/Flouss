@@ -34,7 +34,7 @@ export function FlowSummary({ flows }: { flows: FlowOverview }) {
   const hasPrevious = comparison.income.previous > 0 || comparison.expense.previous > 0;
 
   return (
-    <section aria-labelledby="solde-net" className="rounded-2xl border bg-card p-5 sm:p-7">
+    <section aria-labelledby="solde-net" className="rounded-2xl border bg-card px-5 py-6 sm:p-7">
       <div className="@container flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center text-sm text-muted-foreground">
@@ -62,7 +62,7 @@ export function FlowSummary({ flows }: { flows: FlowOverview }) {
             { label: incomeLabel, value: incomeValue, dot: "bg-income" },
             { label: expenseLabel, value: expenseValue, dot: "bg-primary" },
           ].map(({ label, value, dot }) => (
-            <div key={label} className="flex min-w-0 flex-col justify-between border-t py-3">
+            <div key={label} className="flex min-w-0 flex-col justify-between border-t py-4">
               <dt className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 {row === 0 && <span aria-hidden className={cn("size-2 shrink-0 rounded-full", dot)} />}
                 {label}

@@ -74,10 +74,10 @@ function Calendar() {
   };
 
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-12">
       <div>
         <PeriodNav label={formatPeriod(period)} onPrevious={() => move(-1)} onNext={() => move(1)} nextDisabled={period.end >= today} />
-        <p className="mb-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-muted-foreground">
+        <p className="mt-2 mb-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-muted-foreground">
           <span className="inline-flex items-center gap-2">
             <span aria-hidden className="size-2.5 rounded-full bg-primary" />
             <span>
@@ -100,7 +100,7 @@ function Calendar() {
             </span>
           ))}
         </div>
-        <div className="grid grid-cols-7 gap-y-1">
+        <div className="grid grid-cols-7 gap-y-2">
           {days.map((date, i) => {
             const total = totals.get(date) ?? 0;
             const income = received.get(date) ?? 0;

@@ -35,9 +35,9 @@ function Categories() {
           { value: "expense", label: "Dépenses", dot: "bg-primary" },
           { value: "income", label: "Revenus", dot: "bg-income" },
         ]}
-        className="mb-4"
+        className="mb-5"
       />
-      <Button variant="secondary" size="lg" className="mb-4 w-full sm:w-auto" onClick={() => show(null)}>
+      <Button variant="secondary" size="lg" className="mb-6 w-full sm:w-auto" onClick={() => show(null)}>
         <Plus aria-hidden />
         {income ? "Nouvelle source de revenus" : "Nouvelle catégorie"}
       </Button>
@@ -49,7 +49,7 @@ function Categories() {
               <button
                 type="button"
                 onClick={() => show(category)}
-                className="focus-ring flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-accent"
+                className="focus-ring flex w-full items-center gap-3 rounded-xl px-2 py-3.5 text-left transition-colors hover:bg-accent"
               >
                 <CategoryIcon category={category} />
                 <span className="min-w-0 flex-1">

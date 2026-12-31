@@ -31,7 +31,9 @@ export function Segmented<T extends string>({ value, options, onChange, label, c
             aria-pressed={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              "focus-ring relative h-10 rounded-full px-0.5 text-[clamp(0.75rem,3.85vw,0.9375rem)] font-medium whitespace-nowrap transition-colors",
+              "focus-ring relative h-10 rounded-full px-0.5 font-medium whitespace-nowrap transition-colors",
+              // Cinq choix sur une ligne : un peu plus petits, pour ne pas se toucher.
+              options.length > 4 ? "text-[clamp(0.6875rem,3.3vw,0.9375rem)]" : "text-[clamp(0.75rem,3.85vw,0.9375rem)]",
               selected ? "text-background" : "text-muted-foreground hover:text-foreground",
             )}
           >

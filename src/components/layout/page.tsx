@@ -21,7 +21,7 @@ interface PageProps {
 export function Page({ title, subtitle, actions, back = false, assistant = true, children, className }: PageProps) {
   return (
     <div className={cn("mx-auto w-full max-w-5xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6 lg:px-10 lg:pt-10", className)}>
-      <header className="mb-5 flex min-h-11 items-center justify-between gap-3 lg:mb-7">
+      <header className="mb-7 flex min-h-11 items-center justify-between gap-3 lg:mb-9">
         {back && (
           <Link href="/" aria-label="Retour à l'accueil" className={cn(headerButton, "-mr-1 -ml-2.5 shrink-0 self-start text-foreground lg:hidden", subtitle && "-mt-1.5")}>
             <ArrowLeft className="size-6" aria-hidden />
