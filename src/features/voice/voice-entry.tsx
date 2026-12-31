@@ -12,17 +12,10 @@ import { AI_ENABLED } from "@/lib/app";
 import { hasAIConsent } from "@/services/settings";
 import { understand, type VoiceEntry as Entry } from "@/services/voice";
 import type { TransactionType } from "@/types";
-import { useDictation, type DictationProblem } from "./use-dictation";
+import { DICTATION_PROBLEMS, useDictation } from "./use-dictation";
 import { VoiceMic } from "./voice-mic";
 
 const KEYBOARD_HINT = "Touche le micro de ton clavier et parle, ou écris ta phrase.";
-
-const PROBLEMS: Record<DictationProblem, string> = {
-  unsupported: "L'écoute directe n'est pas disponible ici.",
-  blocked: "Le micro est bloqué. Tu peux l'autoriser dans les réglages du téléphone.",
-  network: "L'écoute directe a besoin d'Internet.",
-  silence: "Je n'ai rien entendu.",
-};
 
 const WAVE = [6, 12, 20, 10, 16, 24, 14, 8, 18, 12, 6];
 
@@ -96,7 +89,7 @@ export function VoiceEntry({ form, autoStart = false }: { form: TransactionFormS
     if ("text" in result) void read(result.text);
     else {
       setTyped("");
-      setMessage(`${PROBLEMS[result.problem]} ${KEYBOARD_HINT}`);
+      setMessage(`${DICTATION_PROBLEMS[result.problem]} ${KEYBOARD_HINT}`);
     }
   });
 
