@@ -4,12 +4,12 @@ import { cn } from "@/lib/utils";
 
 /** Surface de base des écrans : blanche, détachée du fond par un filet. Ni aplat, ni ombre. */
 export function Panel({ className, ...props }: ComponentProps<"section">) {
-  return <section className={cn("rounded-2xl border bg-card p-5 text-card-foreground sm:p-6", className)} {...props} />;
+  return <section className={cn("rounded-2xl border bg-card px-5 py-6 text-card-foreground sm:p-7", className)} {...props} />;
 }
 
 export function PanelHeader({ title, hint, action }: { title: string; hint?: string; action?: ReactNode }) {
   return (
-    <header className="mb-4 flex items-start justify-between gap-3">
+    <header className="mb-5 flex items-start justify-between gap-3">
       <div className="min-w-0">
         <h2 className="text-[1.0625rem] font-bold tracking-tight">{title}</h2>
         {hint && <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>}

@@ -134,7 +134,7 @@ function History() {
           const categoryIds = type ? filters.categoryIds.filter((id) => categoryMap.get(id)?.type === type) : filters.categoryIds;
           setHistoryFilters({ type, categoryIds });
         }}
-        className="mb-3"
+        className="mb-4"
       />
       <div className="flex gap-2">
         <SearchField
@@ -155,7 +155,7 @@ function History() {
         </button>
       </div>
 
-      <div className="mt-3">
+      <div className="mt-4">
         <DatePresets
           value={filters.preset}
           custom={filters.custom}
@@ -164,7 +164,7 @@ function History() {
       </div>
       <ActiveFilters />
 
-      <div className="mt-5 mb-1 flex flex-wrap items-start justify-between gap-x-3" aria-live="polite">
+      <div className="mt-7 mb-2 flex flex-wrap items-start justify-between gap-x-3" aria-live="polite">
         <p className="shrink-0 text-muted-foreground">{countLabel(results.length, deferred.type)}</p>
         <div className="ml-auto text-right">
           <FlowAmounts {...totals} className="text-lg font-semibold" />
@@ -197,14 +197,14 @@ function History() {
           {groups.map((group) => {
             const { income, expense } = days.get(group.date) ?? group;
             return (
-              <section key={group.date} aria-labelledby={`jour-${group.date}`} className="pt-4">
-                <header className="flex flex-wrap items-baseline justify-between gap-x-3 border-b px-2 pb-2">
+              <section key={group.date} aria-labelledby={`jour-${group.date}`} className="pt-7">
+                <header className="flex flex-wrap items-baseline justify-between gap-x-3 border-b px-2 pb-3">
                   <h2 id={`jour-${group.date}`} className="shrink-0 font-semibold">
                     {formatRelativeDay(group.date, today)}
                   </h2>
                   <FlowAmounts income={income} expense={expense} className="ml-auto text-sm" />
                 </header>
-                <ul className="pt-1">
+                <ul className="pt-2">
                   {group.items.map((transaction) => (
                     <li key={transaction.id}>
                       <TransactionRow transaction={transaction} showType />

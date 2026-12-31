@@ -17,7 +17,7 @@ import { formatTimestamp } from "@/utils/dates";
 import { plural } from "@/utils/text";
 import { Section } from "./section";
 
-const action = "w-full justify-start gap-3";
+const action = "w-full justify-start gap-3 max-[359px]:gap-2 max-[359px]:px-3 max-[359px]:has-[>svg]:px-3";
 
 function importSummary({ added, updated, unchanged, savings }: ImportResult, mode: ImportMode) {
   const moves = savings ? plural(savings, "mouvement d'épargne", "mouvements d'épargne") : "";
@@ -141,7 +141,7 @@ export function BackupSection() {
         <span className="text-muted-foreground">Dernière sauvegarde : </span>
         <span className="font-medium">{settings.lastBackupAt ? formatTimestamp(settings.lastBackupAt) : "jamais"}</span>
       </p>
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Button variant="secondary" size="lg" className={action} onClick={() => void exportJSON()}>
           <FileDown aria-hidden />
           Exporter une sauvegarde

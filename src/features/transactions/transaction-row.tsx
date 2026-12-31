@@ -40,7 +40,7 @@ export function TransactionRow({
     <button
       type="button"
       onClick={() => openEdit(transaction)}
-      className="focus-ring flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-accent"
+      className="focus-ring flex w-full items-center gap-3 rounded-xl px-2 py-3.5 text-left transition-colors hover:bg-accent"
     >
       <CategoryIcon category={category} />
       <span className="min-w-0 flex-1">

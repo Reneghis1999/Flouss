@@ -21,7 +21,7 @@ function Total({ usage, month }: { usage: BudgetUsage; month: string }) {
   const { money } = useAppData();
   const over = usage.remaining < 0;
   return (
-    <section aria-label="Ensemble des budgets" className="rounded-2xl border bg-card p-5 sm:p-7">
+    <section aria-label="Ensemble des budgets" className="rounded-2xl border bg-card px-5 py-6 sm:p-7">
       <div className="flex items-center justify-between gap-4 text-sm text-muted-foreground">
         <div className="flex items-center">
           <h2 className="font-medium whitespace-nowrap">{month}</h2>
@@ -32,8 +32,8 @@ function Total({ usage, month }: { usage: BudgetUsage; month: string }) {
       <p className="mt-0.5 text-[clamp(1.5rem,8cqi,2.25rem)] leading-tight font-bold tracking-tight">
         {over ? `Dépassé de ${money.format(-usage.remaining)}` : `Reste ${money.format(usage.remaining)}`}
       </p>
-      <BudgetBar usage={usage} className="mt-4" />
-      <dl className="mt-4 grid grid-cols-2 gap-x-5">
+      <BudgetBar usage={usage} className="mt-5" />
+      <dl className="mt-5 grid grid-cols-2 gap-x-5">
         {[
           ["Prévu", usage.planned],
           ["Dépensé", usage.spent],
@@ -65,12 +65,12 @@ function Budgets() {
   }, [budgets, expenses, expenseCategories, month]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       {report.categories.length > 0 ? (
         <>
           <Total usage={report.total} month={formatMonth(today)} />
           <section aria-labelledby="mes-budgets">
-            <h2 id="mes-budgets" className="mb-1 text-[1.0625rem] font-bold tracking-tight">
+            <h2 id="mes-budgets" className="mb-2 text-[1.0625rem] font-bold tracking-tight">
               Mes budgets
             </h2>
             <ul className="-mx-2 space-y-1">
@@ -82,7 +82,7 @@ function Budgets() {
                     <button
                       type="button"
                       onClick={() => edit(category)}
-                      className="focus-ring flex w-full items-start gap-3 rounded-xl px-2 py-3 text-left transition-colors hover:bg-accent"
+                      className="focus-ring flex w-full items-start gap-3 rounded-xl px-2 py-4 text-left transition-colors hover:bg-accent"
                     >
                       <CategoryIcon category={category} />
                       <span className="min-w-0 flex-1">
@@ -115,7 +115,7 @@ function Budgets() {
 
       {free.length > 0 && (
         <section aria-labelledby="sans-budget">
-          <h2 id="sans-budget" className="mb-1 text-[1.0625rem] font-bold tracking-tight">
+          <h2 id="sans-budget" className="mb-2 text-[1.0625rem] font-bold tracking-tight">
             {report.categories.length ? "Sans budget" : "Tes catégories de dépenses"}
           </h2>
           <ul className="-mx-2 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
@@ -124,7 +124,7 @@ function Budgets() {
                 <button
                   type="button"
                   onClick={() => edit(category)}
-                  className="focus-ring flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-accent"
+                  className="focus-ring flex w-full items-center gap-3 rounded-xl px-2 py-3.5 text-left transition-colors hover:bg-accent"
                 >
                   <CategoryIcon category={category} />
                   <span className="min-w-0 flex-1">
