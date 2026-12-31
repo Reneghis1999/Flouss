@@ -24,7 +24,7 @@ import { setThemePreference } from "@/lib/theme";
 import { promptInstall, useInstallState } from "@/pwa/install";
 import { resetAllData } from "@/services/backup";
 import { deleteAllConversations } from "@/services/conversations";
-import { hasAIConsent, saveSettings } from "@/services/settings";
+import { aiConsent, hasAIConsent, saveSettings } from "@/services/settings";
 import { CURRENCIES, PAYMENT_METHODS, type Currency, type PaymentMethod, type Settings } from "@/types";
 import { formatMoney } from "@/utils/money";
 import { plural } from "@/utils/text";
@@ -142,7 +142,7 @@ function AISettings() {
           <Switch
             id={id}
             checked={hasAIConsent(settings)}
-            onCheckedChange={(allowed) => save({ aiConsentAt: allowed ? Date.now() : null })}
+            onCheckedChange={(allowed) => save(aiConsent(allowed))}
           />
         </Row>
         <Row label="Conversations avec FLOUSS AI">
@@ -155,7 +155,7 @@ function AISettings() {
         open={confirming}
         onOpenChange={setConfirming}
         title="Effacer toutes les conversations ?"
-        description="Tes échanges avec FLOUSS AI seront effacés de cet appareil. Tes dépenses ne changent pas."
+        description="Tes échanges avec FLOUSS AI seront effacés de cet appareil. Tes transactions ne changent pas."
         confirmLabel="Effacer"
         onConfirm={() =>
           void attempt(async () => {
@@ -177,8 +177,8 @@ function PrivacySection() {
         <li>FLOUSS n&apos;est relié à aucune banque : le solde affiché ne vient que de ce que tu notes.</li>
         {AI_ENABLED && (
           <li>
-            Seul FLOUSS AI utilise Internet : ta question, les derniers messages et les chiffres nécessaires pour répondre
-            partent chez un fournisseur d&apos;IA. La phrase d&apos;une note vocale et les noms de tes catégories aussi, quand
+            Seul FLOUSS AI utilise Internet : ta question, les derniers messages, les noms de tes catégories et les chiffres
+            nécessaires pour répondre (revenus, dépenses, solde, budgets, épargne) partent chez un fournisseur d&apos;IA. La phrase d&apos;une note vocale et les noms de tes catégories aussi, quand
             l&apos;appareil ne la comprend pas seul. Avec l&apos;offre gratuite de Gemini, Google peut réutiliser ces textes et
             les faire lire par des personnes. L&apos;historique complet n&apos;est jamais envoyé.
           </li>

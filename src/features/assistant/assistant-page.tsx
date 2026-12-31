@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAppData } from "@/hooks/use-app-data";
 import { useKeyboardInset } from "@/hooks/use-keyboard-inset";
 import { AI_NAME, AI_SIGNATURE } from "@/lib/app";
-import { hasAIConsent, saveSettings } from "@/services/settings";
+import { aiConsent, hasAIConsent, saveSettings } from "@/services/settings";
 import { Composer } from "./composer";
 import { ConversationsSheet } from "./conversations-sheet";
 import { AssistantBubble, FailureBubble, PendingBubble, UserBubble } from "./messages";
@@ -21,9 +21,10 @@ import { useChat } from "./use-chat";
 
 const SUGGESTIONS = [
   "Fais-moi le bilan de ce mois.",
+  "Quel est mon solde ce mois-ci ?",
   "Où est passé mon argent ?",
-  "Quelles sont mes dépenses les plus importantes ?",
-  "Compare mes dépenses des trois derniers mois.",
+  "D'où viennent mes revenus ?",
+  "Où en sont mes budgets et mon épargne ?",
   "Analyse mes habitudes.",
 ];
 
@@ -57,8 +58,9 @@ function Consent({ provider, reusesData }: { provider: string; reusesData: boole
       </h2>
       <ul className="mt-3 list-disc space-y-1.5 pl-5 text-muted-foreground marker:text-primary">
         <li>
-          Ta question, les derniers messages de la conversation et les chiffres nécessaires pour répondre (totaux, dépenses
-          citées) sont envoyés à {provider}, qui fournit l&apos;IA.
+          Ta question, les derniers messages, les noms de tes catégories et les chiffres nécessaires pour répondre sont
+          envoyés à {provider}, qui fournit l&apos;IA. Selon la question : totaux, solde, budgets, objectifs
+          d&apos;épargne, et quelques revenus ou dépenses avec leur description.
         </li>
         <li>
           Quand l&apos;appareil ne comprend pas seul une note vocale, sa phrase écrite et les noms de tes catégories sont aussi
@@ -73,7 +75,7 @@ function Consent({ provider, reusesData }: { provider: string; reusesData: boole
         <li>Les calculs sont faits sur ton appareil. Ton historique complet n&apos;est jamais transmis.</li>
         <li>Tes conversations sont enregistrées sur cet appareil, pas sur nos serveurs.</li>
       </ul>
-      <Button size="lg" className="mt-5 w-full sm:w-auto" onClick={() => void attempt(() => saveSettings({ aiConsentAt: Date.now() }))}>
+      <Button size="lg" className="mt-5 w-full sm:w-auto" onClick={() => void attempt(() => saveSettings(aiConsent(true)))}>
         J&apos;ai compris, commencer
       </Button>
     </section>
@@ -89,7 +91,7 @@ function Unavailable({ offline, onRetry }: { offline: boolean; onRetry: () => vo
         <h2 className="font-semibold">{offline ? "FLOUSS AI est temporairement indisponible" : "FLOUSS AI n'est pas encore activé"}</h2>
         <p className="mt-1 text-muted-foreground">
           {offline
-            ? "L'assistant a besoin d'Internet. Tout le reste fonctionne : tes dépenses, ton historique et tes analyses."
+            ? "L'assistant a besoin d'Internet. Tout le reste fonctionne : tes transactions, ton historique et tes analyses."
             : "Aucune clé d'IA n'est configurée sur le serveur. Tes analyses calculées sur l'appareil restent disponibles."}
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -109,12 +111,13 @@ function Unavailable({ offline, onRetry }: { offline: boolean; onRetry: () => vo
 const scrollToEnd = () => window.scrollTo({ top: document.documentElement.scrollHeight });
 
 function Assistant() {
-  const { expenses, settings } = useAppData();
+  const { transactions, budgets, savingsGoals, settings } = useAppData();
   const { retry: checkAgain, ...availability } = useAIAvailability();
   const chat = useChat();
   const [listOpen, setListOpen] = useState(false);
   const keyboard = useKeyboardInset(true);
 
+  const empty = !transactions.length && !budgets.length && !savingsGoals.length;
   const consented = hasAIConsent(settings);
   const usable = availability.state === "ready" && consented;
   const unavailable = availability.state === "offline" || availability.state === "not-configured";
@@ -166,16 +169,16 @@ function Assistant() {
         ) : (
           <div className="space-y-6">
             <h2 className="pt-2 text-2xl leading-snug font-bold tracking-tight">
-              Pose une question sur ton argent, FLOUSS AI la calcule sur tes vraies dépenses.
+              Pose une question sur ton argent, FLOUSS AI répond avec tes vrais chiffres.
             </h2>
             {notice}
             {availability.state === "ready" && !consented && <Consent provider={availability.provider} reusesData={availability.reusesData} />}
-            {expenses.length === 0 && (
+            {empty && (
               <p className="rounded-2xl border bg-card p-5 text-muted-foreground">
-                Tu n&apos;as pas encore noté de dépense : il n&apos;y a rien à analyser pour l&apos;instant.
+                Tu n&apos;as encore rien noté : il n&apos;y a rien à analyser pour l&apos;instant.
               </p>
             )}
-            <Suggestions onPick={(text) => void chat.send(text)} disabled={!usable || expenses.length === 0} />
+            <Suggestions onPick={(text) => void chat.send(text)} disabled={!usable || empty} />
           </div>
         )}
       </div>
@@ -185,7 +188,7 @@ function Assistant() {
         style={{ bottom: keyboard || "var(--composer-bottom)" }}
       >
         <Composer
-          disabled={!usable || expenses.length === 0}
+          disabled={!usable || empty}
           busy={pending !== null}
           placeholder={
             unavailable

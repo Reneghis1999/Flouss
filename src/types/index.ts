@@ -110,6 +110,8 @@ export interface Settings {
   defaultPaymentMethod: PaymentMethod | null;
   lastBackupAt: number | null;
   aiConsentAt: number | null;
+  /** Version du texte accepté. */
+  aiConsentVersion: number | null;
   welcomedAt: number | null;
   installDismissedAt: number | null;
   /** Vue ouverte comme une application sur cet appareil. Sur iPhone, l'onglet Safari ne peut pas le savoir. */

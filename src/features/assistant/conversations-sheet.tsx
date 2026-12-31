@@ -70,7 +70,7 @@ export function ConversationsSheet({
         open={target !== null}
         onOpenChange={(next) => !next && setTarget(null)}
         title="Supprimer cette conversation ?"
-        description={target ? `« ${target.title} » sera effacée de cet appareil. Tes dépenses ne changent pas.` : ""}
+        description={target ? `« ${target.title} » sera effacée de cet appareil. Tes transactions ne changent pas.` : ""}
         confirmLabel="Supprimer"
         onConfirm={() => {
           if (!target) return;

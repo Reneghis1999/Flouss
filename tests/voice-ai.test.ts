@@ -56,7 +56,7 @@ describe("Gemini", () => {
       new Response('[{"error":{"details":[{"retryDelay":"0s"}]}}]', { status: 429 }),
       new Response('data: {"choices":[{"delta":{"content":"Bonjour"}}]}\n\ndata: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n'),
     );
-    const context = { today: "2026-12-31", weekday: "jeudi", firstExpenseDate: null, currency: "FCFA", categories: [] };
+    const context = { today: "2026-12-31", weekday: "jeudi", firstExpenseDate: null, firstIncomeDate: null, currency: "FCFA", categories: [], incomeCategories: [] };
     const events = await Array.fromAsync(streamOpenAI(gemini, { context, messages: [{ role: "user", text: "Bilan ?" }] }, signal));
     expect(events).toEqual([{ type: "text", delta: "Bonjour" }, { type: "done" }]);
     expect(fetch).toHaveBeenCalledTimes(2);
@@ -77,7 +77,7 @@ describe("Gemini", () => {
       new Response(`data: ${JSON.stringify({ choices: [{ delta: { tool_calls: [part("a", signature), part("b")] }, finish_reason: "stop" }] })}\n\n`),
       new Response('data: {"choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}]}\n\n'),
     );
-    const context = { today: "2026-12-31", weekday: "jeudi", firstExpenseDate: null, currency: "FCFA", categories: [] };
+    const context = { today: "2026-12-31", weekday: "jeudi", firstExpenseDate: null, firstIncomeDate: null, currency: "FCFA", categories: [], incomeCategories: [] };
     const user = { role: "user" as const, text: "Bilan ?" };
     const [event] = await Array.fromAsync(streamOpenAI(gemini, { context, messages: [user] }, signal));
     if (event.type !== "tool_calls") throw new Error(event.type);

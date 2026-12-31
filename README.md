@@ -96,7 +96,7 @@ L'application s'ouvre sur http://localhost:3000. Le service worker n'est actif q
 ## FLOUSS AI
 
 > [!NOTE]
-> L'assistant apparaît dès qu'une clé est configurée au moment de la construction. Sans clé : ni menu, ni page, ni appel à un fournisseur. Il ne connaît pour l'instant que les dépenses, pas les revenus.
+> L'assistant apparaît dès qu'une clé est configurée au moment de la construction. Sans clé : ni menu, ni page, ni appel à un fournisseur.
 
 Par défaut, l'assistant utilise l'offre gratuite de Gemini (Google), modèle `gemini-3.5-flash-lite`. Claude (Anthropic) et OpenAI restent possibles, mais payants. Sans clé, tout le reste de l'application fonctionne.
 
@@ -128,6 +128,10 @@ L'offre gratuite a des limites **partagées par tous les utilisateurs de l'appli
 - `.env.local` est ignoré par Git. Seul `.env.example`, sans clé, est versionné.
 - Si une clé a fuité, supprime-la dans la console et crée-en une autre. L'effacer d'un commit ne suffit pas.
 
+### Ce que l'assistant sait faire
+
+Il répond sur les revenus, les dépenses, le solde, les budgets, l'épargne et l'usage de l'application : bilans, comparaisons, évolutions, habitudes, recherche. Il ne peut rien enregistrer, modifier ni supprimer.
+
 ### Comment l'assistant calcule
 
 ```mermaid
@@ -146,9 +150,9 @@ sequenceDiagram
     S-->>A: Réponse, affichée au fil de l'eau
 ```
 
-- **Contexte minimal** : date, devise, date de la première dépense, noms des catégories et derniers messages. L'historique des dépenses n'est jamais envoyé en bloc. Un résultat peut citer quelques dépenses, comme les plus grosses.
+- **Contexte minimal** : date, devise, dates de la première dépense et du premier revenu, noms des catégories et derniers messages. L'historique n'est jamais envoyé en bloc. Selon la question, un résultat contient des totaux, des budgets, des objectifs d'épargne ou quelques transactions, comme les plus grosses.
 - **Montants fiables** : les calculs utilisent le même code que les écrans (`src/services/finance`). Les cartes de chiffres ne viennent jamais du texte du modèle, et un montant qui ne correspond à aucun calcul est signalé.
-- **Confidentialité** : rien n'est envoyé avant l'accord de l'utilisateur. Le serveur FLOUSS ne conserve aucune conversation ; elles restent sur l'appareil et s'effacent dans les paramètres.
+- **Confidentialité** : rien n'est envoyé avant l'accord de l'utilisateur, redemandé quand le texte change (`AI_TERMS_VERSION`, dans `src/services/settings.ts`). Le serveur FLOUSS ne conserve aucune conversation ; elles restent sur l'appareil et s'effacent dans les paramètres.
 - **Notes vocales** : l'appareil lit d'abord la phrase avec ses propres règles. S'il lui manque le montant, le sens ou la catégorie, et si l'utilisateur a donné son accord, la phrase et les noms de catégories partent vers le modèle (Gemini uniquement, `/api/ai/voice`). L'IA remplit les trous sans changer un montant déjà lu. Le son n'est jamais envoyé.
 - **Relais** : avec les modèles Claude récents et sans `AI_BASE_URL`, une question refusée à tort par les filtres du fournisseur est relayée vers un autre modèle Claude (`fallbacks`, dans `src/ai/server/anthropic.ts`).
 

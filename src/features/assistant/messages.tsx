@@ -40,7 +40,7 @@ export function AssistantBubble({ message }: { message: StoredMessage }) {
             <TriangleAlert className="mt-0.5 size-4 shrink-0 text-brand-text" aria-hidden />
             <span>
               {unverifiedAmounts.map(money.format).join(", ")} : {unverifiedAmounts.length > 1 ? "ces montants ne viennent" : "ce montant ne vient"} pas
-              directement de tes dépenses. Vérifie {unverifiedAmounts.length > 1 ? "les" : "le"} avant de t&apos;y fier.
+              directement de tes données. Vérifie {unverifiedAmounts.length > 1 ? "les" : "le"} avant de t&apos;y fier.
             </span>
           </p>
         )}
@@ -51,7 +51,7 @@ export function AssistantBubble({ message }: { message: StoredMessage }) {
 
 const PHASES: Record<Exclude<PendingPhase, "writing">, string> = {
   thinking: "FLOUSS AI réfléchit…",
-  analyzing: "Calcul sur tes dépenses…",
+  analyzing: "Calcul sur tes données…",
 };
 
 export function PendingBubble({ phase, text }: { phase: PendingPhase; text: string }) {
@@ -66,14 +66,14 @@ export function PendingBubble({ phase, text }: { phase: PendingPhase; text: stri
 }
 
 const ERRORS: Record<ChatErrorCode | "offline", string> = {
-  offline: "La connexion s'est interrompue. Tes dépenses sont intactes ; réessaie quand le réseau revient.",
+  offline: "La connexion s'est interrompue. Tes données sont intactes ; réessaie quand le réseau revient.",
   not_configured: "FLOUSS AI n'est pas encore activé sur ce serveur.",
   bad_request: "Cette question n'a pas pu être traitée. Reformule-la ou commence une nouvelle conversation.",
   rate_limited: "La limite de questions est atteinte. Réessaie dans une minute, ou demain si le message revient.",
   auth: "La clé du fournisseur d'IA est refusée. Elle doit être corrigée dans la configuration du serveur.",
   billing: "Le compte du fournisseur d'IA n'a plus de crédit.",
   overloaded: "Le service d'IA est saturé en ce moment. Réessaie dans un instant.",
-  refused: "FLOUSS AI ne peut pas répondre à cette question. Essaie une question sur tes dépenses.",
+  refused: "FLOUSS AI ne peut pas répondre à cette question. Essaie une question sur ton argent.",
   truncated: "La réponse était trop longue et a été coupée. Pose une question plus précise.",
   unknown: "FLOUSS AI n'a pas pu répondre. Réessaie dans un instant.",
 };
