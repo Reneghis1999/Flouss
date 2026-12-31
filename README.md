@@ -1,138 +1,72 @@
 <div align="center">
 
-<img src="public/icons/icon-192.png" alt="" width="88">
+<img src="public/icons/icon-192.png" alt="Logo de FLOUSS" width="88">
 
 # FLOUSS
 
 **Chaque franc compte.**
 
-Note tes revenus et tes dépenses en quelques secondes et comprends où va ton argent.
+Note tes revenus et tes dépenses en quelques secondes, à la main ou à la voix, et comprends où va ton argent.
+
+[![Ouvrir l'application](https://img.shields.io/badge/Ouvrir_l'application-E63946?style=for-the-badge)](https://flouss-app-drab.vercel.app)
 
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-20242C?logo=nextdotjs&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-20242C?logo=react&logoColor=white)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-20242C?logo=typescript&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-20242C?logo=tailwindcss&logoColor=white)
 ![PWA hors connexion](https://img.shields.io/badge/PWA-hors_connexion-E63946)
 
-[Aperçu](#aperçu) · [Démarrage](#démarrage) · [Solde théorique](#le-solde-théorique) · [Mise en ligne](#mise-en-ligne) · [Architecture](#architecture)
+<br>
 
-<img src="docs/captures/mobile.png" alt="FLOUSS sur téléphone : écran de lancement, accueil avec le solde théorique, épargne et analyses du mois" width="100%">
+<img src="docs/captures/accueil.png" alt="Accueil : carte du solde théorique, quatre raccourcis, FLOUSS AI et dernières transactions" width="31%">
+<img src="docs/captures/note-vocale.png" alt="Note vocale : une phrase dictée remplit le formulaire d'une dépense" width="31%">
+<img src="docs/captures/assistant-reponse.png" alt="FLOUSS AI répond à une question sur les dépenses du mois" width="31%">
 
 </div>
 
-FLOUSS est une application web installable (PWA) de suivi des revenus et des dépenses, en français et en francs CFA. Elle fonctionne sans compte et sans connexion : les données restent sur l'appareil.
+FLOUSS est une application web installable (PWA) de suivi de l'argent personnel, en français et en francs CFA. Elle s'utilise **sans compte**, fonctionne **sans connexion** et garde les données **sur l'appareil**. Un assistant facultatif, FLOUSS AI, répond aux questions à partir de calculs faits localement.
+
+**Sommaire** : [Fonctionnalités](#fonctionnalités) · [Interface mobile](#interface-mobile) · [FLOUSS AI](#flouss-ai) · [Vie privée](#vie-privée-et-données) · [Démarrage](#démarrage) · [Configuration](#configuration) · [Mise en ligne](#mise-en-ligne) · [Architecture](#architecture) · [Design](#design-system)
 
 ## Fonctionnalités
 
-| Fonction | Ce qu'elle permet |
+| | |
 | --- | --- |
-| **Accueil** | L'essentiel sur un écran : le solde, puis l'épargne d'un glissement du doigt, quatre raccourcis et les dernières transactions. Une pastille sur les paramètres signale les budgets dépassés ; budgets, catégories, calendrier et sauvegarde s'y ouvrent. En bas, une carte où quatre messages défilent dit à quoi sert FLOUSS et mène à la bonne page. |
-| **Dépenses** | Un montant suffit. La catégorie se choisit d'un geste ; date, description et mode de paiement sont facultatifs. |
-| **Note vocale** | « J'ai payé 500 francs de taxi hier » remplit le formulaire ; il reste à vérifier et enregistrer. La voix est transcrite par le service du téléphone ou du navigateur (Internet souvent nécessaire), la phrase est comprise sur l'appareil, sans IA payante. Sans écoute directe, le micro du clavier fait l'affaire. |
-| **Revenus** | Un montant et une source : salaire, freelance, client, aide familiale… Une page dédiée montre le total, les sources et l'historique des entrées. |
-| **Solde théorique** | Revenus moins dépenses, pour aujourd'hui, la semaine, le mois ou l'année. |
-| **Historique** | Revenus et dépenses ensemble ou séparés. Recherche par mot, montant ou mode, filtres par période, catégorie et montant. Modification, suppression et annulation. |
-| **Analyses** | Revenus face aux dépenses, évolution du solde, répartitions, moyennes, plus gros montants et observations, du jour à l'année. |
-| **Bilan PDF** | La période affichée dans Analyses, dans un fichier à garder, à imprimer ou à envoyer : totaux, catégories, budgets, épargne et, au choix, la liste des transactions. |
-| **Épargne** | Mettre de côté et retirer, avec ou sans objectif : somme visée, chemin parcouru et historique. |
-| **Budgets** | Une limite par mois et par catégorie : prévu, dépensé, restant et part consommée. |
-| **Calendrier** | Chaque jour porte un point, proportionnel à la somme dépensée ; un anneau vert signale une entrée d'argent. |
-| **Hors connexion** | Ajout, modification, historique, analyses et bilan PDF fonctionnent sans réseau. |
+| **Dépenses et revenus** | Un montant suffit. Catégorie ou source, date, description et mode de paiement (espèces, TMoney, Flooz, carte, virement) sont facultatifs. |
+| **Note vocale** | « J'ai payé 500 francs de taxi hier » remplit le formulaire. Il reste à vérifier et à enregistrer. |
+| **Solde théorique** | Revenus notés moins dépenses notées, sur le jour, la semaine, le mois ou l'année. |
+| **Historique** | Recherche par mot, montant ou mode de paiement ; filtres par période, catégorie et montant ; modification et suppression annulable. |
+| **Analyses** | Évolution, répartition, moyennes, plus gros montants et observations, du jour à l'année. |
+| **Budgets** | Une limite par mois et par catégorie : prévu, dépensé, restant. Une pastille signale les dépassements. |
+| **Épargne** | Mettre de côté et retirer, avec ou sans objectif chiffré. |
+| **Calendrier** | Un point par jour, proportionnel à la dépense ; un anneau vert pour une entrée d'argent. |
+| **Bilan PDF** | La période affichée dans Analyses, créée sur l'appareil, à garder ou à envoyer. |
 | **Sauvegarde** | Export et import JSON, export CSV pour tableur. |
+| **FLOUSS AI** | Des réponses sur les revenus, les dépenses, le solde, les budgets et l'épargne. La question se pose par écrit ou à la voix. |
 
-### Le solde théorique
+> [!NOTE]
+> FLOUSS n'est relié à aucune banque ni à aucun compte mobile money. Le solde ne vaut que ce qui a été noté, et l'application le rappelle. L'épargne n'est ni une dépense ni un revenu : elle ne change ni le solde, ni les budgets.
 
-**Solde théorique = revenus notés − dépenses notées**, sur la période choisie. FLOUSS n'est relié à aucune banque ni à aucun compte mobile money : ce chiffre ne vaut que ce qui a été noté, et l'application le rappelle là où il s'affiche. Un revenu n'augmente jamais un budget.
+## Interface mobile
 
-### L'épargne
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/captures/historique.png" alt="Historique des transactions avec recherche et filtres"><br><b>Historique</b><br><sub>Tout retrouver, corriger, annuler</sub></td>
+    <td align="center" width="33%"><img src="docs/captures/analyses.png" alt="Analyses du mois : solde net, totaux et moyennes"><br><b>Analyses</b><br><sub>Le mois en un regard</sub></td>
+    <td align="center" width="33%"><img src="docs/captures/revenus.png" alt="Page des revenus : total reçu et principales sources"><br><b>Revenus</b><br><sub>Ce qui entre, et d'où</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/captures/budgets.png" alt="Budgets du mois par catégorie"><br><b>Budgets</b><br><sub>Ce qu'il reste, par catégorie</sub></td>
+    <td align="center"><img src="docs/captures/epargne.png" alt="Épargne totale et objectifs"><br><b>Épargne</b><br><sub>Des objectifs qui avancent</sub></td>
+    <td align="center"><img src="docs/captures/calendrier.png" alt="Calendrier des dépenses et revenus du mois"><br><b>Calendrier</b><br><sub>Le poids de chaque jour</sub></td>
+  </tr>
+</table>
 
-Mettre de côté n'est ni une dépense ni un revenu : l'argent t'appartient toujours. L'épargne ne change donc ni le solde théorique, ni les budgets, ni les analyses. FLOUSS la note, il ne déplace pas d'argent. On ne retire jamais plus que ce qui a été mis de côté.
-
-## Aperçu
-
-<div align="center">
-
-<img src="docs/captures/ordinateur.png" alt="Accueil de FLOUSS sur ordinateur" width="100%">
-
-<br><br>
-
-<img src="docs/captures/mobile-suite.png" alt="Saisie d'un revenu, historique, budgets et calendrier sur téléphone" width="100%">
-
-<br><br>
-
-<img src="docs/captures/bilan.png" alt="Panneau « Partager mon bilan » et les deux premières pages du fichier PDF" width="100%">
-
-<sub>Les revenus, dépenses et montants d'épargne visibles sur ces captures sont des données de démonstration. L'application démarre vide.</sub>
-
-</div>
-
-## Démarrage
-
-Il faut Node.js 22 ou plus récent.
-
-```bash
-git clone https://github.com/Reneghis1999/Flouss.git
-```
-
-```bash
-cd Flouss && npm install
-```
-
-```bash
-npm run dev
-```
-
-L'application s'ouvre sur http://localhost:3000. Le service worker n'est actif qu'en production : pour tester l'installation et le mode hors connexion, lance plutôt `npm run build && npm start`. Depuis un téléphone du même Wi-Fi, ouvre l'adresse « Network » affichée au démarrage.
-
-| Commande | Rôle |
-| --- | --- |
-| `npm run dev` | Serveur de développement |
-| `npm run build` puis `npm start` | Version de production |
-| `npm test` | Tests des calculs, filtres, dates, migration, persistance, sauvegarde et outils IA |
-| `npm run typecheck` | Vérification TypeScript stricte (application, puis service worker) |
-| `npm run lint` | ESLint |
-| `npm run icons` | Régénère les icônes et les écrans de lancement à partir du logo |
-| `python scripts/generate-pdf-fonts.py` | Régénère la police réduite du bilan PDF (demande `fonttools`) |
+<div align="center"><sub>Captures de la version en ligne. Tous les montants sont fictifs : l'application démarre vide.</sub></div>
 
 ## FLOUSS AI
 
-> [!NOTE]
-> L'assistant apparaît dès qu'une clé est configurée au moment de la construction. Sans clé : ni menu, ni page, ni appel à un fournisseur.
-
-Par défaut, l'assistant utilise l'offre gratuite de Gemini (Google), modèle `gemini-3.5-flash-lite`. Claude (Anthropic) et OpenAI restent possibles, mais payants. Sans clé, tout le reste de l'application fonctionne.
-
-### Configurer la clé gratuite
-
-1. Ouvre [Google AI Studio](https://aistudio.google.com/apikey) avec un compte Google et crée une clé, sans activer la facturation.
-2. Enregistre la clé **sur le serveur**, jamais dans le code :
-   - en local, copie `.env.example` vers `.env.local` et complète `AI_API_KEY` ;
-   - en ligne, ajoute `AI_API_KEY` chez l'hébergeur (voir [Mise en ligne](#mise-en-ligne)).
-3. Reconstruis l'application et ouvre FLOUSS AI.
-
-| Variable | Par défaut | Rôle |
-| --- | --- | --- |
-| `AI_API_KEY` | vide | Clé du fournisseur. La seule nécessaire avec Gemini |
-| `AI_PROVIDER` | `gemini` | `gemini`, `anthropic` ou `openai` |
-| `AI_MODEL` | `gemini-3.5-flash-lite` | Modèle. À préciser pour `anthropic` ou `openai` |
-| `AI_BASE_URL` | vide | Facultatif : API compatible, passerelle ou proxy |
-| `NEXT_PUBLIC_FLOUSS_AI` | selon la clé | `off` masque l'assistant même avec une clé |
-
-L'offre gratuite a des limites **partagées par tous les utilisateurs de l'application** : environ 500 demandes par jour fin 2026, d'après des relevés d'utilisateurs, alors qu'une question en consomme en général deux. Le chiffre exact s'affiche dans [AI Studio](https://aistudio.google.com/rate-limit). Au-delà, le chat demande de patienter et les notes vocales reviennent aux règles de l'appareil.
-
-> [!IMPORTANT]
-> D'après les [conditions de Gemini](https://ai.google.dev/gemini-api/terms), Google peut réutiliser ce que reçoit l'offre gratuite et le faire lire par des personnes. L'application le dit avant de demander l'accord. L'API est interdite aux moins de 18 ans, et une offre payante est exigée pour des utilisateurs situés dans l'Espace économique européen, en Suisse ou au Royaume-Uni.
-
-### Protéger la clé
-
-- Seules les routes serveur `/api/ai` lisent la clé. Le navigateur ne la reçoit jamais.
-- Ne préfixe jamais `AI_API_KEY` par `NEXT_PUBLIC_` : elle serait publiée avec l'application.
-- `.env.local` est ignoré par Git. Seul `.env.example`, sans clé, est versionné.
-- Si une clé a fuité, supprime-la dans la console et crée-en une autre. L'effacer d'un commit ne suffit pas.
-
-### Ce que l'assistant sait faire
-
-Il répond sur les revenus, les dépenses, le solde, les budgets, l'épargne et l'usage de l'application : bilans, comparaisons, évolutions, habitudes, recherche. Il ne peut rien enregistrer, modifier ni supprimer.
-
-### Comment l'assistant calcule
+L'assistant comprend la question, mais **ce n'est pas lui qui calcule**. Le modèle demande une analyse, l'appareil l'exécute sur ses propres données avec le même code que les écrans, puis le modèle rédige la réponse à partir du résultat.
 
 ```mermaid
 sequenceDiagram
@@ -150,59 +84,131 @@ sequenceDiagram
     S-->>A: Réponse, affichée au fil de l'eau
 ```
 
-- **Contexte minimal** : date, devise, dates de la première dépense et du premier revenu, noms des catégories et derniers messages. L'historique n'est jamais envoyé en bloc. Selon la question, un résultat contient des totaux, des budgets, des objectifs d'épargne ou quelques transactions, comme les plus grosses.
-- **Montants fiables** : les calculs utilisent le même code que les écrans (`src/services/finance`). Les cartes de chiffres ne viennent jamais du texte du modèle, et un montant qui ne correspond à aucun calcul est signalé.
-- **Confidentialité** : rien n'est envoyé avant l'accord de l'utilisateur, redemandé quand le texte change (`AI_TERMS_VERSION`, dans `src/services/settings.ts`). Le serveur FLOUSS ne conserve aucune conversation ; elles restent sur l'appareil et s'effacent dans les paramètres.
-- **Notes vocales** : l'appareil lit d'abord la phrase avec ses propres règles. S'il lui manque le montant, le sens ou la catégorie, et si l'utilisateur a donné son accord, la phrase et les noms de catégories partent vers le modèle (Gemini uniquement, `/api/ai/voice`). L'IA remplit les trous sans changer un montant déjà lu. Le son n'est jamais envoyé.
-- **Relais** : avec les modèles Claude récents et sans `AI_BASE_URL`, une question refusée à tort par les filtres du fournisseur est relayée vers un autre modèle Claude (`fallbacks`, dans `src/ai/server/anthropic.ts`).
+- **Des montants vérifiés.** Un montant cité qui ne correspond à aucun calcul, à la question ou à un message précédent est signalé (`src/ai/verify.ts`).
+- **Lecture seule.** L'assistant ne peut rien enregistrer, modifier ni supprimer.
+- **Accord préalable.** Rien ne part vers l'IA avant l'accord de l'utilisateur, redemandé quand ce qui est envoyé change.
+- **Facultatif.** Sans clé, l'assistant est absent des menus et tout le reste fonctionne.
+
+### La voix
+
+<img src="docs/captures/assistant-voix.png" alt="Une question dictée s'affiche en direct dans FLOUSS AI" width="260" align="right">
+
+La voix sert à deux choses, avec deux micros :
+
+- **Poser une question.** Dans FLOUSS AI, le micro est à droite de la zone de question. Les mots s'affichent en direct, et la question part seule à la fin de la phrase. Toucher le texte permet de le corriger avant l'envoi.
+- **Noter une opération.** Le micro au centre de la barre du bas ouvre le formulaire et écoute. La phrase est lue **sur l'appareil**, avec des règles (`src/services/voice.ts`). S'il lui manque le montant, le sens ou la catégorie, et si l'utilisateur a donné son accord, Gemini complète les trous sans changer ce qui a déjà été lu. Rien n'est enregistré sans validation.
+
+La transcription est faite par le service vocal du téléphone ou du navigateur, qui demande souvent Internet. Le son n'est envoyé ni au serveur FLOUSS ni au modèle d'IA.
+
+> [!NOTE]
+> L'écoute directe dépend du téléphone et du navigateur. Elle est incertaine dans l'application installée sur iPhone et reste à confirmer sur de vrais appareils. Quand elle échoue, le micro du clavier prend le relais.
+
+<br clear="right">
+
+## Vie privée et données
+
+| Donnée | Où elle va |
+| --- | --- |
+| Transactions, budgets, épargne, réglages | Dans le navigateur (IndexedDB). Aucun compte, aucune synchronisation. |
+| Question à FLOUSS AI | Au modèle, avec les derniers messages, les noms des catégories et les résultats utiles : totaux, budgets, objectifs ou quelques transactions. Jamais l'historique complet. |
+| Conversations | Sur l'appareil. Elles s'effacent dans les paramètres. Le serveur FLOUSS n'en conserve aucune. |
+| Clé d'IA | Sur le serveur uniquement. Le navigateur ne la reçoit jamais. |
+
+> [!IMPORTANT]
+> Avec l'offre gratuite de Gemini, Google peut réutiliser les textes reçus et les faire lire par des personnes ([conditions](https://ai.google.dev/gemini-api/terms)). L'application le dit avant de demander l'accord. Le service est réservé aux 18 ans et plus, et une offre payante est exigée pour des utilisateurs situés dans l'Espace économique européen, en Suisse ou au Royaume-Uni.
+
+**Pense à sauvegarder.** Effacer les données du navigateur ou perdre le téléphone efface aussi ce qui a été noté. *Paramètres → Exporter une sauvegarde* crée un fichier JSON complet, vérifié en entier avant d'être réimporté. Le bilan PDF ne remplace pas une sauvegarde.
+
+<details>
+<summary><b>Mes données semblent avoir disparu</b></summary>
+
+<br>
+
+Elles sont liées à l'adresse exacte et au navigateur. Vérifie d'abord :
+
+- **L'adresse** : `localhost:3000`, `localhost:3001` et chaque adresse de préversion ont leurs propres données.
+- **Le navigateur** : Chrome et Safari ne partagent rien. En navigation privée, tout est effacé à la fermeture.
+- **L'iPhone** : l'application installée et l'onglet Safari gardent des données séparées, et Safari peut effacer celles d'un site après 7 jours sans visite. Installe FLOUSS avant d'y noter tes dépenses.
+
+</details>
+
+### Hors connexion
+
+À la première visite, le service worker enregistre toute l'application. Saisie à la main, historique, analyses, budgets, épargne et bilan PDF fonctionnent ensuite sans réseau. FLOUSS AI a besoin d'Internet, et la transcription vocale aussi le plus souvent. Une nouvelle version n'est appliquée que lorsque l'utilisateur l'accepte.
+
+### Installer sur le téléphone
+
+- **Android** : touche « Installer » dans la fenêtre proposée à l'ouverture, ou passe par le menu du navigateur.
+- **iPhone** : dans Safari, bouton Partager, puis « Sur l'écran d'accueil ».
+
+## Démarrage
+
+Prérequis : Node.js 22 ou plus récent.
+
+```bash
+git clone https://github.com/Reneghis1999/Flouss.git
+cd Flouss
+npm install
+npm run dev
+```
+
+L'application s'ouvre sur http://localhost:3000. Aucune variable d'environnement n'est nécessaire. Le service worker n'est actif qu'en production : pour tester l'installation et le hors connexion, lance `npm run build && npm start`.
+
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | Serveur de développement |
+| `npm run build` puis `npm start` | Version de production |
+| `npm test` | Tests des calculs, filtres, dates, migration, sauvegarde, note vocale et outils IA |
+| `npm run typecheck` | Vérification TypeScript stricte (application, puis service worker) |
+| `npm run lint` | ESLint |
+| `npm run icons` | Régénère les icônes et les écrans de lancement à partir du logo |
+| `python scripts/generate-pdf-fonts.py` | Régénère la police réduite du bilan PDF (demande `fonttools`) |
+
+## Configuration
+
+Ces variables ne servent qu'à FLOUSS AI. En local, copie `.env.example` vers `.env.local`, qui est ignoré par Git.
+
+| Variable | Par défaut | Rôle |
+| --- | --- | --- |
+| `AI_API_KEY` | vide | Clé du fournisseur. La seule nécessaire avec Gemini |
+| `AI_PROVIDER` | `gemini` | `gemini`, `anthropic` ou `openai` |
+| `AI_MODEL` | `gemini-3.5-flash-lite` | Modèle. À préciser pour `anthropic` ou `openai` |
+| `AI_BASE_URL` | vide | API compatible, passerelle ou proxy |
+| `NEXT_PUBLIC_FLOUSS_AI` | selon la clé | `off` masque l'assistant même avec une clé |
+
+Une clé Gemini gratuite se crée dans [Google AI Studio](https://aistudio.google.com/apikey), sans activer la facturation. Ses limites, visibles dans [AI Studio](https://aistudio.google.com/rate-limit), sont partagées par tous les utilisateurs de l'application. Anthropic et OpenAI sont payants, et leur clé n'aide pas les notes vocales, qui gardent alors les règles de l'appareil.
+
+> [!CAUTION]
+> Ne préfixe jamais `AI_API_KEY` par `NEXT_PUBLIC_` : elle serait publiée avec l'application. Si une clé a fuité, supprime-la chez le fournisseur et crée-en une autre ; l'effacer d'un commit ne suffit pas.
 
 ## Mise en ligne
 
-N'importe quel hébergement Next.js convient. HTTPS est obligatoire pour l'installation et le mode hors connexion. Sur Vercel :
+N'importe quel hébergement Next.js en HTTPS convient. Sur Vercel :
 
-1. Importe le dépôt GitHub dans un nouveau projet.
-2. Déploie : aucune variable n'est nécessaire.
-
-Pour ouvrir FLOUSS AI, ajoute dans **Settings → Environment Variables** `AI_API_KEY` (type **Secret**), puis redéploie.
+1. Importe le dépôt GitHub dans un nouveau projet et déploie. Aucune variable n'est nécessaire.
+2. Pour ouvrir FLOUSS AI, ajoute `AI_API_KEY` (type **Secret**) dans **Settings → Environment Variables**, puis redéploie : la clé est lue à la construction.
 
 > [!WARNING]
-> Une fois l'assistant ouvert, la route `/api/ai` n'a pas d'authentification. Elle refuse les requêtes venant d'autres sites et limite le débit par adresse IP, mais le compteur est propre à chaque instance du serveur. Une personne déterminée pourrait donc épuiser ton quota gratuit, ou ton crédit chez un fournisseur payant. Dans ce cas, fixe une limite de dépense chez lui, et ajoute une authentification avant d'ouvrir l'application au public.
-
-## Données et sauvegarde
-
-**Il n'y a pas de synchronisation entre appareils.** Les données vivent dans le navigateur où elles ont été saisies. Les perdre est possible : effacement des données de navigation, téléphone perdu, ou nettoyage par le navigateur quand l'espace manque.
-
-Les données sont liées à **l'adresse exacte** et au navigateur. Si elles semblent avoir disparu, vérifie d'abord :
-
-- **L'adresse** : `localhost:3000`, `localhost:3001` et chaque nouvelle adresse de préversion ont chacune leurs propres données. Utilise toujours la même.
-- **Le navigateur** : Chrome et Safari ne partagent rien. En navigation privée, tout est effacé à la fermeture.
-- **L'iPhone** : l'application installée et l'onglet Safari gardent des données séparées, et Safari peut effacer celles d'un site après 7 jours sans visite. Installe FLOUSS avant d'y noter tes dépenses ; une fenêtre le rappelle à l'ouverture.
-
-Dans Paramètres :
-
-- **Exporter une sauvegarde** crée un fichier JSON complet : revenus, dépenses, budgets, épargne, catégories et réglages, avec numéro de version.
-- **Importer une sauvegarde** vérifie tout le fichier avant d'écrire, puis propose d'ajouter ou de remplacer. Les sauvegardes faites avant l'arrivée des revenus restent lisibles.
-- **Exporter pour tableur** crée un fichier CSV lisible par Excel : date, type, montant, catégorie, description et mode.
-
-Le **bilan PDF** (Analyses, « Partager mon bilan ») se crée lui aussi sur l'appareil : rien ne passe par un serveur. C'est une photo de la période, à lire ou à envoyer. Il ne remplace pas une sauvegarde : FLOUSS ne peut pas en relire les données.
-
-## Hors connexion et mises à jour
-
-À la première visite, le service worker enregistre l'application entière. Elle s'ouvre ensuite depuis l'appareil, avec ou sans réseau. Une nouvelle version se télécharge en arrière-plan et n'est appliquée que lorsque l'utilisateur l'accepte. Les appels à `/api` ne sont jamais mis en cache.
-
-Sur téléphone, une fenêtre propose l'installation à l'ouverture, une fois par jour tant que l'application n'est pas installée. Sur Android, elle a un bouton « Installer » dès que le navigateur le permet (Chrome attend souvent un premier toucher et 30 secondes de visite) ; sinon elle montre le chemin dans le menu.
-
-Pour installer l'application sur iPhone : Safari, bouton Partager, « Sur l'écran d'accueil ». iOS ne permet pas de proposer l'installation par un bouton.
+> Les routes `/api/ai` n'ont pas d'authentification. Elles refusent les navigateurs venant d'autres sites et limitent le débit par adresse IP, mais le compteur est propre à chaque instance du serveur. Avec un fournisseur payant, fixe une limite de dépense et ajoute une authentification avant d'ouvrir l'application au public.
 
 ## Architecture
+
+| Domaine | Choix |
+| --- | --- |
+| Application | Next.js 16 (App Router), React 19, TypeScript strict |
+| Interface | Tailwind CSS 4, shadcn/ui sur Radix UI, Motion, Recharts, Lucide |
+| Données | IndexedDB avec Dexie, validation avec Zod |
+| Hors connexion | Service worker avec Serwist |
+| IA | Gemini par défaut ; Anthropic et OpenAI interchangeables |
+| Qualité | Vitest, ESLint |
 
 ```
 src/
   app/          Routes Next.js : une page par écran, /api/ai, manifeste, service worker
   features/     Écrans et logique d'interface, un dossier par fonctionnalité
   components/   ui (shadcn/ui), common, charts, layout, brand
-  services/     Règles métier : transactions, budgets, épargne, catégories, réglages, sauvegarde, bilan PDF
-    finance/    Tous les calculs : périodes, totaux, solde, budgets, épargne, filtres, observations
+  services/     Règles métier : transactions, budgets, épargne, sauvegarde, note vocale, bilan PDF
+    finance/    Tous les calculs : périodes, totaux, solde, budgets, filtres, observations
   database/     Schéma IndexedDB (Dexie), données initiales, messages d'erreur
   ai/           Protocole, outils exécutés sur l'appareil, vérification des montants
     server/     Fournisseurs d'IA, exécutés côté serveur uniquement
@@ -211,44 +217,54 @@ src/
 tests/
 ```
 
-Quelques règles tenues dans tout le code :
+Les règles tenues dans tout le code :
 
-- **Transactions** : revenus et dépenses partagent un même modèle, distingués par `type`. Le montant est toujours positif ; c'est le type qui donne le sens.
-- **Montants** : entiers en francs, jamais de décimales.
-- **Dates** : une transaction porte un jour civil (`2026-12-28`), pas un instant. Elle ne change pas de jour avec le fuseau horaire, et les calculs se fondent sur ce jour, pas sur celui de la saisie.
-- **Calculs** : une seule implémentation, partagée par les écrans et l'assistant. Les composants n'en contiennent pas.
-- **Comparaisons** : une période en cours est comparée au même nombre de jours de la précédente.
-- **Écritures** : validées puis enregistrées dans IndexedDB, sans jamais dépendre du réseau.
+- **Un seul modèle de transaction.** Le montant est toujours positif ; `type` dit s'il entre ou s'il sort.
+- **Des montants entiers**, en francs, sans décimales.
+- **Des jours civils** (`2026-12-28`), pas des instants : une transaction ne change pas de jour avec le fuseau horaire.
+- **Une seule implémentation des calculs**, partagée par les écrans et l'assistant.
+- **Des comparaisons à durée égale** : un mois en cours est comparé au même nombre de jours du précédent.
+- **Des écritures locales**, validées avant d'être enregistrées, sans jamais dépendre du réseau.
 
-### Ajouter un fournisseur d'IA
+<details>
+<summary><b>Ajouter un fournisseur d'IA</b></summary>
 
-Écris une fonction `ProviderStream` dans `src/ai/server/`, puis déclare-la dans `PROVIDERS` (`provider.ts`) et dans `config.ts`. Le reste de l'application ne change pas.
+<br>
 
-### Faire évoluer le schéma des données
+Écris une fonction `ProviderStream` dans `src/ai/server/`, puis déclare-la dans `PROVIDERS` (`provider.ts`) et dans `config.ts`. Si ce qui est envoyé change, augmente `AI_TERMS_VERSION` (`src/services/settings.ts`) et corrige le texte d'accord.
 
-La marche à suivre est décrite en tête de `src/database/db.ts` : ajouter une version Dexie sans modifier les précédentes, augmenter `SCHEMA_VERSION`, puis convertir les anciens fichiers dans `src/services/backup.ts`.
+</details>
 
-L'épargne (schéma 3) ajoute deux tables et ne touche à aucune autre. Le passage aux transactions (schéma 2) copie chaque dépense, vérifie le nombre et la somme, et annule tout au moindre écart. L'ancienne table `expenses` reste en place comme copie de sécurité (`src/database/legacy-expenses.ts`).
+<details>
+<summary><b>Faire évoluer le schéma des données</b></summary>
+
+<br>
+
+La marche à suivre est en tête de `src/database/db.ts` : ajouter une version Dexie sans modifier les précédentes, augmenter `SCHEMA_VERSION`, puis convertir les anciens fichiers dans `src/services/backup.ts`.
+
+Le passage aux transactions (schéma 2) copie chaque dépense, vérifie le nombre et la somme, et annule tout au moindre écart. L'ancienne table `expenses` reste en place comme copie de sécurité.
+
+</details>
+
+<details>
+<summary><b>Passer à un service multi-utilisateurs</b></summary>
+
+<br>
+
+Les écrans ne parlent qu'aux fonctions de `src/services`. Les identifiants sont uniques et chaque transaction garde sa date de modification, ce qui permet de fusionner deux appareils, comme le fait déjà l'import. Resteraient à construire l'authentification, la base distante et la propagation des suppressions.
+
+</details>
 
 ## Design system
 
-Les jetons sont dans `src/app/globals.css`.
+Les jetons sont dans `src/app/globals.css`. Police : Geist.
 
 | Couleur | Rôle |
 | --- | --- |
 | Rouge `#E63946` | L'action principale et l'argent dépensé |
 | Vert `#0B8A5A` | L'argent reçu, et rien d'autre |
-| Blanc `#FFFFFF` | Le fond, partout. Les cartes s'en détachent par un filet, pas par un aplat |
-| Rose pâle `#FDEEF0` | Le voile du rouge : raccourcis et messages |
-| Charbon `#20242C` | Le texte et les choix sélectionnés |
+| Charbon `#20242C` | Le texte, la carte du solde et les choix sélectionnés |
 | Gris clair `#F5F6F8` | Les champs, les pastilles et les boutons secondaires |
+| Blanc `#FFFFFF` | Le fond |
 
-L'application s'ouvre sur fond blanc, quel que soit le réglage du téléphone. Le thème sombre et le thème automatique se choisissent dans les Paramètres.
-
-**Le point est le motif de la marque** : il représente une dépense. On le retrouve dans le logo, dans la frise du mois des analyses et dans le calendrier, où sa surface est proportionnelle au montant.
-
-Le blanc sur `#E63946` n'a pas un contraste suffisant pour les petits textes : les petits boutons rouges utilisent `primary-strong`, et les petits textes rouges `brand-text`. Même principe pour le vert, avec `income-strong` et `income-text`. Un montant porte toujours son signe : la couleur n'est jamais seule à dire s'il entre ou s'il sort. Les couleurs des catégories servent uniquement à les reconnaître, toujours avec une icône et un nom. Police : Geist.
-
-## Vers un service multi-utilisateurs
-
-Les écrans ne parlent qu'aux fonctions de `src/services`. Passer à un compte et à une synchronisation revient à changer ce qui se trouve derrière, sans refaire l'interface. Les identifiants sont déjà uniques et chaque transaction garde sa date de modification, ce qui permet de fusionner deux appareils, comme le fait déjà l'import. Resteraient à construire l'authentification, la base distante et la propagation des suppressions.
+Un montant porte toujours son signe : la couleur n'est jamais seule à dire s'il entre ou s'il sort. L'application s'ouvre en thème clair ; les thèmes sombre et automatique se choisissent dans les paramètres.
