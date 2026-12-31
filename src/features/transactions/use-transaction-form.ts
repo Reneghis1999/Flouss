@@ -156,8 +156,23 @@ export function useTransactionForm({ transaction, defaults, onSaved }: Options) 
     else if (mode === "close") onSaved?.();
   }
 
+  /** Remplace la saisie en cours par une autre, dictée par exemple. L'utilisateur la vérifie avant d'enregistrer. */
+  function fill(values: TransactionDefaults) {
+    const kind = values.type ?? type;
+    setType(kind);
+    setAmount(values.amount ?? null);
+    setChoices((all) => ({
+      ...all,
+      [kind]: { categoryId: values.categoryId ?? null, paymentMethod: values.paymentMethod ?? all[kind].paymentMethod },
+    }));
+    setDescription(values.description ?? "");
+    setChosenDate(values.date ?? null);
+    setErrors({});
+  }
+
   return {
     isEditing: Boolean(transaction),
+    fill,
     type,
     setType: (value: TransactionType) => {
       setType(value);

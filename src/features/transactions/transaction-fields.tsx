@@ -8,6 +8,7 @@ import { Chip } from "@/components/common/chip";
 import { DateChoice } from "@/components/common/date-choice";
 import { Input } from "@/components/ui/input";
 import { useAppData } from "@/hooks/use-app-data";
+import { VoiceEntry } from "@/features/voice/voice-entry";
 import { PAYMENT_LABELS } from "@/lib/payment-methods";
 import { cn } from "@/lib/utils";
 import { MAX_DESCRIPTION_LENGTH } from "@/services/transactions";
@@ -64,6 +65,7 @@ export function TransactionFields({ form }: { form: TransactionFormState }) {
 
   return (
     <div className="space-y-6">
+      {!form.isEditing && <VoiceEntry form={form} />}
       <div>
         <label htmlFor={form.amountId} className="sr-only">
           {labels.amount}
