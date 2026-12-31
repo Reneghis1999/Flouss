@@ -38,7 +38,7 @@ function Head({ thinking = false }: { thinking?: boolean }) {
       <rect x="82" y="42" width="10" height="17" rx="5" fill={RED} />
       <path d="M87 57c0 9-5 14-12 15.5" fill="none" stroke={RED} strokeWidth="2.6" strokeLinecap="round" />
       <circle cx="74" cy="72.6" r="2.8" fill={RED} />
-    < />
+    </>
   );
 }
 
