@@ -24,6 +24,14 @@ type RecognitionConstructor = new () => Recognition;
 
 export type DictationProblem = "unsupported" | "blocked" | "network" | "silence";
 
+/** Dit à l'utilisateur pourquoi l'écoute a échoué. */
+export const DICTATION_PROBLEMS: Record<DictationProblem, string> = {
+  unsupported: "L'écoute directe n'est pas disponible ici.",
+  blocked: "Le micro est bloqué. Tu peux l'autoriser dans les réglages du téléphone.",
+  network: "L'écoute directe a besoin d'Internet.",
+  silence: "Je n'ai rien entendu.",
+};
+
 /** Laisse le temps de répondre à la demande d'accès au micro. */
 const START_TIMEOUT = 20_000;
 const FIRST_WORD_TIMEOUT = 9_000;
