@@ -10,9 +10,9 @@ import { ProviderError, codeFromStatus } from "./provider";
  * des passerelles et serveurs compatibles (via AI_BASE_URL), sans dépendance supplémentaire.
  */
 
-const BASE_URLS = { openai: "https://api.openai.com/v1", groq: "https://api.groq.com/openai/v1", anthropic: undefined };
+const BASE_URLS = { openai: "https://api.openai.com/v1", gemini: "https://generativelanguage.googleapis.com/v1beta/openai", anthropic: undefined };
 
-/** L'offre gratuite de Groq compte les mots par minute : une courte attente suffit souvent. */
+/** L'offre gratuite de Gemini compte les demandes par minute : une courte attente suffit souvent. */
 const MAX_WAIT_SECONDS = 20;
 
 function wait(seconds: number, signal: AbortSignal): Promise<void> {
@@ -28,6 +28,13 @@ function wait(seconds: number, signal: AbortSignal): Promise<void> {
     if (signal.aborted) stop();
     else signal.addEventListener("abort", stop, { once: true });
   });
+}
+
+/** Attente annoncée, en secondes : en-tête standard, ou corps de l'erreur chez Gemini. Inutile d'attendre un quota du jour. */
+function retryDelay(response: Response, body: string): number {
+  if (/PerDay/i.test(body)) return Infinity;
+  const announced = response.headers.get("retry-after") ?? /"retryDelay":\s*"([\d.]+)s"/.exec(body)?.[1];
+  return Number(announced ?? NaN);
 }
 
 /** Envoie une demande. Quand le fournisseur annonce une attente courte, réessaie une seule fois. */
@@ -47,18 +54,21 @@ export async function postCompletion(
   let response: Response;
   try {
     response = await send();
-    const delay = Number(response.headers.get("retry-after") ?? NaN);
-    if (response.status === 429 && delay <= maxWait) {
-      await response.body?.cancel();
+    if (response.status === 429) {
+      const detail = await response.text();
+      const delay = retryDelay(response, detail);
+      if (!(delay <= maxWait)) throw new ProviderError("rate_limited", detail.slice(0, 500));
       await wait(delay, signal);
       response = await send();
     }
   } catch (error) {
-    if (signal.aborted) throw error;
+    if (signal.aborted || error instanceof ProviderError) throw error;
     throw new ProviderError("overloaded", String(error));
   }
   if (!response.ok || !response.body) {
-    throw new ProviderError(codeFromStatus(response.status), (await response.text().catch(() => "")).slice(0, 500));
+    const detail = (await response.text().catch(() => "")).slice(0, 500);
+    // Gemini signale une clé refusée par une erreur 400.
+    throw new ProviderError(/valid API key|API_KEY_INVALID/i.test(detail) ? "auth" : codeFromStatus(response.status), detail);
   }
   return response;
 }
@@ -77,6 +87,8 @@ function toOpenAIMessages(message: ChatMessage): Record<string, unknown>[] {
               id: call.id,
               type: "function",
               function: { name: call.name, arguments: JSON.stringify(call.input) },
+              // Signature de Gemini : sans elle, il refuse la suite de l'échange.
+              ...message.providerState?.find((state) => state.id === call.id)?.extra as object | undefined,
             })),
           }),
         },
@@ -93,7 +105,7 @@ interface Chunk {
     delta?: {
       content?: string | null;
       refusal?: string | null;
-      tool_calls?: { index: number; id?: string; function?: { name?: string; arguments?: string } }[];
+      tool_calls?: { index?: number; id?: string; extra_content?: unknown; function?: { name?: string; arguments?: string } }[];
     };
   }[];
 }
@@ -122,13 +134,11 @@ export async function* streamOpenAI(
         ...request.messages.flatMap(toOpenAIMessages),
       ],
       tools: getToolSpecs().map((tool) => ({ type: "function", function: tool })),
-      // Choisir un outil et rédiger quelques phrases : un effort faible garde le chat réactif et ménage le quota.
-      ...(config.provider === "groq" && config.model.startsWith("openai/gpt-oss-") && { reasoning_effort: "low" }),
     },
     signal,
   );
 
-  const calls: { id: string; name: string; arguments: string }[] = [];
+  const calls: { id: string; name: string; arguments: string; extra?: unknown }[] = [];
   let finishReason: string | null = null;
   let refused = false;
   for await (const line of readLines(response.body!)) {
@@ -143,8 +153,12 @@ export async function* streamOpenAI(
     if (choice.delta?.content) yield { type: "text", delta: choice.delta.content };
     if (choice.delta?.refusal) refused = true;
     for (const part of choice.delta?.tool_calls ?? []) {
-      const call = (calls[part.index] ??= { id: "", name: "", arguments: "" });
+      // Gemini envoie chaque appel entier, parfois sans `index` ou avec un `index` répété.
+      let at = part.index ?? (part.function?.name ? calls.length : calls.length - 1);
+      if (part.id && calls[at]?.id && calls[at].id !== part.id) at = calls.length;
+      const call = (calls[at] ??= { id: "", name: "", arguments: "" });
       if (part.id) call.id = part.id;
+      if (part.extra_content) call.extra = part.extra_content;
       if (part.function?.name) call.name += part.function.name;
       if (part.function?.arguments) call.arguments += part.function.arguments;
     }
@@ -154,9 +168,12 @@ export async function* streamOpenAI(
   if (finishReason === "length") throw new ProviderError("truncated");
   if (finishReason === null) throw new ProviderError("overloaded", "Flux interrompu avant la fin");
   if (calls.length) {
+    calls.forEach((call, i) => (call.id ||= `appel_${i}`));
+    const signed = calls.filter((c) => c.extra);
     yield {
       type: "tool_calls",
       calls: calls.map((c): ToolCall => ({ id: c.id, name: c.name, input: parseArguments(c.arguments) })),
+      ...(signed.length && { providerState: signed.map((c) => ({ id: c.id, extra: { extra_content: c.extra } })) }),
     };
   } else yield { type: "done" };
 }

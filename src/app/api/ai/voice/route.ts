@@ -11,8 +11,8 @@ export async function POST(request: Request) {
   const opened = await openRequest(request);
   if (opened instanceof Response) return opened;
   const { config, payload } = opened;
-  // Seul Groq est branché ici. Avec un autre fournisseur, l'appareil garde ses propres règles.
-  if (config.provider !== "groq") return fail("not_configured", 503);
+  // Seul Gemini est branché ici. Avec un autre fournisseur, l'appareil garde ses propres règles.
+  if (config.provider !== "gemini") return fail("not_configured", 503);
   const parsed = voiceRequestSchema.safeParse(payload);
   if (!parsed.success) return fail("bad_request", 400);
   try {

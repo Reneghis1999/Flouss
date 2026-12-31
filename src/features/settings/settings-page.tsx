@@ -179,7 +179,8 @@ function PrivacySection() {
           <li>
             Seul FLOUSS AI utilise Internet : ta question, les derniers messages et les chiffres nécessaires pour répondre
             partent chez un fournisseur d&apos;IA. La phrase d&apos;une note vocale et les noms de tes catégories aussi, quand
-            l&apos;appareil ne la comprend pas seul. L&apos;historique complet n&apos;est jamais envoyé.
+            l&apos;appareil ne la comprend pas seul. Avec l&apos;offre gratuite de Gemini, Google peut réutiliser ces textes et
+            les faire lire par des personnes. L&apos;historique complet n&apos;est jamais envoyé.
           </li>
         )}
       </ul>

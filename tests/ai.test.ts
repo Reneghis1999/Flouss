@@ -177,8 +177,8 @@ describe("configuration serveur", () => {
       provider: "anthropic", apiKey: "k", model: "m", baseURL: undefined,
     });
     expect(readAIConfig({ AI_PROVIDER: "anthropic", AI_API_KEY: "", AI_MODEL: "m" })).toBeNull();
-    // Une clé seule suffit : Groq, gratuit, est le choix par défaut.
-    expect(readAIConfig({ AI_API_KEY: "k" })).toMatchObject({ provider: "groq", model: "openai/gpt-oss-120b" });
+    // Une clé seule suffit : Gemini, gratuit, est le choix par défaut.
+    expect(readAIConfig({ AI_API_KEY: "k" })).toMatchObject({ provider: "gemini", model: "gemini-3.5-flash-lite" });
     expect(readAIConfig({ AI_PROVIDER: "openai", AI_API_KEY: "k" })).toBeNull();
     expect(readAIConfig({})).toBeNull();
     expect(readAIConfig({ AI_PROVIDER: "autre", AI_API_KEY: "k", AI_MODEL: "m" })).toBeNull();

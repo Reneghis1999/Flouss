@@ -48,7 +48,7 @@ function Suggestions({ onPick, disabled }: { onPick: (text: string) => void; dis
 }
 
 /** Demandé une fois, avant la première question : rien ne part vers l'IA sans cet accord. */
-function Consent({ provider }: { provider: string }) {
+function Consent({ provider, reusesData }: { provider: string; reusesData: boolean }) {
   return (
     <section className="rounded-2xl border border-input p-5" aria-labelledby="accord">
       <h2 id="accord" className="flex items-center gap-2.5 font-semibold">
@@ -64,6 +64,12 @@ function Consent({ provider }: { provider: string }) {
           Quand l&apos;appareil ne comprend pas seul une note vocale, sa phrase écrite et les noms de tes catégories sont aussi
           envoyés. Le son, jamais.
         </li>
+        {reusesData && (
+          <li className="font-medium text-foreground">
+            {provider} peut réutiliser ces textes pour améliorer ses produits, et des personnes peuvent les lire. N&apos;y mets
+            rien de confidentiel. Réservé aux 18 ans et plus.
+          </li>
+        )}
         <li>Les calculs sont faits sur ton appareil. Ton historique complet n&apos;est jamais transmis.</li>
         <li>Tes conversations sont enregistrées sur cet appareil, pas sur nos serveurs.</li>
       </ul>
@@ -163,7 +169,7 @@ function Assistant() {
               Pose une question sur ton argent, FLOUSS AI la calcule sur tes vraies dépenses.
             </h2>
             {notice}
-            {availability.state === "ready" && !consented && <Consent provider={availability.provider} />}
+            {availability.state === "ready" && !consented && <Consent provider={availability.provider} reusesData={availability.reusesData} />}
             {expenses.length === 0 && (
               <p className="rounded-2xl border bg-card p-5 text-muted-foreground">
                 Tu n&apos;as pas encore noté de dépense : il n&apos;y a rien à analyser pour l&apos;instant.

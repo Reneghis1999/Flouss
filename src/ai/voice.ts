@@ -23,7 +23,7 @@ const isComplete = (entry: VoiceEntry | null) => Boolean(entry?.type && entry.ca
 export function mergeGuess(entry: VoiceEntry | null, guess: VoiceGuess, { categories, today }: Options): VoiceEntry | null {
   const amount = entry?.amount ?? guess.montant;
   if (!amount || amount > MAX_AMOUNT) return entry;
-  const guessed: TransactionType | null = guess.sens && (guess.sens === "revenu" ? "income" : "expense");
+  const guessed: TransactionType | null = guess.sens === "inconnu" ? null : guess.sens === "revenu" ? "income" : "expense";
   const type = entry?.type ?? guessed;
   const key = guess.categorie && normalizeText(guess.categorie);
   // Une catégorie proposée pour l'autre sens ne vaut rien.

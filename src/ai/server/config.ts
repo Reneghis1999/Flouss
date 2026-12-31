@@ -1,12 +1,15 @@
 import type { AIStatus } from "../types";
 
-export type ProviderId = "groq" | "anthropic" | "openai";
+export type ProviderId = "gemini" | "anthropic" | "openai";
 
-const PROVIDER_LABELS: Record<ProviderId, string> = { groq: "Groq", anthropic: "Anthropic (Claude)", openai: "OpenAI" };
+const PROVIDER_LABELS: Record<ProviderId, string> = { gemini: "Google (Gemini)", anthropic: "Anthropic (Claude)", openai: "OpenAI" };
 
-/** Groq a une offre gratuite : c'est le fournisseur par défaut, une clé suffit. */
-const DEFAULT_PROVIDER: ProviderId = "groq";
-const DEFAULT_MODELS: Partial<Record<ProviderId, string>> = { groq: "openai/gpt-oss-120b" };
+/** Gemini a une offre gratuite : c'est le fournisseur par défaut, une clé suffit. */
+const DEFAULT_PROVIDER: ProviderId = "gemini";
+const DEFAULT_MODELS: Partial<Record<ProviderId, string>> = {
+  // Flash-Lite : environ 500 demandes gratuites par jour, contre 20 pour les modèles Flash plus gros.
+  gemini: "gemini-3.5-flash-lite",
+};
 
 export interface AIConfig {
   provider: ProviderId;
@@ -28,5 +31,10 @@ export function readAIConfig(env: Record<string, string | undefined> = process.e
 }
 
 export function getAIStatus(config = readAIConfig()): AIStatus {
-  return { configured: config !== null, provider: config && PROVIDER_LABELS[config.provider] };
+  return {
+    configured: config !== null,
+    provider: config && PROVIDER_LABELS[config.provider],
+    // Conditions de l'offre gratuite de Gemini. Une clé payante n'est pas concernée, mais le serveur ne peut pas le savoir.
+    reusesData: config?.provider === "gemini",
+  };
 }

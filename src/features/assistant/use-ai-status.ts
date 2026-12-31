@@ -8,7 +8,7 @@ export type Availability =
   | { state: "checking" }
   | { state: "offline" }
   | { state: "not-configured" }
-  | { state: "ready"; provider: string };
+  | { state: "ready"; provider: string; reusesData: boolean };
 
 /** Demande au serveur si un fournisseur d'IA est configuré. La clé, elle, ne quitte jamais le serveur. */
 export function useAIAvailability(): Availability & { retry: () => void } {
@@ -34,5 +34,5 @@ export function useAIAvailability(): Availability & { retry: () => void } {
   // En ligne d'après le navigateur, mais le serveur ne répond pas : réseau sans accès réel.
   if (!result.status) return { state: "offline", retry };
   if (!result.status.configured) return { state: "not-configured", retry };
-  return { state: "ready", provider: result.status.provider ?? "le fournisseur d'IA", retry };
+  return { state: "ready", provider: result.status.provider ?? "le fournisseur d'IA", reusesData: result.status.reusesData, retry };
 }

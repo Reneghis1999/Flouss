@@ -104,10 +104,10 @@ export const voiceRequestSchema = z.object({
 });
 export type VoiceRequest = z.infer<typeof voiceRequestSchema>;
 
-/** Ce que le modèle a compris. `null` : la phrase ne le dit pas. */
+/** Ce que le modèle a compris. `null` ou « inconnu » : la phrase ne le dit pas. */
 export const voiceGuessSchema = z.object({
   montant: z.number().int().positive().nullable(),
-  sens: z.enum(["revenu", "depense"]).nullable(),
+  sens: z.enum(["revenu", "depense", "inconnu"]),
   categorie: z.string().nullable(),
   description: z.string().nullable(),
   date: z.string().nullable(),
@@ -135,4 +135,6 @@ export interface AIStatus {
   configured: boolean;
   /** Nom lisible du fournisseur, montré dans l'information de confidentialité. */
   provider: string | null;
+  /** Le fournisseur peut réutiliser ce qu'il reçoit et le faire lire par des personnes. */
+  reusesData: boolean;
 }
