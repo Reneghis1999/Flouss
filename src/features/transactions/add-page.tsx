@@ -61,7 +61,7 @@ function AddForm({ type }: { type: TransactionType }) {
 
 export function AddPage({ type }: { type: TransactionType }) {
   return (
-    <Page title="Ajouter" className="max-w-xl">
+    <Page assistant={false} title="Ajouter" className="max-w-xl">
       <DataReady
         fallback={
           <div className="space-y-6">

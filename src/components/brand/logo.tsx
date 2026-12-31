@@ -19,25 +19,3 @@ export function Logo({ className }: { className?: string }) {
     </span>
   );
 }
-
-/** Avatar de FLOUSS AI : la pièce de la marque, entourée de ses orbites d'analyse. */
-export function AssistantMark({ className, thinking = false }: { className?: string; thinking?: boolean }) {
-  return (
-    <span
-      aria-hidden
-      className={cn("grid size-9 shrink-0 place-items-center rounded-full bg-ink text-white", className)}
-    >
-      <svg viewBox="0 0 24 24" fill="none" className="size-[62%]">
-        <circle cx="12" cy="12" r="3.6" className="fill-primary" />
-        <g className={cn("origin-center", thinking && "animate-spin [animation-duration:1.6s]")}>
-          <path
-            d="M12 3.2a8.8 8.8 0 0 1 8.8 8.8M12 20.8A8.8 8.8 0 0 1 3.2 12"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </g>
-      </svg>
-    </span>
-  );
-}
