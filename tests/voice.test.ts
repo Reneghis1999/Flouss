@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createDefaultCategories } from "@/database/default-categories";
+import { joinResults } from "@/features/voice/use-dictation";
 import { understand } from "@/services/voice";
 import type { TransactionType } from "@/types";
 
@@ -26,6 +27,13 @@ describe("montants dictés", () => {
     ["un million et demi", 1_500_000],
     ["un million deux cent mille francs", 1_200_000],
     ["cent francs", 100],
+    ["deux mille cinq", 2_500],
+    ["2 mille 5 francs", 2_500],
+    ["mille cinq francs", 1_500],
+    ["2005 francs", 2_500],
+    ["vingt-deux mille cinq", 22_500],
+    ["un million deux", 1_200_000],
+    ["deux mille dix francs", 2_010],
     ["j'ai acheté 2 pains à 500", 500],
     ["j'ai acheté un pain à deux cents francs", 200],
     ["le 12 décembre j'ai payé 3000", 3_000],
@@ -38,6 +46,14 @@ describe("montants dictés", () => {
   it.each(["bonjour", "", "j'ai acheté 2 pains", "j'ai pris un taxi"])("aucun montant : « %s »", (text) => {
     expect(hear(text)).toBeNull();
   });
+});
+
+describe("transcription", () => {
+  it.each([
+    [["j'ai payé", "J'ai payé 500", "j'ai payé 500 francs"], "j'ai payé 500 francs"],
+    [["j'ai payé ", " 500 francs"], "j'ai payé 500 francs"],
+    [["", "taxi 500", ""], "taxi 500"],
+  ])("%j", (parts, text) => expect(joinResults(parts)).toBe(text));
 });
 
 describe("entrée ou sortie", () => {

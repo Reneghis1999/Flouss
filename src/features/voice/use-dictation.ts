@@ -38,6 +38,15 @@ const PROBLEMS: Record<string, DictationProblem> = {
   network: "network",
 };
 
+/** Certains téléphones Android redonnent toute la phrase à chaque résultat : on ne la garde qu'une fois. */
+export function joinResults(parts: readonly string[]): string {
+  return parts.reduce((text, part) => {
+    const next = part.trim();
+    if (next.toLowerCase().startsWith(text.toLowerCase())) return next;
+    return next ? `${text} ${next}` : text;
+  }, "");
+}
+
 export function useDictation(onDone: (result: { text: string } | { problem: DictationProblem }) => void) {
   const [listening, setListening] = useState(false);
   const [text, setText] = useState("");
@@ -83,7 +92,7 @@ export function useDictation(onDone: (result: { text: string } | { problem: Dict
 
     recognition.onstart = () => finishIn(FIRST_WORD_TIMEOUT);
     recognition.onresult = ({ results }) => {
-      heard = Array.from(results, (r) => r[0].transcript.trim()).join(" ").trim();
+      heard = joinResults(Array.from(results, (r) => r[0].transcript));
       setText(heard);
       finishIn(END_OF_SPEECH);
     };

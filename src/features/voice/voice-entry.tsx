@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { AI_ENABLED } from "@/lib/app";
 import { hasAIConsent } from "@/services/settings";
 import { understand, type VoiceEntry as Entry } from "@/services/voice";
+import type { TransactionType } from "@/types";
 import { useDictation, type DictationProblem } from "./use-dictation";
 import { VoiceMic } from "./voice-mic";
 
@@ -48,8 +49,8 @@ export function VoiceEntry({ form, autoStart = false }: { form: TransactionFormS
   /** Saisie de secours. `null` : fermée. */
   const [typed, setTyped] = useState<string | null>(null);
   const [message, setMessage] = useState("");
-  /** Montant entendu sans savoir s'il est entré ou sorti. */
-  const [asking, setAsking] = useState<number | null>(null);
+  /** Opération entendue sans savoir si l'argent est entré ou sorti. */
+  const [asking, setAsking] = useState<Entry | null>(null);
 
   const [thinking, setThinking] = useState(false);
   /** Numéro de la phrase en cours : une réponse de l'IA arrivée trop tard est ignorée. */
@@ -80,8 +81,15 @@ export function VoiceEntry({ form, autoStart = false }: { form: TransactionFormS
     form.fill(found ? { ...values, type: found } : { amount: null });
     setHeard(text);
     setTyped(null);
-    setAsking(found ? null : entry.amount);
+    setAsking(found ? null : entry);
     setMessage(others.length ? `J'ai aussi entendu ${others.map(money.format).join(", ")} : note-le à part, une opération à la fois.` : "");
+  }
+
+  /** Garde ce que l'IA a trouvé, montant compris, même quand les règles de l'appareil ne le voient pas. */
+  function answer(type: TransactionType) {
+    if (!asking) return;
+    const own = understand(heard, options, type);
+    apply(heard, { ...asking, type, categoryId: own?.categoryId, description: own?.description ?? asking.description });
   }
 
   const dictation = useDictation((result) => {
@@ -98,8 +106,8 @@ export function VoiceEntry({ form, autoStart = false }: { form: TransactionFormS
   // Ouvert par le micro de la barre du bas : on peut parler tout de suite.
   useEffect(() => {
     if (!autoStart) return;
-    const timer = window.setTimeout(start);
-    return () => window.clearTimeout(timer);
+    // Tout de suite, dans le même geste : un navigateur peut refuser un micro ouvert plus tard.
+    start();
   }, [autoStart, start]);
 
   // Toucher le formulaire, c'est choisir la saisie à la main : la dictée ne doit plus rien y changer.
@@ -169,13 +177,13 @@ export function VoiceEntry({ form, autoStart = false }: { form: TransactionFormS
       {asking !== null && (
         <div role="group" aria-labelledby={`${id}-question`}>
           <p id={`${id}-question`} className="font-medium">
-            {money.format(asking)} : argent reçu ou dépensé ?
+            {money.format(asking.amount)} : argent reçu ou dépensé ?
           </p>
           <div className="mt-2 grid grid-cols-2 gap-2">
-            <Button type="button" variant="secondary" onClick={() => apply(heard, understand(heard, options, "income"))}>
+            <Button type="button" variant="secondary" onClick={() => answer("income")}>
               Reçu
             </Button>
-            <Button type="button" variant="secondary" onClick={() => apply(heard, understand(heard, options, "expense"))}>
+            <Button type="button" variant="secondary" onClick={() => answer("expense")}>
               Dépensé
             </Button>
           </div>

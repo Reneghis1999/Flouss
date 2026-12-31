@@ -109,7 +109,16 @@ function readNumber(tokens: readonly Token[], start: number): { value: number; e
       else break;
     } else break;
   }
-  return i === start ? null : { value: Math.round(total + current), end: i };
+  return i === start ? null : { value: spokenHundreds(Math.round(total + current)), end: i };
+}
+
+/** À l'oral, « deux mille cinq » veut dire 2 500, et « un million deux » 1 200 000 : personne ne paie 2 005 francs. */
+function spokenHundreds(value: number): number {
+  for (const scale of [1e6, 1e3]) {
+    const rest = value % scale;
+    if (value >= scale && rest >= 1 && rest <= 9) return value - rest + (rest * scale) / 10;
+  }
+  return value;
 }
 
 interface Amount {
