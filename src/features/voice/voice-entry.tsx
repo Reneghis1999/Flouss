@@ -1,6 +1,6 @@
 "use client";
 
-import { Mic, Square } from "lucide-react";
+import { Square } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +19,33 @@ const PROBLEMS: Record<DictationProblem, string> = {
   network: "L'écoute directe a besoin d'Internet.",
   silence: "Je n'ai rien entendu.",
 };
+
+/** Micro plein, comme celui des notes vocales des messageries. */
+function VoiceMic() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6 fill-current" aria-hidden>
+      <rect x="8" y="2" width="8" height="13" rx="4" />
+      <path d="M5.5 10a1 1 0 0 1 1 1 5.5 5.5 0 0 0 11 0 1 1 0 1 1 2 0 7.5 7.5 0 0 1-6.5 7.43V21a1 1 0 1 1-2 0v-2.57A7.5 7.5 0 0 1 4.5 11a1 1 0 0 1 1-1Z" />
+    </svg>
+  );
+}
+
+const WAVE = [6, 12, 20, 10, 16, 24, 14, 8, 18, 12, 6];
+
+/** Onde sonore d'une note vocale. Elle bouge pendant l'écoute. */
+function Waveform({ moving }: { moving: boolean }) {
+  return (
+    <span className="flex h-6 shrink-0 items-center gap-[3px] text-primary" aria-hidden>
+      {WAVE.map((height, i) => (
+        <span
+          key={i}
+          className={cn("w-[3px] rounded-full bg-current", moving && "motion-safe:animate-pulse")}
+          style={{ height, animationDelay: `${(i % 4) * 160}ms`, animationDuration: "700ms" }}
+        />
+      ))}
+    </span>
+  );
+}
 
 /** Une phrase dictée remplit le formulaire. Rien n'est enregistré tant que l'utilisateur n'a pas validé. */
 export function VoiceEntry({ form }: { form: TransactionFormState }) {
@@ -72,21 +99,20 @@ export function VoiceEntry({ form }: { form: TransactionFormState }) {
         type="button"
         onClick={dictation.listening ? dictation.stop : listen}
         className={cn(
-          "focus-ring flex min-h-12 w-full items-center gap-3 rounded-xl px-4 py-2 text-left transition-colors",
+          "focus-ring flex min-h-16 w-full items-center gap-3 rounded-2xl p-2.5 pr-4 text-left transition-colors",
           dictation.listening ? "bg-foreground text-background" : "bg-secondary hover:bg-accent",
         )}
       >
-        {dictation.listening ? (
-          <Square className="size-5 shrink-0 fill-current" aria-hidden />
-        ) : (
-          <Mic className="size-5 shrink-0 text-primary" aria-hidden />
-        )}
-        <span className="min-w-0 flex-1">
-          <span className="block font-medium">{dictation.listening ? "J'écoute… Touche pour arrêter" : "Dicter"}</span>
-          {!dictation.listening && !heard && (
-            <span className="block text-sm text-muted-foreground">« J&apos;ai payé 500 francs de taxi »</span>
-          )}
+        <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary text-white">
+          {dictation.listening ? <Square className="size-5 fill-current" aria-hidden /> : <VoiceMic />}
         </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">{dictation.listening ? "J'écoute…" : "Note vocale"}</span>
+          <span className={cn("block text-sm", !dictation.listening && "text-muted-foreground")}>
+            {dictation.listening ? "Touche pour arrêter" : "« 500 francs de taxi »"}
+          </span>
+        </span>
+        <Waveform moving={dictation.listening} />
       </button>
 
       <div role="status" className="space-y-3 empty:hidden">
