@@ -26,6 +26,8 @@ import { useTransactionForm, type TransactionDefaults } from "./use-transaction-
 interface TransactionSheetApi {
   /** Nouvelle dépense, sauf si `defaults.type` demande un revenu. */
   openNew: (defaults?: TransactionDefaults) => void;
+  /** Nouvelle transaction, micro déjà ouvert. */
+  openVoice: () => void;
   openEdit: (transaction: Transaction) => void;
 }
 
@@ -41,10 +43,12 @@ interface Target {
   /** Absente : nouvelle transaction. */
   transaction?: Transaction;
   defaults?: TransactionDefaults;
+  /** Écoute dès l'ouverture. */
+  voice?: boolean;
 }
 
 function TransactionSheet({
-  target: { transaction, defaults },
+  target: { transaction, defaults, voice },
   open,
   onClose,
   onResume,
@@ -96,7 +100,7 @@ function TransactionSheet({
       onOpenAutoFocus={(event) => {
         event.preventDefault();
         // Modification, ou montant déjà choisi : le clavier cacherait les champs utiles.
-        if (!transaction && !defaults?.amount) form.focusAmount();
+        if (!transaction && !defaults?.amount && !voice) form.focusAmount();
         else (event.currentTarget as HTMLElement | null)?.focus();
       }}
       footer={
@@ -111,7 +115,7 @@ function TransactionSheet({
           void form.submit();
         }}
       >
-        <TransactionFields form={form} />
+        <TransactionFields form={form} voice={voice} />
       </form>
       {transaction && (
         <ConfirmDialog
@@ -162,7 +166,7 @@ export function TransactionSheetProvider({ children }: { children: ReactNode }) 
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [openNew]);
 
-  const api = useMemo(() => ({ openNew, openEdit: (transaction: Transaction) => show({ transaction }) }), [openNew, show]);
+  const api = useMemo(() => ({ openNew, openVoice: () => show({ voice: true }), openEdit: (transaction: Transaction) => show({ transaction }) }), [openNew, show]);
 
   return (
     <TransactionSheetContext value={api}>

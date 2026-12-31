@@ -1,9 +1,9 @@
 "use client";
 
-import { Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTransactionSheet } from "@/features/transactions/transaction-sheet";
+import { VoiceMic } from "@/features/voice/voice-mic";
 import { cn } from "@/lib/utils";
 import { NavIcon } from "./nav-icon";
 import { ANALYTICS, HISTORY, HOME, INCOME, type NavItem } from "./nav-items";
@@ -26,7 +26,7 @@ function Tab({ item }: { item: NavItem }) {
 }
 
 export function BottomNav() {
-  const { openNew } = useTransactionSheet();
+  const { openVoice } = useTransactionSheet();
   // Sur la page « Ajouter », le bouton rouge est celui du formulaire : un seul appel à l'action par écran.
   const adding = usePathname().startsWith("/ajouter");
   return (
@@ -40,8 +40,8 @@ export function BottomNav() {
         <li className="flex justify-center">
           <button
             type="button"
-            onClick={() => openNew()}
-            aria-label="Ajouter une dépense ou un revenu"
+            onClick={openVoice}
+            aria-label="Note vocale : ajouter une dépense ou un revenu"
             className={cn(
               "focus-ring grid place-items-center rounded-full transition-transform active:scale-90",
               adding
@@ -49,7 +49,7 @@ export function BottomNav() {
                 : "-mt-7 size-16 bg-primary text-white ring-[5px] ring-background",
             )}
           >
-            <Plus className="size-7" strokeWidth={2.6} aria-hidden />
+            <VoiceMic className="size-8" />
           </button>
         </li>
         <li><Tab item={INCOME} /></li>
