@@ -25,7 +25,7 @@ export interface ChatFailure {
 const EMPTY: StoredMessage[] = [];
 
 export function useChat() {
-  const { expenses, categoryMap, settings, today } = useAppData();
+  const { expenses, incomes, budgets, savingsGoals, savingsMoves, categoryMap, settings, today } = useAppData();
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const [failure, setFailure] = useState<ChatFailure | null>(null);
@@ -48,6 +48,10 @@ export function useChat() {
         question,
         history,
         expenses,
+        incomes,
+        budgets,
+        savingsGoals,
+        savingsMoves,
         categories: categoryMap,
         settings,
         today,

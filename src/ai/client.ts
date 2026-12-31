@@ -1,4 +1,4 @@
-import type { Category, Expense, ISODate, Settings } from "@/types";
+import type { Category, ISODate, Settings } from "@/types";
 import { WEEKDAYS_LONG, weekdayIndex } from "@/utils/dates";
 import { currencyLabel } from "@/utils/money";
 import { readLines } from "./stream";
@@ -17,13 +17,10 @@ export class AssistantError extends Error {
   }
 }
 
-export interface AskOptions {
+export interface AskOptions extends ToolContext {
   question: string;
   history: readonly { role: "user" | "assistant"; text: string }[];
-  expenses: readonly Expense[];
-  categories: ReadonlyMap<string, Category>;
   settings: Pick<Settings, "currency" | "currencyNotation">;
-  today: ISODate;
   signal: AbortSignal;
   onText: (text: string) => void;
   onAnalyzing: () => void;
@@ -35,14 +32,18 @@ export interface Answer {
   unverifiedAmounts: number[];
 }
 
-export function buildContext(options: Pick<AskOptions, "expenses" | "categories" | "settings" | "today">): ChatContext {
-  const { expenses, categories, settings, today } = options;
+export function buildContext(options: Pick<AskOptions, "expenses" | "incomes" | "categories" | "settings" | "today">): ChatContext {
+  const { expenses, incomes, categories, settings, today } = options;
+  const first = (items: readonly { date: ISODate }[]) => items.reduce<ISODate | null>((min, e) => (!min || e.date < min ? e.date : min), null);
+  const names = (type: Category["type"]) => [...categories.values()].filter((c) => c.type === type).map((c) => c.name);
   return {
     today,
     weekday: WEEKDAYS_LONG[weekdayIndex(today)],
-    firstExpenseDate: expenses.reduce<ISODate | null>((min, e) => (!min || e.date < min ? e.date : min), null),
+    firstExpenseDate: first(expenses),
+    firstIncomeDate: first(incomes),
     currency: currencyLabel({ currency: settings.currency, notation: settings.currencyNotation }),
-    categories: [...categories.values()].map((c) => c.name),
+    categories: names("expense"),
+    incomeCategories: names("income"),
   };
 }
 
@@ -79,12 +80,11 @@ async function post(request: ChatRequest, signal: AbortSignal): Promise<Response
  * Pose une question à FLOUSS AI.
  *
  * Le modèle demande des analyses, l'appareil les calcule sur IndexedDB et ne renvoie que le
- * résultat. La liste des dépenses n'est jamais transmise.
+ * résultat. La liste des transactions n'est jamais transmise.
  */
 export async function ask(options: AskOptions): Promise<Answer> {
-  const { question, history, expenses, categories, today, signal, onText, onAnalyzing } = options;
+  const { question, history, signal, onText, onAnalyzing } = options;
   const context = buildContext(options);
-  const toolContext: ToolContext = { expenses, categories, today };
   const previous = recentHistory(history);
   const messages: ChatMessage[] = [...previous, { role: "user", text: question }];
   const cards: AnalysisCard[] = [];
@@ -120,7 +120,7 @@ export async function ask(options: AskOptions): Promise<Answer> {
 
     onAnalyzing();
     const results = calls.map((call) => {
-      const run = runTool(call.name, call.input, toolContext);
+      const run = runTool(call.name, call.input, options);
       if (run.data) data.push(run.data);
       if (run.card) cards.push(run.card);
       return { id: call.id, content: run.content, isError: run.isError };

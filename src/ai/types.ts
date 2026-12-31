@@ -35,6 +35,9 @@ export type AnalysisCard =
       items: { id: string; amount: number; date: ISODate; description: string; categoryId: string }[];
     }
   | { type: "series"; title: string; granularity: Granularity; points: SeriesPoint[] }
+  | { type: "flows"; title: string; income: number; expense: number; balance: number }
+  /** Budgets consommés ou objectifs d'épargne. `target` vaut `null` sans somme visée. */
+  | { type: "progress"; title: string; items: { label: string; value: number; target: number | null; alert?: boolean; color?: string }[] }
   | { type: "weekdays"; title: string; days: { weekday: number; averagePerDay: number }[] };
 
 export interface StoredMessage {
@@ -83,6 +86,9 @@ const chatContextSchema = z.object({
   today: z.iso.date(),
   weekday: z.string().max(20),
   firstExpenseDate: z.iso.date().nullable(),
+  // Absents quand l'appareil n'a pas encore pris la mise à jour.
+  firstIncomeDate: z.iso.date().nullable().default(null),
+  incomeCategories: z.array(z.string().max(100)).max(200).default([]),
   currency: z.string().max(10),
   categories: z.array(z.string().max(100)).max(200),
 });

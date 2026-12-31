@@ -8,15 +8,19 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultPaymentMethod: null,
   lastBackupAt: null,
   aiConsentAt: null,
+  aiConsentVersion: null,
   welcomedAt: null,
   installDismissedAt: null,
   installedAt: null,
   backupReminderDismissedAt: null,
 };
 
-/** L'accord porte sur ce qui est envoyé et à qui. Un accord donné avant l'arrivée de Gemini et des notes vocales est redemandé. */
-const AI_TERMS_DATE = Date.UTC(2026, 11, 31);
-export const hasAIConsent = ({ aiConsentAt }: Pick<Settings, "aiConsentAt">) => aiConsentAt !== null && aiConsentAt >= AI_TERMS_DATE;
+/** À augmenter quand ce qui est envoyé à l'IA, ou son destinataire, change : l'accord est alors redemandé. */
+const AI_TERMS_VERSION = 2;
+export const hasAIConsent = ({ aiConsentAt, aiConsentVersion }: Pick<Settings, "aiConsentAt" | "aiConsentVersion">) =>
+  aiConsentAt !== null && aiConsentVersion === AI_TERMS_VERSION;
+export const aiConsent = (allowed: boolean): Pick<Settings, "aiConsentAt" | "aiConsentVersion"> =>
+  allowed ? { aiConsentAt: Date.now(), aiConsentVersion: AI_TERMS_VERSION } : { aiConsentAt: null, aiConsentVersion: null };
 
 export async function readSettings(): Promise<Settings> {
   const rows = await db.settings.toArray();

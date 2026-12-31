@@ -5,7 +5,8 @@ import { createRateLimiter } from "@/ai/server/rate-limit";
 import { getToolSpecs, runTool, type ToolContext } from "@/ai/tools";
 import { chatRequestSchema, type ChatEvent, type ChatRequest } from "@/ai/types";
 import { extractAmounts, findUnverifiedAmounts } from "@/ai/verify";
-import { categories, expense } from "./fixtures";
+import { aiConsent, hasAIConsent } from "@/services/settings";
+import { categories, expense, income } from "./fixtures";
 
 const expenses = [
   expense("2026-10-15", 4_000, { categoryId: "cat-transport", description: "Taxi aéroport" }),
@@ -14,7 +15,31 @@ const expenses = [
   expense("2026-12-05", 2_000, { categoryId: "cat-coiffure", description: "Secret bien gardé" }),
   expense("2026-12-28", 500),
 ];
-const ctx: ToolContext = { expenses, categories, today: "2026-12-28" };
+const incomes = [
+  income("2026-11-30", 90_000, { description: "Paie novembre" }),
+  income("2026-12-10", 20_000, { categoryId: "rev-aide", description: "Maman" }),
+];
+const stamps = { createdAt: 0, updatedAt: 0 };
+const goal = { icon: "bike", color: "#000000", ...stamps };
+const ctx: ToolContext = {
+  expenses,
+  incomes,
+  budgets: [
+    { categoryId: "cat-coiffure", amount: 1_500, ...stamps },
+    { categoryId: "cat-alimentation", amount: 1_000, ...stamps },
+  ],
+  savingsGoals: [
+    { id: "moto", name: "Moto", target: 100_000, ...goal },
+    { id: "libre", name: "Imprévus", target: null, ...goal },
+  ],
+  savingsMoves: [
+    { id: "m1", goalId: "moto", kind: "deposit", amount: 30_000, date: "2026-11-05", ...stamps },
+    { id: "m2", goalId: "moto", kind: "withdrawal", amount: 5_000, date: "2026-12-02", ...stamps },
+    { id: "m3", goalId: "libre", kind: "deposit", amount: 7_000, date: "2026-12-03", ...stamps },
+  ],
+  categories,
+  today: "2026-12-28",
+};
 const december = { debut: "2026-12-01", fin: "2026-12-31" };
 
 afterEach(() => vi.unstubAllGlobals());
@@ -22,7 +47,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("outils de l'assistant", () => {
   it("décrit chaque outil par un schéma d'objet", () => {
     const specs = getToolSpecs();
-    expect(specs).toHaveLength(6);
+    expect(specs).toHaveLength(9);
     for (const spec of specs) expect(spec.parameters).toMatchObject({ type: "object", additionalProperties: false });
   });
 
@@ -57,10 +82,49 @@ describe("outils de l'assistant", () => {
   });
 
   it("cherche par mot-clé", () => {
-    expect(runTool("rechercher_depenses", { texte: "taxi", debut: "2026-10-01", fin: "2026-12-31" }, ctx).data).toMatchObject({
-      total: 10_000,
-      nombre_transactions: 2,
+    expect(runTool("rechercher_transactions", { texte: "taxi", debut: "2026-10-01", fin: "2026-12-31" }, ctx).data).toMatchObject({
+      depenses: { total: 10_000, nombre: 2 },
+      revenus: { total: 0 },
     });
+    expect(runTool("rechercher_transactions", { ...december }, ctx).data).toMatchObject({
+      depenses: { total: 2_500 },
+      revenus: { total: 20_000 },
+      plus_recentes: [{ type: "depense" }, { type: "revenu", description: "Maman" }, { type: "depense" }],
+    });
+  });
+
+  it("résume et compare les revenus sans les mêler aux dépenses", () => {
+    expect(runTool("resume_periode", { ...december, type: "revenus" }, ctx).data).toMatchObject({
+      type: "revenus", total: 20_000, repartition: [{ categorie: "Aide familiale", total: 20_000 }],
+    });
+    // « Business » existe des deux côtés : le type choisit la bonne.
+    expect(runTool("resume_periode", { ...december, type: "revenus", categorie: "Alimentation" }, ctx).content).toContain("Salaire");
+    const compared = runTool("comparer_periodes", { debut_a: "2026-11-01", fin_a: "2026-11-30", debut_b: "2026-12-01", fin_b: "2026-12-31", type: "revenus" }, ctx);
+    expect(compared.data).toMatchObject({ periode_a: { total: 90_000 }, periode_b: { total: 20_000 }, ecart: -70_000 });
+  });
+
+  it("calcule le solde, sans l'épargne", () => {
+    const { data, card } = runTool("solde", { debut: "2026-11-01", fin: "2026-12-31", granularite: "mois" }, ctx);
+    expect(data).toMatchObject({ revenus: 110_000, depenses: 18_500, solde: 91_500, detail: [{ solde: 74_000 }, { solde: 17_500 }] });
+    expect(card).toMatchObject({ type: "flows", balance: 91_500 });
+  });
+
+  it("donne l'état des budgets et de l'épargne", () => {
+    expect(runTool("etat_budgets", { jour: "2026-12-28" }, ctx).data).toMatchObject({
+      total: { prevu: 2_500, depense: 2_500, restant: 0 },
+      budgets: [
+        { categorie: "Coiffure et soins personnels", depense: 2_000, depassement: 500, restant: 0 },
+        { categorie: "Alimentation", depense: 500, restant: 500, part_consommee_en_pourcentage: 50 },
+      ],
+    });
+    expect(runTool("etat_epargne", december, ctx).data).toMatchObject({
+      total_mis_de_cote: 32_000,
+      objectifs: [{ nom: "Moto", mis_de_cote: 25_000, reste_a_epargner: 75_000, part_atteinte_en_pourcentage: 25 }, { nom: "Imprévus", somme_visee: null }],
+      periode: { depose: 7_000, retire: 5_000, net: 2_000 },
+    });
+    const empty = { ...ctx, budgets: [], savingsGoals: [], savingsMoves: [] };
+    expect(runTool("etat_budgets", { jour: "2026-12-28" }, empty)).toMatchObject({ card: undefined, data: { avertissement: expect.any(String) } });
+    expect(runTool("etat_epargne", {}, empty)).toMatchObject({ card: undefined, data: { avertissement: expect.any(String) } });
   });
 
   it("prévient quand la période n'est pas couverte", () => {
@@ -74,7 +138,7 @@ describe("outils de l'assistant", () => {
       ["resume_periode", { debut: "hier", fin: "2026-12-31" }, "AAAA-MM-JJ"],
       ["resume_periode", { debut: "2026-12-31", fin: "2026-12-01" }, "précéder"],
       ["resume_periode", { ...december, categorie: "Voyages" }, "Alimentation"],
-      ["evolution_depenses", { debut: "2020-01-01", fin: "2026-12-31", granularite: "jour" }, "Trop de points"],
+      ["evolution", { debut: "2020-01-01", fin: "2026-12-31", granularite: "jour" }, "Trop de points"],
       ["constructor", {}, "Outil inconnu"],
     ] as const) {
       const run = runTool(name, input, ctx);
@@ -100,8 +164,7 @@ describe("échange avec le serveur", () => {
   const options = (question: string) => ({
     question,
     history: [],
-    expenses,
-    categories,
+    ...ctx,
     settings: { currency: "XOF", currencyNotation: "long" } as const,
     today: "2026-12-28",
     signal: new AbortController().signal,
@@ -165,9 +228,19 @@ describe("échange avec le serveur", () => {
       today: "2026-12-28",
       weekday: "lundi",
       firstExpenseDate: "2026-10-15",
+      firstIncomeDate: "2026-11-30",
       currency: "FCFA",
-      categories: [...categories.values()].map((c) => c.name),
+      categories: [...categories.values()].filter((c) => c.type === "expense").map((c) => c.name),
+      incomeCategories: [...categories.values()].filter((c) => c.type === "income").map((c) => c.name),
     });
+  });
+});
+
+describe("accord", () => {
+  it("est redemandé quand il date d'un texte plus ancien", () => {
+    expect(hasAIConsent({ aiConsentAt: Date.now(), aiConsentVersion: null })).toBe(false);
+    expect(hasAIConsent(aiConsent(true))).toBe(true);
+    expect(hasAIConsent(aiConsent(false))).toBe(false);
   });
 });
 

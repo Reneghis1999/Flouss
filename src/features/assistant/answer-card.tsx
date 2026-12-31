@@ -83,7 +83,9 @@ function CardBody({ card }: { card: AnalysisCard }) {
                   <span className="block truncate text-[0.9375rem] font-medium">{item.description || category?.name || "Dépense"}</span>
                   <span className="block text-sm text-muted-foreground">{formatDayShort(item.date)}</span>
                 </span>
-                <span className="shrink-0 font-semibold tabular-nums">{money.format(item.amount)}</span>
+                <span className="shrink-0 font-semibold tabular-nums">
+                  {category?.type === "income" ? money.signed(item.amount) : money.format(item.amount)}
+                </span>
               </li>
             );
           })}
@@ -107,6 +109,42 @@ function CardBody({ card }: { card: AnalysisCard }) {
         />
       );
     }
+    case "flows":
+      return (
+        <>
+          <p className="text-2xl font-bold tracking-tight">{money.format(card.balance)}</p>
+          <dl className="mt-3 space-y-1.5 text-sm">
+            <div className="flex justify-between gap-3">
+              <dt>Revenus</dt>
+              <dd className="font-medium tabular-nums">{money.format(card.income)}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt>Dépenses</dt>
+              <dd className="font-medium tabular-nums">{money.format(card.expense)}</dd>
+            </div>
+          </dl>
+          <p className="mt-3 text-xs text-muted-foreground">Revenus notés moins dépenses notées, pas le solde d&apos;un compte.</p>
+        </>
+      );
+    case "progress":
+      return (
+        <ul className="space-y-3">
+          {card.items.map((item, i) => (
+            <li key={i}>
+              <p className="mb-1 flex justify-between gap-3 text-sm">
+                <span className="truncate">{item.label}</span>
+                <span className="shrink-0 font-medium tabular-nums">
+                  {money.format(item.value)}
+                  {item.target !== null && <span className="font-normal text-muted-foreground"> / {money.format(item.target)}</span>}
+                </span>
+              </p>
+              {item.target !== null && item.target > 0 && (
+                <Bar share={Math.min(1, item.value / item.target)} color={item.color ?? (item.alert ? "var(--primary)" : "var(--chart-emphasis)")} />
+              )}
+            </li>
+          ))}
+        </ul>
+      );
     case "weekdays": {
       const max = Math.max(...card.days.map((d) => d.averagePerDay));
       return (

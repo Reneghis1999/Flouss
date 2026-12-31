@@ -182,8 +182,8 @@ export interface CategoryVariation extends Variation {
 
 /** Évolution de chaque catégorie, de la plus forte hausse à la plus forte baisse (en valeur). */
 export function compareCategories(
-  current: readonly Expense[],
-  previous: readonly Expense[],
+  current: SameKind,
+  previous: SameKind,
 ): CategoryVariation[] {
   const now = new Map(totalsByCategory(current).map((c) => [c.categoryId, c.total]));
   const before = new Map(totalsByCategory(previous).map((c) => [c.categoryId, c.total]));
