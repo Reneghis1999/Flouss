@@ -21,7 +21,7 @@ export function PeriodNav({
       <button type="button" onClick={onPrevious} aria-label="Période précédente" className={arrow}>
         <ChevronLeft className="size-5" aria-hidden />
       </button>
-      <h2 aria-live="polite" className="text-center font-display text-xl font-bold">
+      <h2 aria-live="polite" className="text-center text-lg font-semibold tracking-tight">
         {label}
       </h2>
       <button type="button" onClick={onNext} disabled={nextDisabled} aria-label="Période suivante" className={arrow}>

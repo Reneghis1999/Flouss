@@ -19,13 +19,13 @@ export function Page({ title, subtitle, actions, back = false, children, classNa
     <div className={cn("mx-auto w-full max-w-5xl px-4 pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-6 lg:px-10 lg:pt-10", className)}>
       <header className="mb-5 flex min-h-11 items-center justify-between gap-3 lg:mb-7">
         {back && (
-          <Link href="/" aria-label="Retour à l'accueil" className={cn(headerButton, "-mr-1 -ml-2.5 shrink-0 self-start text-foreground lg:hidden", subtitle && "-mt-2")}>
+          <Link href="/" aria-label="Retour à l'accueil" className={cn(headerButton, "-mr-1 -ml-2.5 shrink-0 self-start text-foreground lg:hidden", subtitle && "-mt-1.5")}>
             <ArrowLeft className="size-6" aria-hidden />
           </Link>
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-[2rem] leading-none font-bold tracking-tight lg:text-[2.5rem]">{title}</h1>
-          {subtitle && <p className="mt-1.5 text-muted-foreground">{subtitle}</p>}
+          <h1 className="text-[1.625rem] leading-tight font-bold tracking-tight lg:text-3xl">{title}</h1>
+          {subtitle && <p className="mt-0.5 text-muted-foreground">{subtitle}</p>}
         </div>
         {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
       </header>

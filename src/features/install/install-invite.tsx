@@ -75,7 +75,7 @@ function Invite({ data }: { data: AppData }) {
           <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary text-white">
             <LogoMark className="h-8" coinClassName="fill-ink" />
           </span>
-          <p aria-hidden className="font-display text-[1.375rem] leading-tight font-bold text-balance">
+          <p aria-hidden className="text-[1.375rem] leading-tight font-semibold tracking-tight text-balance">
             {TITLE}
           </p>
         </div>

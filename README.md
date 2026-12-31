@@ -25,7 +25,7 @@ FLOUSS est une application web installable (PWA) de suivi des revenus et des dé
 
 | Fonction | Ce qu'elle permet |
 | --- | --- |
-| **Accueil** | L'essentiel sur un écran : le solde et la part déjà dépensée, l'épargne d'un glissement du doigt (à côté sur ordinateur), huit raccourcis et les dernières transactions. Une pastille signale les budgets dépassés. En bas, quatre cartes défilent une à une, avec un bouton pause : elles disent à quoi sert FLOUSS et mènent à la bonne page. |
+| **Accueil** | L'essentiel sur un écran : le solde, puis l'épargne d'un glissement du doigt, huit raccourcis et les dernières transactions. Une pastille signale les budgets dépassés. En bas, une carte où quatre messages défilent dit à quoi sert FLOUSS et mène à la bonne page. |
 | **Dépenses** | Un montant suffit. La catégorie se choisit d'un geste ; date, description et mode de paiement sont facultatifs. |
 | **Revenus** | Un montant et une source : salaire, freelance, client, aide familiale… Une page dédiée montre le total, les sources et l'historique des entrées. |
 | **Solde théorique** | Revenus moins dépenses, pour aujourd'hui, la semaine, le mois ou l'année. |
@@ -228,29 +228,18 @@ Les jetons sont dans `src/app/globals.css`.
 
 | Couleur | Rôle |
 | --- | --- |
-| Rouge `#E63946` | L'action principale, les invitations de l'accueil, la pièce et les alertes. Dans les graphiques et le bilan PDF, l'argent dépensé |
+| Rouge `#E63946` | L'action principale et l'argent dépensé |
 | Vert `#0B8A5A` | L'argent reçu, et rien d'autre |
-| Blanc `#FFFFFF` | Le fond, partout. Les cartes s'en détachent par un filet |
-| Encre `#20242C` | Le texte, les montants, les choix sélectionnés et la carte du chiffre principal |
-| Gris clair `#F4F5F7` | Les champs, les pastilles, les raccourcis et les boutons secondaires |
+| Blanc `#FFFFFF` | Le fond, partout. Les cartes s'en détachent par un filet, pas par un aplat |
+| Rose pâle `#FDEEF0` | Le voile du rouge : raccourcis et messages |
+| Charbon `#20242C` | Le texte et les choix sélectionnés |
+| Gris clair `#F5F6F8` | Les champs, les pastilles et les boutons secondaires |
 
 L'application s'ouvre sur fond blanc, quel que soit le réglage du téléphone. Le thème sombre et le thème automatique se choisissent dans les Paramètres.
 
-**Un chiffre par écran.** Le montant à lire en premier est posé sur une carte à l'encre (`Hero`), une seule par page. Tout le reste est plus petit et sur fond clair.
+**Le point est le motif de la marque** : il représente une dépense. On le retrouve dans le logo, dans la frise du mois des analyses et dans le calendrier, où sa surface est proportionnelle au montant.
 
-**La pièce est le motif de la marque.** C'est le point du logo. Sur les cartes à l'encre, dix pièces montrent une part (`Coins`) : à 58 % des revenus dépensés, presque six sont rouges. Le pourcentage est toujours écrit à côté. Dans la frise du mois et le calendrier, un point est une dépense, et sa surface est proportionnelle au montant.
-
-Le blanc sur `#E63946` n'a pas un contraste suffisant pour les petits textes : les petits boutons rouges utilisent `primary-strong`, et les petits textes rouges `brand-text`. Même principe pour le vert, avec `income-strong` et `income-text`. Un montant porte toujours son signe : la couleur n'est jamais seule à dire s'il entre ou s'il sort. Une dépense s'écrit à l'encre, pas en rouge : un montant rouge est un montant à surveiller. Les couleurs des catégories servent uniquement à les reconnaître, toujours avec une icône et un nom.
-
-Polices : Gabarito pour les titres et les montants, Geist pour le reste. Les deux sont servies par l'application, sans appel à un service externe.
-
-### Skill UI/UX Pro Max
-
-Le dépôt contient [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (v2.15.0) dans `.claude/skills/`, installé avec son outil officiel. Claude Code le charge à l'ouverture d'une session et s'en sert pour les demandes d'interface, ou sur appel : `/ui-ux-pro-max améliore l'écran des budgets`. Il lui faut Python 3, rien d'autre. Il ne fait pas partie de l'application en ligne. Pour le mettre à jour :
-
-```bash
-npx ui-ux-pro-max-cli@latest init --ai claude --force
-```
+Le blanc sur `#E63946` n'a pas un contraste suffisant pour les petits textes : les petits boutons rouges utilisent `primary-strong`, et les petits textes rouges `brand-text`. Même principe pour le vert, avec `income-strong` et `income-text`. Un montant porte toujours son signe : la couleur n'est jamais seule à dire s'il entre ou s'il sort. Les couleurs des catégories servent uniquement à les reconnaître, toujours avec une icône et un nom. Police : Geist.
 
 ## Vers un service multi-utilisateurs
 

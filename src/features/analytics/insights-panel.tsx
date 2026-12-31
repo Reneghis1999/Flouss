@@ -28,7 +28,7 @@ export function InsightsPanel({ limit = 4 }: { limit?: number }) {
 
   return (
     <section aria-labelledby="observations">
-      <h2 id="observations" className="mb-1 section-title">
+      <h2 id="observations" className="mb-1 text-[1.0625rem] font-bold tracking-tight">
         À noter
       </h2>
       <ul className="divide-y">

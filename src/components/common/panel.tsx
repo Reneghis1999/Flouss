@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Regroupe un graphique ou une liste : blanche, détachée du fond par un filet. Ni aplat, ni ombre. */
+/** Surface de base des écrans : blanche, détachée du fond par un filet. Ni aplat, ni ombre. */
 export function Panel({ className, ...props }: ComponentProps<"section">) {
   return <section className={cn("rounded-2xl border bg-card p-5 text-card-foreground sm:p-6", className)} {...props} />;
 }
@@ -11,7 +11,7 @@ export function PanelHeader({ title, hint, action }: { title: string; hint?: str
   return (
     <header className="mb-4 flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <h2 className="section-title">{title}</h2>
+        <h2 className="text-[1.0625rem] font-bold tracking-tight">{title}</h2>
         {hint && <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>}
       </div>
       {action}
@@ -24,7 +24,7 @@ export function SeeAll({ href, children = "Tout voir" }: { href: string; childre
   return (
     <Link
       href={href}
-      className="focus-ring -my-2 inline-flex h-11 shrink-0 items-center rounded-lg px-1 text-sm font-semibold underline-offset-4 hover:underline"
+      className="focus-ring -my-2 inline-flex h-11 shrink-0 items-center rounded-lg px-1 text-sm font-semibold text-brand-text hover:underline"
     >
       {children}
     </Link>

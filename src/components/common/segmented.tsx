@@ -20,8 +20,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, c
     <div
       role="group"
       aria-label={label}
-      // À cinq, chaque option prend la place de son mot : à largeur égale, les plus longs se toucheraient.
-      className={cn("grid grid-flow-col rounded-full bg-secondary p-1", options.length > 4 ? "auto-cols-auto" : "auto-cols-fr", className)}
+      className={cn("grid auto-cols-fr grid-flow-col rounded-full bg-secondary p-1", className)}
     >
       {options.map((option) => {
         const selected = option.value === value;

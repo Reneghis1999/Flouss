@@ -4,26 +4,26 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design system FLOUSS : l'encre et la pièce.
- * Blanc   #FFFFFF : le fond, partout.
- * Encre   #20242C : le texte, les montants, les choix sélectionnés, et la carte du chiffre principal de chaque écran (`Hero`).
- * Rouge   #E63946 : la pièce de la marque, l'action principale, les invitations de l'accueil et les alertes. Jamais un montant ordinaire :
- *                   s'il est rouge, c'est qu'il faut le regarder. Dans les graphiques, il dessine l'argent dépensé.
- * Vert    #0B8A5A : l'argent reçu, et rien d'autre. Toujours accompagné d'un signe ou d'un mot.
- * Gris    #F4F5F7 : les champs, les pastilles, les raccourcis et les boutons secondaires.
+ * Design system FLOUSS
+ * Rouge  #E63946 : l'action et l'argent dépensé.
+ * Blanc  #FFFFFF : le fond, partout. Les cartes s'en détachent par un filet, pas par un aplat.
+ * Rose   #FDEEF0 : le voile du rouge, pour les raccourcis et les messages.
+ * Charbon #20242C : le texte, les choix sélectionnés et la barre du bas.
+ * Gris   #F5F6F8 : les champs, les pastilles et les boutons secondaires.
+ * Vert   #0B8A5A : l'argent reçu, et rien d'autre. Toujours accompagné d'un signe ou d'un mot.
  *
  * Le blanc sur #E63946 atteint 4,17:1 : réservé aux grands textes et aux icônes.
  * Les petits libellés utilisent `primary-strong` (4,97:1) et `brand-text` (5,7:1).
  * Même règle pour le vert : `income` pour les aplats, `income-text` (5,5:1) pour le texte.
- *
- * Gabarito pour les titres et les montants, Geist pour tout le reste.
  */
 :root {
   --background: #ffffff;
   --foreground: #20242c;
-  --card: #ffffff;
+  --card: #fcfcfd;
   --card-foreground: #20242c;
   --raised: #ffffff;
+  --tint: #fdeef0;
+  --tint-line: #f8d5da;
   --popover: #ffffff;
   --popover-foreground: #20242c;
   --primary: #e63946;
@@ -33,7 +33,7 @@
   --income: #0b8a5a;
   --income-strong: #08784e;
   --income-text: #08784e;
-  --secondary: #f4f5f7;
+  --secondary: #f5f6f8;
   --secondary-foreground: #20242c;
   --muted: #eceef2;
   --muted-foreground: #5c6370;
@@ -45,6 +45,8 @@
   --ring: #e63946;
   --ink: #20242c;
   --ink-foreground: #ffffff;
+  --nav: #20242c;
+  --nav-active: #ff8089;
   --chart-emphasis: #e63946;
   --chart-income: #0b8a5a;
   --chart-neutral: #c3c8d2;
@@ -59,6 +61,8 @@
   --card: #20242c;
   --card-foreground: #f5f6f8;
   --raised: #2b303a;
+  --tint: #3a262c;
+  --tint-line: #56333b;
   --popover: #262b34;
   --popover-foreground: #f5f6f8;
   --brand-text: #ff7680;
@@ -73,35 +77,22 @@
   --border: #2f3540;
   --input: #414856;
   --ink: #20242c;
+  --nav: #2b303a;
   --chart-income: #2fb37f;
   --chart-neutral: #4b5363;
   --chart-grid: #2f3540;
   color-scheme: dark;
 }
 
-/*
- * La carte à l'encre. Elle porte aussi la classe `dark` : tout ce qu'on y pose prend de lui-même ses couleurs sur fond sombre.
- * Ses gris sont un peu plus clairs que ceux du thème sombre, pour se détacher de l'encre.
- */
-.hero {
-  --secondary: #363c48;
-  --accent: #434a58;
-  --muted: #3a414d;
-  --muted-foreground: #b6bcc8;
-  --border: #3a414d;
-  --raised: #363c48;
-  background: var(--ink);
-  color: var(--foreground);
-}
-
 @theme inline {
   --font-sans: var(--font-geist-sans);
-  --font-display: var(--font-gabarito), var(--font-geist-sans);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-raised: var(--raised);
+  --color-tint: var(--tint);
+  --color-tint-line: var(--tint-line);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -123,6 +114,8 @@
   --color-ring: var(--ring);
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
+  --color-nav: var(--nav);
+  --color-nav-active: var(--nav-active);
   --color-chart-income: var(--chart-income);
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 2px);
@@ -171,16 +164,7 @@
 
 /* Laisse la place à la barre de navigation et à la zone de geste des téléphones. */
 @utility pb-nav {
-  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
-}
-
-/* Titre d'une section dans une page ou dans une carte. */
-@utility section-title {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  line-height: 1.25;
-  font-weight: 700;
-  letter-spacing: -0.005em;
+  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
 }
 
 @utility focus-ring {

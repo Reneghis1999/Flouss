@@ -27,20 +27,36 @@ import { Shortcuts } from "./shortcuts";
 /** Sur téléphone, l'accueil tient sur un écran. La barre latérale laisse plus de place à l'ordinateur. */
 const LATEST_ON_MOBILE = 3;
 
+/** Grandes courbes claires derrière le solde, fondues dans le blanc. */
+function Backdrop() {
+  return (
+    <svg
+      viewBox="0 0 390 340"
+      preserveAspectRatio="xMidYMin slice"
+      className="absolute inset-x-0 top-0 -z-10 h-85 w-full fill-tint [mask-image:linear-gradient(#000_35%,transparent)] lg:hidden"
+      aria-hidden
+    >
+      <circle cx="60" cy="-70" r="250" opacity="0.55" />
+      <circle cx="350" cy="-30" r="210" opacity="0.6" />
+      <circle cx="210" cy="-190" r="300" opacity="0.7" />
+    </svg>
+  );
+}
+
 function Header() {
   const today = useToday();
   const state = useAppDataState();
   const greeting = state.status === "ready" ? (state.data.transactions.length ? "Bon retour !" : "Bienvenue !") : "";
   return (
-    <header className="mb-2 flex min-h-11 items-center justify-between gap-3 lg:mb-7">
+    <header className="mb-1 flex min-h-11 items-center justify-between gap-3 lg:mb-7">
       <div className="flex items-center gap-3">
         <LogoMark className="lg:hidden" />
         <div>
-          <h1 className="font-display text-2xl leading-none font-bold lg:text-[2.5rem] lg:tracking-tight">
+          <h1 className="text-xl leading-tight font-bold tracking-tight lg:text-3xl">
             <span className="lg:hidden">{APP_NAME}</span>
             <span className="hidden lg:inline">Accueil</span>
           </h1>
-          <p className="mt-0.5 min-h-5 text-sm text-muted-foreground lg:mt-1.5 lg:min-h-6 lg:text-base">
+          <p className="min-h-5 text-sm text-muted-foreground lg:min-h-6 lg:text-base">
             <span className="lg:hidden">{greeting}</span>
             <span className="hidden lg:inline">{today && formatWeekday(today)}</span>
           </p>
@@ -91,15 +107,15 @@ function Dashboard() {
   }
 
   return (
-    <div className="space-y-5 lg:space-y-10">
-      <div className="space-y-2">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start lg:gap-10">
+      <div className="space-y-3">
         <Accounts flows={flows} kind={kind} onKindChange={setKind} />
         <Shortcuts className="lg:hidden" />
       </div>
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
-        <section aria-labelledby="dernieres" className="lg:pr-4">
+      <div className="space-y-5">
+        <section aria-labelledby="dernieres">
           <header className="flex items-center justify-between">
-            <h2 id="dernieres" className="section-title">
+            <h2 id="dernieres" className="text-[1.0625rem] font-bold tracking-tight">
               Dernières transactions
             </h2>
             <SeeAll href="/historique" />
@@ -112,10 +128,8 @@ function Dashboard() {
             ))}
           </ul>
         </section>
-        <div className="space-y-5">
-          <Notices />
-          <PurposeCards />
-        </div>
+        <Notices />
+        <PurposeCards />
       </div>
     </div>
   );
@@ -123,18 +137,21 @@ function Dashboard() {
 
 export function DashboardPage() {
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 lg:px-10 lg:pt-10">
-      <Header />
-      <DataReady
-        fallback={
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-6">
-            <Skeleton className="h-64 rounded-[1.75rem]" />
-            <Skeleton className="h-64 rounded-[1.75rem]" />
-          </div>
-        }
-      >
-        <Dashboard />
-      </DataReady>
+    <div className="relative isolate">
+      <Backdrop />
+      <div className="mx-auto w-full max-w-6xl px-4 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 lg:px-10 lg:pt-10">
+        <Header />
+        <DataReady
+          fallback={
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-10">
+              <Skeleton className="h-64 rounded-2xl" />
+              <Skeleton className="h-64 rounded-2xl" />
+            </div>
+          }
+        >
+          <Dashboard />
+        </DataReady>
+      </div>
     </div>
   );
 }

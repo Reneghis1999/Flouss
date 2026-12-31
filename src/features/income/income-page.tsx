@@ -7,7 +7,6 @@ import { DataReady } from "@/components/common/data-ready";
 import { DatePresets } from "@/components/common/date-presets";
 import { DateRangeFields } from "@/components/common/date-range-fields";
 import { EmptyState } from "@/components/common/empty-state";
-import { Hero } from "@/components/common/hero";
 import { HideAmountsButton } from "@/components/common/hide-amounts-button";
 import { Panel, PanelHeader } from "@/components/common/panel";
 import { SearchField } from "@/components/common/search-field";
@@ -76,7 +75,7 @@ function Income() {
           </div>
         )}
 
-        <Hero aria-label="Total des revenus">
+        <Panel aria-label="Total des revenus">
           <div className="flex items-center text-sm font-medium text-muted-foreground">
             <p>
               Total reçu · {periodLabel}
@@ -85,22 +84,22 @@ function Income() {
             <HideAmountsButton />
           </div>
           <div aria-live="polite">
-            <AnimatedAmount value={summary.total} fit="3.25rem" className="mt-1 leading-none font-bold tracking-tight text-income-text" />
+            <AnimatedAmount value={summary.total} fit="min(2.75rem, 13cqi)" className="leading-tight font-bold tracking-tight text-income-text" />
           </div>
-          <AddIncomeButton className="mt-5 w-full sm:w-auto" />
-          <dl className="mt-4 divide-y sm:grid sm:grid-cols-3 sm:gap-6 sm:divide-y-0 sm:border-t sm:pt-4">
+          <AddIncomeButton className="mt-4 w-full" />
+          <dl className="mt-4 divide-y">
             {[
               ["Nombre de revenus", formatInteger(summary.count)],
               ["Revenu moyen", summary.count ? money.format(summary.average) : "Aucun"],
               ["Plus gros revenu", summary.largest ? money.format(summary.largest.amount) : "Aucun"],
             ].map(([label, value]) => (
-              <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 last:pb-0 sm:block sm:py-0">
+              <div key={label} className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5 last:pb-0">
                 <dt className="text-muted-foreground">{label}</dt>
                 <dd className="font-semibold tabular-nums">{value}</dd>
               </div>
             ))}
           </dl>
-        </Hero>
+        </Panel>
       </div>
 
       <SearchField
@@ -111,7 +110,7 @@ function Income() {
       />
 
       {results.length === 0 ? (
-        <p className="rounded-2xl bg-secondary p-5 text-muted-foreground">
+        <p className="rounded-2xl border bg-card p-5 text-muted-foreground">
           {filters.query.trim() ? "Aucun revenu ne correspond à cette recherche." : "Aucun revenu noté sur cette période."}
         </p>
       ) : (
@@ -124,18 +123,18 @@ function Income() {
             </div>
           </Panel>
           <section aria-labelledby="entrees">
-            <h2 id="entrees" className="section-title">
+            <h2 id="entrees" className="text-[1.0625rem] font-bold tracking-tight">
               Derniers revenus
             </h2>
             {months.map((month) => (
               <section key={month.date} aria-labelledby={`mois-${month.date}`} className="pt-3">
-                <header className="flex items-baseline justify-between gap-3 py-2">
+                <header className="flex items-baseline justify-between gap-3 border-b px-2 pb-2">
                   <h3 id={`mois-${month.date}`} className="font-medium text-muted-foreground">
                     {formatMonth(month.date)}
                   </h3>
-                  <span className="text-sm font-medium text-income-text tabular-nums">{money.signed(monthTotals.get(month.date) ?? month.income)}</span>
+                  <span className="text-sm text-income-text tabular-nums">{money.signed(monthTotals.get(month.date) ?? month.income)}</span>
                 </header>
-                <ul className="-mx-2">
+                <ul className="pt-1">
                   {month.items.map((transaction) => (
                     <li key={transaction.id}>
                       <TransactionRow transaction={transaction} showDate />

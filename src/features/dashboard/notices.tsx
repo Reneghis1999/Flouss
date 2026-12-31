@@ -26,8 +26,8 @@ function Notice({
   dismissKey: keyof Settings;
 }) {
   return (
-    <aside className="relative flex gap-3.5 rounded-2xl border bg-card p-4 pr-13 sm:p-5 sm:pr-14">
-      <Icon className="mt-0.5 size-5 shrink-0 text-foreground" aria-hidden />
+    <aside className="relative flex gap-3.5 rounded-2xl border border-tint-line bg-tint p-4 pr-13 sm:p-5 sm:pr-14">
+      <Icon className="mt-0.5 size-5 shrink-0 text-brand-text" aria-hidden />
       <div>
         <h2 className="font-bold">{title}</h2>
         <p className="mt-1 text-[0.9375rem] leading-snug text-foreground/80">{children}</p>

@@ -5,7 +5,6 @@ import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { DataReady } from "@/components/common/data-ready";
 import { DatePresets } from "@/components/common/date-presets";
 import { EmptyState } from "@/components/common/empty-state";
-import { FitAmount } from "@/components/common/fit-amount";
 import { SearchField } from "@/components/common/search-field";
 import { Segmented } from "@/components/common/segmented";
 import { CalendarLink, Page, SettingsLink } from "@/components/layout/page";
@@ -17,7 +16,6 @@ import { useTransactionSheet } from "@/features/transactions/transaction-sheet";
 import { useAppData } from "@/hooks/use-app-data";
 import { useGrowingList } from "@/hooks/use-growing-list";
 import { countLabel } from "@/lib/transaction-types";
-import { cn } from "@/lib/utils";
 import { filterTransactions, groupByDay, splitTransactions, sumAmounts, theoreticalBalance } from "@/services/finance";
 import { formatRelativeDay } from "@/utils/dates";
 import { FilterSheet } from "./filter-sheet";
@@ -79,46 +77,8 @@ function ActiveFilters() {
   );
 }
 
-/** Le bilan de la liste affichée, comme au pied d'un relevé : reçu, dépensé, et ce qui reste quand les deux existent. */
-function Totals({ income, expense }: { income: number; expense: number }) {
-  const { money } = useAppData();
-  const both = income > 0 && expense > 0;
-  if (!income && !expense) return null;
-  const label = "truncate text-xs text-muted-foreground";
-  const figure = cn("min-w-0 px-3.5 py-2.5", !both && "col-span-2");
-  return (
-    <dl className="mt-2 grid grid-cols-2 rounded-2xl border sm:grid-cols-3">
-      {income > 0 && (
-        <div className={figure}>
-          <dt className={label}>Reçu</dt>
-          <dd className="mt-0.5 font-bold text-income-text">
-            <FitAmount text={money.signed(income)} max="1.125rem" />
-          </dd>
-        </div>
-      )}
-      {expense > 0 && (
-        <div className={cn(figure, both && "border-l")}>
-          <dt className={label}>Dépensé</dt>
-          <dd className="mt-0.5 font-bold">
-            <FitAmount text={money.signed(-expense)} max="1.125rem" />
-          </dd>
-        </div>
-      )}
-      {both && (
-        // Sa propre ligne sur téléphone : à trois de front, les montants deviendraient illisibles.
-        <div className="col-span-2 flex min-w-0 items-baseline justify-between gap-3 border-t px-3.5 py-2 sm:col-span-1 sm:block sm:border-t-0 sm:border-l sm:py-2.5">
-          <dt className={cn(label, "shrink-0")}>Solde théorique</dt>
-          <dd className="min-w-0 grow text-right font-bold sm:mt-0.5 sm:text-left">
-            <FitAmount text={money.signed(theoreticalBalance(income, expense))} max="1.125rem" />
-          </dd>
-        </div>
-      )}
-    </dl>
-  );
-}
-
 function History() {
-  const { transactions, categoryMap, today } = useAppData();
+  const { transactions, categoryMap, today, money } = useAppData();
   const { openNew } = useTransactionSheet();
   const filters = useHistoryFilters();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -164,6 +124,18 @@ function History() {
 
   return (
     <>
+      <Segmented
+        label="Type de transactions"
+        value={filters.type ?? "all"}
+        options={TYPES}
+        onChange={(value) => {
+          const type = value === "all" ? null : value;
+          // Une catégorie de l'autre type ne donnerait plus aucun résultat.
+          const categoryIds = type ? filters.categoryIds.filter((id) => categoryMap.get(id)?.type === type) : filters.categoryIds;
+          setHistoryFilters({ type, categoryIds });
+        }}
+        className="mb-3"
+      />
       <div className="flex gap-2">
         <SearchField
           id={SEARCH_ID}
@@ -182,18 +154,7 @@ function History() {
           {advancedCount > 0 && <span aria-hidden className="absolute top-1 right-1 size-2.5 rounded-full bg-primary ring-2 ring-background" />}
         </button>
       </div>
-      <Segmented
-        label="Type de transactions"
-        value={filters.type ?? "all"}
-        options={TYPES}
-        onChange={(value) => {
-          const type = value === "all" ? null : value;
-          // Une catégorie de l'autre type ne donnerait plus aucun résultat.
-          const categoryIds = type ? filters.categoryIds.filter((id) => categoryMap.get(id)?.type === type) : filters.categoryIds;
-          setHistoryFilters({ type, categoryIds });
-        }}
-        className="mt-3"
-      />
+
       <div className="mt-3">
         <DatePresets
           value={filters.preset}
@@ -203,9 +164,19 @@ function History() {
       </div>
       <ActiveFilters />
 
-      <div className="mt-4" aria-live="polite">
-        <p className="text-sm text-muted-foreground">{countLabel(results.length, deferred.type)}</p>
-        <Totals {...totals} />
+      <div className="mt-5 mb-1 flex flex-wrap items-start justify-between gap-x-3" aria-live="polite">
+        <p className="shrink-0 text-muted-foreground">{countLabel(results.length, deferred.type)}</p>
+        <div className="ml-auto text-right">
+          <FlowAmounts {...totals} className="text-lg font-semibold" />
+          {totals.income > 0 && totals.expense > 0 && (
+            <p className="text-sm text-muted-foreground">
+              Solde théorique :{" "}
+              <span className="font-semibold text-foreground tabular-nums">
+                {money.signed(theoreticalBalance(totals.income, totals.expense))}
+              </span>
+            </p>
+          )}
+        </div>
       </div>
 
       {results.length === 0 ? (
@@ -226,18 +197,17 @@ function History() {
           {groups.map((group) => {
             const { income, expense } = days.get(group.date) ?? group;
             return (
-              <section key={group.date} aria-labelledby={`jour-${group.date}`} className="pt-3">
-                {/* Le jour reste en vue pendant qu'on fait défiler ses transactions. */}
-                <header className="sticky top-0 z-10 flex flex-wrap items-baseline justify-between gap-x-3 bg-background py-2">
-                  <h2 id={`jour-${group.date}`} className="shrink-0 font-display text-lg font-bold">
+              <section key={group.date} aria-labelledby={`jour-${group.date}`} className="pt-4">
+                <header className="flex flex-wrap items-baseline justify-between gap-x-3 border-b px-2 pb-2">
+                  <h2 id={`jour-${group.date}`} className="shrink-0 font-semibold">
                     {formatRelativeDay(group.date, today)}
                   </h2>
-                  <FlowAmounts income={income} expense={expense} className="ml-auto text-sm font-medium" />
+                  <FlowAmounts income={income} expense={expense} className="ml-auto text-sm" />
                 </header>
-                <ul className="-mx-2">
+                <ul className="pt-1">
                   {group.items.map((transaction) => (
                     <li key={transaction.id}>
-                      <TransactionRow transaction={transaction} />
+                      <TransactionRow transaction={transaction} showType />
                     </li>
                   ))}
                 </ul>

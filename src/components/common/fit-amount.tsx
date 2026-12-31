@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Largeur moyenne d'un caractère de montant en Gabarito gras, en `em`, pour les chiffres les plus larges. */
-const CHAR_WIDTH = 0.54;
+/** Largeur moyenne d'un caractère de montant en Geist gras, en `em`. */
+const CHAR_WIDTH = 0.57;
 
 /**
  * Affiche un montant sur une ligne en réduisant sa taille s'il ne tient pas :
@@ -22,7 +22,7 @@ export function FitAmount({
   children?: ReactNode;
 }) {
   return (
-    <span className={cn("@container block w-full min-w-0 font-display", className)}>
+    <span className={cn("@container block w-full min-w-0", className)}>
       <span className="block whitespace-nowrap" style={{ fontSize: `min(${max}, 100cqi / ${(text.length * CHAR_WIDTH).toFixed(2)})` }}>
         {children ?? text}
       </span>

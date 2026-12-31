@@ -3,10 +3,7 @@
 import { ChevronRight, Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { CategoryIcon } from "@/components/common/category-icon";
-import { Coins } from "@/components/common/coins";
 import { DataReady } from "@/components/common/data-ready";
-import { FitAmount } from "@/components/common/fit-amount";
-import { Hero, HeroFigures } from "@/components/common/hero";
 import { HideAmountsButton } from "@/components/common/hide-amounts-button";
 import { Page } from "@/components/layout/page";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,30 +21,30 @@ function Total({ usage, month }: { usage: BudgetUsage; month: string }) {
   const { money } = useAppData();
   const over = usage.remaining < 0;
   return (
-    <Hero aria-label="Ensemble des budgets">
-      <div className="flex items-center text-[0.9375rem] text-muted-foreground">
-        <h2 className="font-medium">
-          {over ? "Dépassé" : "Reste"} · {month}
-        </h2>
-        <HideAmountsButton />
+    <section aria-label="Ensemble des budgets" className="rounded-2xl border bg-card p-5 sm:p-7">
+      <div className="flex items-center justify-between gap-4 text-sm text-muted-foreground">
+        <div className="flex items-center">
+          <h2 className="font-medium whitespace-nowrap">{month}</h2>
+          <HideAmountsButton />
+        </div>
+        <p className="text-right">{formatShare(usage.ratio)} consommés</p>
       </div>
-      <FitAmount text={money.format(Math.abs(usage.remaining))} max="3.25rem" className="mt-1 leading-none font-bold tracking-tight" />
-      <Coins ratio={usage.ratio} className="mt-5" />
-      <p className="mt-2 text-[0.8125rem] text-muted-foreground">{formatShare(usage.ratio)} de tes budgets consommés</p>
-      <HeroFigures>
+      <p className="mt-0.5 text-[clamp(1.5rem,8cqi,2.25rem)] leading-tight font-bold tracking-tight">
+        {over ? `Dépassé de ${money.format(-usage.remaining)}` : `Reste ${money.format(usage.remaining)}`}
+      </p>
+      <BudgetBar usage={usage} className="mt-4" />
+      <dl className="mt-4 grid grid-cols-2 gap-x-5">
         {[
           ["Prévu", usage.planned],
           ["Dépensé", usage.spent],
         ].map(([label, value]) => (
           <div key={label}>
             <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="mt-0.5 font-semibold">
-              <FitAmount text={money.format(Number(value))} max="1.0625rem" />
-            </dd>
+            <dd className="font-semibold tabular-nums">{money.format(Number(value))}</dd>
           </div>
         ))}
-      </HeroFigures>
-    </Hero>
+      </dl>
+    </section>
   );
 }
 
@@ -73,7 +70,7 @@ function Budgets() {
         <>
           <Total usage={report.total} month={formatMonth(today)} />
           <section aria-labelledby="mes-budgets">
-            <h2 id="mes-budgets" className="mb-1 section-title">
+            <h2 id="mes-budgets" className="mb-1 text-[1.0625rem] font-bold tracking-tight">
               Mes budgets
             </h2>
             <ul className="-mx-2 space-y-1">
@@ -110,7 +107,7 @@ function Budgets() {
           </section>
         </>
       ) : (
-        <p className="rounded-2xl bg-secondary p-5 text-muted-foreground">
+        <p className="rounded-2xl border bg-card p-5 text-muted-foreground">
           Choisis une catégorie et fixe une limite par mois. FLOUSS te montre ce qu&apos;il reste et te prévient quand tu
           t&apos;en approches.
         </p>
@@ -118,7 +115,7 @@ function Budgets() {
 
       {free.length > 0 && (
         <section aria-labelledby="sans-budget">
-          <h2 id="sans-budget" className="mb-1 section-title">
+          <h2 id="sans-budget" className="mb-1 text-[1.0625rem] font-bold tracking-tight">
             {report.categories.length ? "Sans budget" : "Tes catégories de dépenses"}
           </h2>
           <ul className="-mx-2 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
@@ -170,7 +167,7 @@ export function BudgetsPage() {
       <DataReady
         fallback={
           <div className="space-y-6">
-            <Skeleton className="h-60 rounded-[1.75rem]" />
+            <Skeleton className="h-44 rounded-2xl" />
             {Array.from({ length: 5 }, (_, i) => (
               <Skeleton key={i} className="h-14" />
             ))}

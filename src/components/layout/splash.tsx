@@ -15,7 +15,7 @@ export function Splash() {
         />
       </svg>
       <div className="absolute inset-x-0 top-1/2 flex flex-col items-center pt-[calc(min(11vw,3rem)+1.75rem)]">
-        <p className="animate-[splash-text_0.4s_0.1s_ease-out_backwards] font-display text-[2rem] leading-9 font-bold">{APP_NAME}</p>
+        <p className="animate-[splash-text_0.4s_0.1s_ease-out_backwards] text-[1.75rem] leading-9 font-bold tracking-tight">{APP_NAME}</p>
         <p className="mt-0.5 animate-[splash-text_0.4s_0.18s_ease-out_backwards] text-[1.1875rem] font-bold">{APP_SLOGAN}</p>
         <span className="mt-7 h-1 w-20 animate-[splash-text_0.4s_0.26s_ease-out_backwards] overflow-hidden rounded-full bg-white/30">
           <span className="block h-full w-2/5 animate-[splash-bar_1s_ease-in-out_infinite] rounded-full bg-white" />

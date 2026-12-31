@@ -23,13 +23,13 @@ export function Sidebar() {
     <aside aria-label="FLOUSS" className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r bg-background px-4 py-6 lg:flex">
       <Link href="/" className="focus-ring rounded-lg px-2">
         <Logo />
-        <span className="mt-1.5 block text-sm text-muted-foreground">{APP_SLOGAN}</span>
+        <span className="mt-1 block text-sm text-muted-foreground">{APP_SLOGAN}</span>
       </Link>
 
       <button
         type="button"
         onClick={() => openNew()}
-        className="focus-ring mt-7 flex h-13 items-center gap-2.5 rounded-full bg-primary px-5 font-display text-xl font-bold text-white transition-colors hover:bg-primary-strong active:scale-[0.98]"
+        className="focus-ring mt-7 flex h-13 items-center gap-2.5 rounded-full bg-primary px-5 text-[1.1875rem] font-bold text-white transition-colors hover:bg-primary-strong active:scale-[0.98]"
       >
         <Plus className="size-5" aria-hidden strokeWidth={2.6} />
         Dépense
@@ -56,7 +56,7 @@ export function Sidebar() {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "focus-ring flex h-11 items-center gap-3 rounded-lg px-3 text-[0.9375rem] font-medium transition-colors",
-                    active ? "bg-secondary font-semibold text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                    active ? "bg-tint font-semibold text-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
                   )}
                 >
                   <NavIcon item={item} className="size-5" />

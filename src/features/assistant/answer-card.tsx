@@ -30,7 +30,7 @@ function CardBody({ card }: { card: AnalysisCard }) {
     case "summary":
       return (
         <>
-          <p className="font-display text-[1.75rem] leading-tight font-bold">{money.format(card.total)}</p>
+          <p className="text-2xl font-bold tracking-tight">{money.format(card.total)}</p>
           <p className="text-sm text-muted-foreground">
             {plural(card.count, "transaction")}
             {card.count > 1 && `, ${money.format(card.average)} en moyenne`}
@@ -56,7 +56,7 @@ function CardBody({ card }: { card: AnalysisCard }) {
       const max = Math.max(card.a.total, card.b.total, 1);
       return (
         <>
-          {card.ratio !== null && <p className="mb-3 font-display text-[1.75rem] leading-tight font-bold">{formatVariation(card.ratio)}</p>}
+          {card.ratio !== null && <p className="mb-3 text-2xl font-bold tracking-tight">{formatVariation(card.ratio)}</p>}
           <ul className="space-y-3">
             {[card.a, card.b].map((side, i) => (
               <li key={i}>

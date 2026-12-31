@@ -81,12 +81,12 @@ const PICTOGRAMS = {
 };
 
 const item =
-  "focus-ring group relative flex w-full flex-col items-center gap-1.5 rounded-2xl text-center text-[clamp(0.75rem,3.3vw,0.8125rem)] leading-tight font-medium";
+  "focus-ring group relative flex w-full flex-col items-center gap-1 rounded-2xl text-center text-[clamp(0.6875rem,3.3vw,0.8125rem)] leading-tight font-medium";
 
 function Face({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
     <>
-      <span className="grid size-13 place-items-center rounded-[1.125rem] bg-secondary transition-[scale] group-hover:scale-105 group-active:scale-95">{icon}</span>
+      <span className="grid size-13 place-items-center rounded-full bg-tint transition-[scale] group-hover:scale-105 group-active:scale-95">{icon}</span>
       {children}
     </>
   );
@@ -122,7 +122,7 @@ export function Shortcuts({ className }: { className?: string }) {
         <li>
           <Link href="/budgets" className={item}>
             <Face icon={PICTOGRAMS.budgets}>Budgets</Face>
-            <OverBudgetBadge className="absolute -top-1 left-1/2 ml-3.5 ring-2 ring-background" />
+            <OverBudgetBadge className="absolute top-0 left-1/2 ml-3 ring-2 ring-background" />
           </Link>
         </li>
         <li>

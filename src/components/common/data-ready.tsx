@@ -22,7 +22,7 @@ export function DataReady({ fallback, children }: { fallback: ReactNode; childre
     return (
       <div role="alert" className="mx-auto flex max-w-md flex-col items-center gap-4 py-20 text-center">
         <DatabaseZap className="size-10 text-brand-text" aria-hidden />
-        <h2 className="font-display text-2xl font-bold">Tes données sont inaccessibles pour le moment</h2>
+        <h2 className="text-xl font-semibold">Tes données sont inaccessibles pour le moment</h2>
         <p className="text-muted-foreground">{state.message}</p>
         <Button onClick={() => window.location.reload()}>Recharger la page</Button>
       </div>

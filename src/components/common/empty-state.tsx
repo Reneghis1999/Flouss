@@ -9,7 +9,7 @@ export function EmptyState({ title, children, action }: { title: string; childre
         <circle cx="48" cy="24" r="15" className="fill-none stroke-primary" strokeWidth="2.5" strokeDasharray="4 5" strokeLinecap="round" />
         <circle cx="80" cy="24" r="9" className="fill-muted" />
       </svg>
-      <h2 className="font-display text-2xl font-bold text-balance">{title}</h2>
+      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
       {children && <div className="mt-1.5 max-w-sm text-muted-foreground">{children}</div>}
       {action && <div className="mt-6">{action}</div>}
     </div>

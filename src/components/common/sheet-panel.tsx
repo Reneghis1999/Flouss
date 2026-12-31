@@ -74,7 +74,7 @@ export function SheetPanel({
             <div aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-input sm:hidden" />
             <header className="flex items-center justify-between gap-4 px-5 pt-3 pb-3 sm:px-6 sm:pt-5">
               <div className={cn(heading && "min-w-0 flex-1")}>
-                <Dialog.Title className={heading ? "sr-only" : "section-title"}>{title}</Dialog.Title>
+                <Dialog.Title className={heading ? "sr-only" : "text-lg font-semibold tracking-tight"}>{title}</Dialog.Title>
                 {heading}
                 {description && (
                   <Dialog.Description className="mt-0.5 text-sm text-muted-foreground">{description}</Dialog.Description>

@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import { AnimatedAmount } from "@/components/common/animated-amount";
 import { CategoryIcon } from "@/components/common/category-icon";
 import { DataReady } from "@/components/common/data-ready";
-import { Hero } from "@/components/common/hero";
 import { HideAmountsButton } from "@/components/common/hide-amounts-button";
 import { Page } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
@@ -80,15 +79,15 @@ function Savings() {
 
   return (
     <div className="space-y-7">
-      <Hero aria-labelledby="total-epargne">
-        <div className="flex items-center text-[0.9375rem] text-muted-foreground">
+      <section aria-labelledby="total-epargne" className="rounded-2xl border bg-card p-5 sm:p-7">
+        <div className="flex items-center text-sm text-muted-foreground">
           <h2 id="total-epargne" className="font-medium">
             Total mis de côté
           </h2>
           <HideAmountsButton />
         </div>
-        <AnimatedAmount value={report.total} fit="3.25rem" className="mt-1 leading-none font-bold tracking-tight" />
-        <p className="mt-2 text-muted-foreground">
+        <AnimatedAmount value={report.total} fit="2.5rem" className="mt-0.5 leading-tight font-bold tracking-tight" />
+        <p className="mt-0.5 text-muted-foreground">
           {month ? `${money.signed(month)} ce mois-ci` : report.total ? "Rien de plus ce mois-ci" : "Commence petit : même 500 francs comptent."}
         </p>
         <div className="mt-5 flex flex-wrap gap-2.5">
@@ -99,18 +98,18 @@ function Savings() {
             <Button
               variant="secondary"
               size="xl"
-              className="font-sans text-base font-semibold max-[22rem]:grow"
+              className="text-base font-semibold max-[22rem]:grow"
               onClick={() => show({ type: "move", goalId: null, kind: "withdrawal" })}
             >
               Retirer
             </Button>
           )}
         </div>
-      </Hero>
+      </section>
 
       <section aria-labelledby="objectifs">
         <header className="mb-1 flex items-center justify-between gap-3">
-          <h2 id="objectifs" className="section-title">
+          <h2 id="objectifs" className="text-[1.0625rem] font-bold tracking-tight">
             Mes objectifs
           </h2>
           {report.goals.length > 0 && (
@@ -129,9 +128,9 @@ function Savings() {
             ))}
           </ul>
         ) : (
-          <div className="mt-2 rounded-2xl bg-secondary p-5">
+          <div className="mt-2 rounded-2xl border border-tint-line bg-tint p-5">
             <p className="text-foreground/80">Un téléphone, une moto, un imprévu : donne un but à ton épargne et vois-le se rapprocher.</p>
-            <Button variant="secondary" className="mt-4 bg-background hover:bg-background/70" onClick={() => show({ type: "form", goal: null })}>
+            <Button variant="secondary" className="mt-4 bg-background" onClick={() => show({ type: "form", goal: null })}>
               <Plus aria-hidden strokeWidth={2.4} />
               Créer un objectif
             </Button>
@@ -141,7 +140,7 @@ function Savings() {
 
       {latest.length > 0 && (
         <section aria-labelledby="mouvements">
-          <h2 id="mouvements" className="mb-1 section-title">
+          <h2 id="mouvements" className="mb-1 text-[1.0625rem] font-bold tracking-tight">
             Derniers mouvements
           </h2>
           <ul className="-mx-2">
@@ -189,7 +188,7 @@ export function SavingsPage() {
       <DataReady
         fallback={
           <div className="space-y-6">
-            <Skeleton className="h-52 rounded-[1.75rem]" />
+            <Skeleton className="h-52 rounded-2xl" />
             {Array.from({ length: 3 }, (_, i) => (
               <Skeleton key={i} className="h-14" />
             ))}
