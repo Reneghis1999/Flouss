@@ -46,7 +46,7 @@ const LABELS: Record<TransactionType, { amount: string; category: string; date: 
 
 const legend = "mb-2.5 text-sm font-medium text-muted-foreground";
 
-export function TransactionFields({ form }: { form: TransactionFormState }) {
+export function TransactionFields({ form, voice }: { form: TransactionFormState; voice?: boolean }) {
   const { settings, today } = useAppData();
   const income = form.type === "income";
   const labels = LABELS[form.type];
@@ -65,7 +65,7 @@ export function TransactionFields({ form }: { form: TransactionFormState }) {
 
   return (
     <div className="space-y-6">
-      {!form.isEditing && <VoiceEntry form={form} />}
+      {!form.isEditing && <VoiceEntry form={form} autoStart={voice} />}
       <div>
         <label htmlFor={form.amountId} className="sr-only">
           {labels.amount}
