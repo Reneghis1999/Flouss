@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { buildDashboard, getPeriod } from "@/services/finance";
 import { formatWeekday } from "@/utils/dates";
 import { Accounts, type HomePeriod } from "./accounts";
+import { AssistantCard } from "./assistant-card";
 import { Notices } from "./notices";
 import { PurposeCards } from "./purpose-cards";
 import { Shortcuts } from "./shortcuts";
@@ -100,6 +101,7 @@ function Dashboard() {
         >
           Un café, un zem, une recharge : même 100 francs comptent. Il suffit d&apos;un montant.
         </EmptyState>
+        <AssistantCard />
         <Notices />
         <PurposeCards />
       </div>
@@ -111,6 +113,7 @@ function Dashboard() {
       <div className="space-y-3">
         <Accounts flows={flows} kind={kind} onKindChange={setKind} />
         <Shortcuts className="lg:hidden" />
+        <AssistantCard />
       </div>
       <div className="space-y-5">
         <section aria-labelledby="dernieres">

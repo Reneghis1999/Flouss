@@ -230,6 +230,64 @@
   }
 }
 
+/* Le bonhomme de FLOUSS AI cligne des yeux et salue ; quand il réfléchit, son regard va et vient. */
+@keyframes avatar-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes avatar-look {
+  0%,
+  100% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+@keyframes avatar-pulse {
+  50% {
+    transform: scale(0.6) rotate(45deg);
+  }
+}
+@keyframes avatar-wave {
+  0%,
+  24%,
+  100% {
+    transform: rotate(0);
+  }
+  6%,
+  18% {
+    transform: rotate(-16deg);
+  }
+  12% {
+    transform: rotate(6deg);
+  }
+}
+.avatar-eyes,
+.avatar-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.avatar-eyes {
+  animation: avatar-blink 4.5s infinite;
+}
+.avatar-eyes.avatar-thinking {
+  animation: avatar-look 1.4s ease-in-out infinite;
+}
+.avatar-spark.avatar-thinking {
+  animation: avatar-pulse 1.4s ease-in-out infinite;
+}
+.avatar-wave {
+  transform-origin: 65px 91px;
+  animation: avatar-wave 5s ease-in-out infinite;
+}
+
 /*
  * Écran de lancement : prolonge l'image de démarrage du téléphone, même aplat rouge et même logo au centre.
  * `data-splash` est posé par `lib/splash` : « done » le lève, « back » le remet quand on quitte l'application.

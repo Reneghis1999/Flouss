@@ -3,7 +3,7 @@
 import { TriangleAlert } from "lucide-react";
 import { motion } from "motion/react";
 import type { ChatErrorCode, StoredMessage } from "@/ai/types";
-import { AssistantMark } from "@/components/brand/logo";
+import { AssistantHead } from "@/components/brand/assistant-avatar";
 import { Button } from "@/components/ui/button";
 import { useAppData } from "@/hooks/use-app-data";
 import { AnswerCard } from "./answer-card";
@@ -28,7 +28,7 @@ export function AssistantBubble({ message }: { message: StoredMessage }) {
   const { text, cards, unverifiedAmounts } = message;
   return (
     <motion.li {...enter} className="flex gap-3">
-      <AssistantMark className="mt-0.5" />
+      <AssistantHead className="mt-0.5" />
       <div className="min-w-0 flex-1 space-y-3 pt-1.5">
         <span className="sr-only">FLOUSS AI :</span>
         <RichText text={text} />
@@ -57,7 +57,7 @@ const PHASES: Record<Exclude<PendingPhase, "writing">, string> = {
 export function PendingBubble({ phase, text }: { phase: PendingPhase; text: string }) {
   return (
     <motion.li {...enter} className="flex gap-3">
-      <AssistantMark thinking className="mt-0.5" />
+      <AssistantHead thinking className="mt-0.5" />
       <div className="min-w-0 flex-1 pt-1.5">
         {phase === "writing" ? <RichText text={text} /> : <p className="text-muted-foreground">{PHASES[phase]}</p>}
       </div>
@@ -83,7 +83,7 @@ const RETRYABLE = new Set<ChatFailure["code"]>(["offline", "rate_limited", "over
 export function FailureBubble({ failure, onRetry }: { failure: ChatFailure; onRetry: () => void }) {
   return (
     <li role="alert" className="flex gap-3">
-      <AssistantMark className="mt-0.5" />
+      <AssistantHead className="mt-0.5" />
       <div className="min-w-0 flex-1 pt-1.5">
         <p>{ERRORS[failure.code]}</p>
         {RETRYABLE.has(failure.code) && (
