@@ -84,6 +84,21 @@
   color-scheme: dark;
 }
 
+/*
+ * Carte à l'encre du solde, sur l'accueil. S'emploie avec `dark` ; ses gris sont un peu plus clairs
+ * que ceux du thème sombre, pour se détacher de l'encre.
+ */
+.hero {
+  --secondary: #363c48;
+  --accent: #434a58;
+  --muted: #3a414d;
+  --muted-foreground: #b6bcc8;
+  --border: #3a414d;
+  --raised: #363c48;
+  background: var(--ink);
+  color: var(--foreground);
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --color-background: var(--background);
